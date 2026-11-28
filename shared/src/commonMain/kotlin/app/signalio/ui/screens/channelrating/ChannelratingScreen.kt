@@ -34,6 +34,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import app.signalio.core.model.WifiBand
+import app.signalio.data.prefs.AppSettings
 import app.signalio.data.repository.ScanRepository
 import app.signalio.domain.analysis.ChannelAnalyzer
 import app.signalio.ui.components.BandFilterRow
@@ -47,7 +48,8 @@ fun ChannelratingScreen(
     analyzer: ChannelAnalyzer = koinInject(),
 ) {
     val snap by repo.latest.collectAsState()
-    var band by remember { mutableStateOf(WifiBand.GHZ_2_4) }
+    val prefs: AppSettings = koinInject()
+    var band by remember { mutableStateOf(prefs.defaultBand.value) }
     val ratings = analyzer.rate(snap.networks, band)
     val best = ratings.maxByOrNull { it.score }
     Column(modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {

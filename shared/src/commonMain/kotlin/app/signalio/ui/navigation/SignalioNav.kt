@@ -59,7 +59,14 @@ fun SignalioNav() {
     ) {
         Scaffold(
             modifier = Modifier.fillMaxSize().nestedScroll(scroll.nestedScrollConnection),
-            topBar = { LargeTopAppBar(title = { Text(tab.label) }, scrollBehavior = scroll) },
+            topBar = { LargeTopAppBar(
+                    title = { Text(tab.label) },
+                    scrollBehavior = scroll,
+                    colors = TopAppBarDefaults.topAppBarColors(
+                        containerColor = androidx.compose.material3.MaterialTheme.colorScheme.surface,
+                        scrolledContainerColor = androidx.compose.material3.MaterialTheme.colorScheme.surfaceContainer,
+                    ),
+                ) },
         ) { pad ->
             AnimatedContent(
                 targetState = tab,

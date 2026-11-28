@@ -57,11 +57,11 @@ fun NetworksScreen(modifier: Modifier = Modifier, state: NetworksState = koinInj
     LazyColumn(
         modifier.padding(horizontal = 16.dp),
         contentPadding = PaddingValues(bottom = 24.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+        verticalArrangement = Arrangement.spacedBy(3.dp),
     ) {
-        item(key = "hero") { HeroCard(list) }
+        item(key = "hero") { HeroCard(list, Modifier.padding(bottom = 9.dp)) }
         item(key = "filters") {
-            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            LazyRow(Modifier.padding(bottom = 9.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 item { FilterChip(band == null, { state.setBand(null) }, { Text("All") }) }
                 items(listOf(WifiBand.GHZ_2_4, WifiBand.GHZ_5, WifiBand.GHZ_6)) { b ->
                     FilterChip(band == b, { state.setBand(b) }, { Text(b.label) })
@@ -75,7 +75,7 @@ fun NetworksScreen(modifier: Modifier = Modifier, state: NetworksState = koinInj
                 shown = true
             }
             AnimatedVisibility(shown, Modifier.animateItem(), enter = fadeIn() + slideInVertically { it / 5 }) {
-                NetworkCard(n)
+                NetworkCard(n, first = i == 0, last = i == list.lastIndex)
             }
         }
     }

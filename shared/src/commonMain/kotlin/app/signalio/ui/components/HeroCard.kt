@@ -32,6 +32,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import app.signalio.core.model.WifiBand
 import app.signalio.core.model.WifiNetwork
+import app.signalio.core.util.signal
+import app.signalio.ui.theme.LocalUnits
 import app.signalio.shared.res.Res
 import app.signalio.shared.res.ic_wifi_tethering
 
@@ -39,11 +41,12 @@ import app.signalio.shared.res.ic_wifi_tethering
 @Composable
 fun HeroCard(networks: List<WifiNetwork>, modifier: Modifier = Modifier) {
     val cs = MaterialTheme.colorScheme
+    val u = LocalUnits.current
     val count by animateIntAsState(networks.size, tween(600), label = "count")
     val best = networks.maxByOrNull { it.rssi }
     Card(
         modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.extraLarge,
+        shape = MaterialTheme.shapes.large,
         colors = CardDefaults.cardColors(containerColor = cs.primaryContainer, contentColor = cs.onPrimaryContainer),
     ) {
         Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -54,7 +57,7 @@ fun HeroCard(networks: List<WifiNetwork>, modifier: Modifier = Modifier) {
             }
             if (best != null) {
                 Text(
-                    "Strongest: ${best.ssid.ifBlank { "(hidden)" }} (${best.rssi} dBm)",
+                    "Strongest: ${best.ssid.ifBlank { "(hidden)" }} (${u.signal(best.rssi)})",
                     style = MaterialTheme.typography.bodyLarge,
                 )
             }

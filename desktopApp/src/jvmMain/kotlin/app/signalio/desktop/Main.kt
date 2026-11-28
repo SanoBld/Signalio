@@ -12,10 +12,15 @@
  */
 package app.signalio.desktop
 
+import androidx.compose.ui.unit.DpSize
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.application
+import androidx.compose.ui.window.rememberWindowState
 import app.signalio.App
 import app.signalio.core.di.appModule
+import app.signalio.data.prefs.KeyValueStore
+import app.signalio.data.prefs.PreferencesStore
 import app.signalio.data.scanner.WifiScanner
 import app.signalio.data.scanner.createDesktopScanner
 import app.signalio.data.speedtest.HttpSpeedTest
@@ -30,10 +35,15 @@ fun main() {
             module {
                 single<WifiScanner> { createDesktopScanner() }
                 single<SpeedTest> { HttpSpeedTest() }
+                single<KeyValueStore> { PreferencesStore() }
             },
         )
     }
     application {
-        Window(onCloseRequest = ::exitApplication, title = "Signalio") { App() }
+        Window(
+            onCloseRequest = ::exitApplication,
+            title = "Signalio",
+            state = rememberWindowState(size = DpSize(1100.dp, 780.dp)),
+        ) { App() }
     }
 }

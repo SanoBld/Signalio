@@ -43,6 +43,11 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import app.signalio.core.util.UnitPrefs
+import app.signalio.core.util.speed
+import app.signalio.core.util.speedNumber
+import app.signalio.core.util.speedUnit
+import app.signalio.ui.theme.LocalUnits
 import app.signalio.data.speedtest.SpeedPhase
 import app.signalio.data.speedtest.SpeedTestState
 import app.signalio.shared.res.Res
@@ -64,6 +69,7 @@ fun SpeedtestScreen(modifier: Modifier = Modifier, test: SpeedTestState = koinIn
         else -> 0f
     }
     val cs = MaterialTheme.colorScheme
+    val u = LocalUnits.current
     Column(
         modifier.padding(horizontal = 16.dp).verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(16.dp),
@@ -74,7 +80,7 @@ fun SpeedtestScreen(modifier: Modifier = Modifier, test: SpeedTestState = koinIn
             colors = CardDefaults.cardColors(containerColor = cs.primaryContainer, contentColor = cs.onPrimaryContainer),
         ) {
             Column(Modifier.padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Gauge(current, Modifier.fillMaxWidth(0.7f).aspectRatio(1f))
+                Gauge(current, u, Modifier.fillMaxWidth(0.7f).aspectRatio(1f))
                 Text(
                     when (s.phase) {
                         SpeedPhase.IDLE -> "Ready"
@@ -91,8 +97,8 @@ fun SpeedtestScreen(modifier: Modifier = Modifier, test: SpeedTestState = koinIn
         }
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Metric("Ping", s.pingMs?.let { "$it ms" } ?: "-", Modifier.weight(1f))
-            Metric("Download", fmt(s.downMbps), Modifier.weight(1f))
-            Metric("Upload", fmt(s.upMbps), Modifier.weight(1f))
+            Metric("Download", u.speed(s.downMbps), Modifier.weight(1f))
+            Metric("Upload", u.speed(s.upMbps), Modifier.weight(1f))
         }
         Button(
             onClick = { if (running) test.stop() else test.start() },
@@ -103,8 +109,6 @@ fun SpeedtestScreen(modifier: Modifier = Modifier, test: SpeedTestState = koinIn
         }
     }
 }
-
-private fun fmt(v: Float): String = if (v <= 0f) "-" else (kotlin.math.round(v * 10f) / 10f).toString() + " Mbps"
 
 @Composable
 private fun Metric(label: String, value: String, modifier: Modifier) {
@@ -121,7 +125,7 @@ private fun Metric(label: String, value: String, modifier: Modifier) {
 }
 
 @Composable
-private fun Gauge(value: Float, modifier: Modifier) {
+private fun Gauge(value: Float, u: UnitPrefs, modifier: Modifier) {
     val max = Scale.firstOrNull { it >= value * 1.1f } ?: Scale.last()
     val frac by animateFloatAsState((value / max).coerceIn(0f, 1f), spring(dampingRatio = 0.6f, stiffness = 60f), label = "gauge")
     val cs = MaterialTheme.colorScheme
@@ -136,8 +140,8 @@ private fun Gauge(value: Float, modifier: Modifier) {
             drawArc(arc, 135f, 270f * frac, false, tl, d, style = Stroke(w, cap = StrokeCap.Round))
         }
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Text((kotlin.math.round(value * 10f) / 10f).toString(), style = MaterialTheme.typography.displayMedium)
-            Text("Mbps", style = MaterialTheme.typography.titleMedium)
+            Text(u.speedNumber(value), style = MaterialTheme.typography.displayMedium)
+            Text(u.speedUnit(), style = MaterialTheme.typography.titleMedium)
         }
     }
 }

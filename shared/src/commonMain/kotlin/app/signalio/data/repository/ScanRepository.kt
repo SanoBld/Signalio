@@ -21,7 +21,11 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.launch
 
-class ScanRepository(private val scanner: WifiScanner, private val scope: CoroutineScope) {
+class ScanRepository(
+    private val scanner: WifiScanner,
+    private val scope: CoroutineScope,
+    private val historySize: () -> Int = { 120 },
+) {
     private val _latest = MutableStateFlow(ScanSnapshot(emptyList(), 0L))
     val latest: StateFlow<ScanSnapshot> = _latest
 
@@ -35,7 +39,7 @@ class ScanRepository(private val scanner: WifiScanner, private val scope: Corout
         job = scope.launch {
             scanner.scans(intervalMs).catch { }.collect { snap ->
                 _latest.value = snap
-                _history.value = (_history.value + snap).takeLast(HISTORY_SIZE)
+                _history.value = (_history.value + snap).takeLast(historySize())
             }
         }
     }
@@ -43,9 +47,5 @@ class ScanRepository(private val scanner: WifiScanner, private val scope: Corout
     fun stop() {
         job?.cancel()
         job = null
-    }
-
-    private companion object {
-        const val HISTORY_SIZE = 120
     }
 }

@@ -35,6 +35,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import app.signalio.core.model.WifiBand
+import app.signalio.data.prefs.AppSettings
 import app.signalio.data.repository.ScanRepository
 import app.signalio.ui.components.BandFilterRow
 import app.signalio.ui.components.ChannelChart
@@ -44,7 +45,8 @@ import org.koin.compose.koinInject
 @Composable
 fun ChannelgraphScreen(modifier: Modifier = Modifier, repo: ScanRepository = koinInject()) {
     val snap by repo.latest.collectAsState()
-    var band by remember { mutableStateOf(WifiBand.GHZ_2_4) }
+    val prefs: AppSettings = koinInject()
+    var band by remember { mutableStateOf(prefs.defaultBand.value) }
     var sel by remember { mutableStateOf<String?>(null) }
     val nets = snap.networks.filter { it.band == band }.sortedByDescending { it.rssi }
     val picked = nets.firstOrNull { it.bssid == sel }

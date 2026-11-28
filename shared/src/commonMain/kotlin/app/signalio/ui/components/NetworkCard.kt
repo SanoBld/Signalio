@@ -49,10 +49,15 @@ import androidx.compose.ui.unit.dp
 import app.signalio.core.model.SignalStrength
 import app.signalio.core.model.WifiNetwork
 import app.signalio.core.util.Rssi
+import app.signalio.core.util.distance
+import app.signalio.core.util.estimateDistanceMeters
+import app.signalio.core.util.signal
+import app.signalio.ui.theme.LocalUnits
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-fun NetworkCard(n: WifiNetwork, modifier: Modifier = Modifier) {
+fun NetworkCard(n: WifiNetwork, modifier: Modifier = Modifier, first: Boolean = true, last: Boolean = true) {
+    val u = LocalUnits.current
     var expanded by remember { mutableStateOf(false) }
     val strength = Rssi.strength(n.rssi)
     val cs = MaterialTheme.colorScheme
@@ -73,7 +78,7 @@ fun NetworkCard(n: WifiNetwork, modifier: Modifier = Modifier) {
     Card(
         onClick = { expanded = !expanded },
         modifier = modifier.fillMaxWidth().animateContentSize(spring(Spring.DampingRatioLowBouncy, Spring.StiffnessMediumLow)),
-        shape = MaterialTheme.shapes.extraLarge,
+        shape = segmentedGroupShape(first, last, false),
         colors = CardDefaults.cardColors(containerColor = cs.surfaceContainerHigh),
     ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -89,7 +94,7 @@ fun NetworkCard(n: WifiNetwork, modifier: Modifier = Modifier) {
                         color = cs.onSurfaceVariant,
                     )
                 }
-                Text("${n.rssi} dBm", style = MaterialTheme.typography.titleSmall, color = cs.primary)
+                Text(u.signal(n.rssi), style = MaterialTheme.typography.titleSmall, color = cs.primary)
             }
             LinearWavyProgressIndicator(progress = { progress }, modifier = Modifier.fillMaxWidth())
             AnimatedVisibility(expanded, enter = expandVertically() + fadeIn(), exit = shrinkVertically() + fadeOut()) {
@@ -97,6 +102,7 @@ fun NetworkCard(n: WifiNetwork, modifier: Modifier = Modifier) {
                     DetailRow("BSSID", n.bssid)
                     DetailRow("Frequency", "${n.frequencyMhz} MHz")
                     DetailRow("Width", "${n.width.mhz} MHz")
+                    DetailRow("Est. distance", u.distance(estimateDistanceMeters(n.rssi, n.frequencyMhz)))
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         SIcon(lockIconFor(n.security), size = 18.dp, tint = cs.onSurfaceVariant)
                         Text(n.security, style = MaterialTheme.typography.bodyMedium)

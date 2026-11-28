@@ -26,10 +26,13 @@ import org.koin.dsl.module
 
 val appModule = module {
     single { CoroutineScope(SupervisorJob() + Dispatchers.Default) }
-    single { AppSettings() }
-    single { ScanRepository(get(), get()) }
+    single { AppSettings(get()) }
+    single {
+        val settings: AppSettings = get()
+        ScanRepository(get(), get()) { settings.historySize.value }
+    }
     single { ChannelAnalyzer() }
-    single { NetworksState(get(), get()) }
+    single { NetworksState(get(), get(), get()) }
     single { HeatmapEngine() }
     single { HeatmapState(get()) }
     single { SpeedTestState(get(), get()) }

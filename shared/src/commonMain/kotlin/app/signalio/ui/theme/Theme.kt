@@ -14,6 +14,7 @@ package app.signalio.ui.theme
 
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialExpressiveTheme
 import androidx.compose.material3.MotionScheme
@@ -27,7 +28,7 @@ import androidx.compose.ui.unit.dp
 import com.materialkolor.PaletteStyle
 import com.materialkolor.material3.dynamicColorScheme
 
-private val SeedColor = Color(0xFF4FD1C5)
+private val DefaultSeed = Color(0xFF4FD1C5)
 
 private val SignalioShapes = Shapes(
     extraSmall = RoundedCornerShape(8.dp),
@@ -49,12 +50,30 @@ private fun signalioTypography(): Typography {
     )
 }
 
+private fun ColorScheme.pureBlack(): ColorScheme = copy(
+    background = Color.Black,
+    surface = Color.Black,
+    surfaceContainerLowest = Color.Black,
+    surfaceContainerLow = Color(0xFF0B0B0B),
+    surfaceContainer = Color(0xFF121212),
+    surfaceContainerHigh = Color(0xFF1A1A1A),
+    surfaceContainerHighest = Color(0xFF232323),
+)
+
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-fun SignalioTheme(darkTheme: Boolean = isSystemInDarkTheme(), content: @Composable () -> Unit) {
-    val scheme = platformColorScheme(darkTheme) ?: remember(darkTheme) {
-        dynamicColorScheme(seedColor = SeedColor, isDark = darkTheme, style = PaletteStyle.Expressive)
+fun SignalioTheme(
+    darkTheme: Boolean = isSystemInDarkTheme(),
+    dynamic: Boolean = true,
+    pureBlack: Boolean = false,
+    seed: Color = DefaultSeed,
+    content: @Composable () -> Unit,
+) {
+    val platform = if (dynamic) platformColorScheme(darkTheme) else null
+    val base = platform ?: remember(darkTheme, seed) {
+        dynamicColorScheme(seedColor = seed, isDark = darkTheme, style = PaletteStyle.Expressive)
     }
+    val scheme = if (darkTheme && pureBlack) base.pureBlack() else base
     MaterialExpressiveTheme(
         colorScheme = scheme,
         motionScheme = MotionScheme.expressive(),

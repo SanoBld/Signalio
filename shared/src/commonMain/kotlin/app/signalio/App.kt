@@ -14,21 +14,32 @@ package app.signalio
 
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.graphics.Color
+import app.signalio.core.util.UnitPrefs
 import app.signalio.data.prefs.AppSettings
 import app.signalio.data.prefs.ThemeMode
 import app.signalio.data.repository.ScanRepository
 import app.signalio.ui.navigation.SignalioNav
+import app.signalio.ui.theme.LocalUnits
 import app.signalio.ui.theme.SignalioTheme
 import org.koin.compose.koinInject
 
 @Composable
 fun App(settings: AppSettings = koinInject(), repo: ScanRepository = koinInject()) {
-    val mode by settings.themeMode.collectAsState()
-    val interval by settings.scanIntervalSec.collectAsState()
+    val mode by settings.themeMode.state.collectAsState()
+    val interval by settings.scanIntervalSec.state.collectAsState()
+    val dynamic by settings.dynamicColor.state.collectAsState()
+    val black by settings.pureBlack.state.collectAsState()
+    val accent by settings.accent.state.collectAsState()
+    val sUnit by settings.signalUnit.state.collectAsState()
+    val dUnit by settings.distanceUnit.state.collectAsState()
+    val vUnit by settings.speedUnit.state.collectAsState()
     val dark = when (mode) {
         ThemeMode.SYSTEM -> isSystemInDarkTheme()
         ThemeMode.LIGHT -> false
@@ -39,5 +50,8 @@ fun App(settings: AppSettings = koinInject(), repo: ScanRepository = koinInject(
         repo.start(interval * 1000L)
     }
     DisposableEffect(Unit) { onDispose { repo.stop() } }
-    SignalioTheme(dark) { SignalioNav() }
+    val units = remember(sUnit, dUnit, vUnit) { UnitPrefs(sUnit, dUnit, vUnit) }
+    CompositionLocalProvider(LocalUnits provides units) {
+        SignalioTheme(dark, dynamic, black, Color(accent.argb)) { SignalioNav() }
+    }
 }
