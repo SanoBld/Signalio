@@ -6,6 +6,17 @@ plugins {
     alias(libs.plugins.kotlin.serialization)
 }
 
+compose {
+    dependencyCompatibility {
+        exclude("io.coil-kt.coil3")
+    }
+}
+
+compose.resources {
+    packageOfResClass = "app.signalio.shared.res"
+    publicResClass = true
+}
+
 kotlin {
     jvmToolchain(25)
     android {

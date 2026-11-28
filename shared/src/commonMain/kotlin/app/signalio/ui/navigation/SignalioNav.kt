@@ -12,11 +12,19 @@
  */
 package app.signalio.ui.navigation
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.CenterAlignedTopAppBar
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.LargeTopAppBar
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -24,6 +32,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import app.signalio.ui.components.SIcon
 import app.signalio.ui.screens.channelgraph.ChannelgraphScreen
 import app.signalio.ui.screens.channelrating.ChannelratingScreen
 import app.signalio.ui.screens.networks.NetworksScreen
@@ -34,26 +44,39 @@ import app.signalio.ui.screens.timegraph.TimegraphScreen
 @Composable
 fun SignalioNav() {
     var tab by remember { mutableStateOf(Tab.Networks) }
+    val scroll = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     NavigationSuiteScaffold(
         navigationSuiteItems = {
             Tab.entries.forEach { t ->
                 item(
                     selected = t == tab,
                     onClick = { tab = t },
-                    icon = { Text(t.glyph) },
+                    icon = { SIcon(t.icon) },
                     label = { Text(t.label) },
                 )
             }
         },
     ) {
-        Scaffold(topBar = { CenterAlignedTopAppBar(title = { Text("Signalio - " + tab.label) }) }) { pad ->
-            val m = Modifier.padding(pad)
-            when (tab) {
-                Tab.Networks -> NetworksScreen(m)
-                Tab.Channels -> ChannelgraphScreen(m)
-                Tab.Rating -> ChannelratingScreen(m)
-                Tab.Time -> TimegraphScreen(m)
-                Tab.Settings -> SettingsScreen(m)
+        Scaffold(
+            modifier = Modifier.fillMaxSize().nestedScroll(scroll.nestedScrollConnection),
+            topBar = { LargeTopAppBar(title = { Text(tab.label) }, scrollBehavior = scroll) },
+        ) { pad ->
+            AnimatedContent(
+                targetState = tab,
+                modifier = Modifier.padding(pad),
+                transitionSpec = {
+                    (fadeIn(tween(280, delayMillis = 60)) + slideInVertically(tween(320)) { it / 14 }) togetherWith
+                        fadeOut(tween(120))
+                },
+                label = "tab",
+            ) { t ->
+                when (t) {
+                    Tab.Networks -> NetworksScreen()
+                    Tab.Channels -> ChannelgraphScreen()
+                    Tab.Rating -> ChannelratingScreen()
+                    Tab.Time -> TimegraphScreen()
+                    Tab.Settings -> SettingsScreen()
+                }
             }
         }
     }

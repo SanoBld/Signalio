@@ -12,7 +12,12 @@
  */
 package app.signalio.ui.components
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.Canvas
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -46,6 +51,9 @@ fun ChannelChart(networks: List<WifiNetwork>, band: WifiBand, modifier: Modifier
     val measurer = rememberTextMeasurer()
     val axis = MaterialTheme.colorScheme.onSurfaceVariant
     val grid = MaterialTheme.colorScheme.outlineVariant
+    val grow = remember(band) { Animatable(0f) }
+    LaunchedEffect(band) { grow.animateTo(1f, spring(Spring.DampingRatioMediumBouncy, Spring.StiffnessLow)) }
+    val g = grow.value
     Canvas(modifier) {
         val (f0, f1) = range(band)
         val left = 8f
@@ -76,7 +84,7 @@ fun ChannelChart(networks: List<WifiNetwork>, band: WifiBand, modifier: Modifier
             val fc = n.frequencyMhz.toFloat()
             val x0 = x(fc - half)
             val x1 = x(fc + half)
-            val peak = y(n.rssi)
+            val peak = bottom - (bottom - y(n.rssi)) * g
             val ctrl = bottom - (bottom - peak) / 0.75f
             val path = Path().apply {
                 moveTo(x0, bottom)

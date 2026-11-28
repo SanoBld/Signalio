@@ -20,7 +20,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.LinearWavyProgressIndicator
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -37,6 +39,7 @@ import app.signalio.domain.analysis.ChannelAnalyzer
 import app.signalio.ui.components.BandFilterRow
 import org.koin.compose.koinInject
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun ChannelratingScreen(
     modifier: Modifier = Modifier,
@@ -57,7 +60,8 @@ fun ChannelratingScreen(
             items(ratings, key = { it.channel }) { r ->
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     Text("Ch ${r.channel}", Modifier.padding(end = 4.dp))
-                    LinearProgressIndicator(progress = { r.score / 10f }, modifier = Modifier.weight(1f).padding(top = 8.dp))
+                    val p by animateFloatAsState(r.score / 10f, label = "score")
+                    LinearWavyProgressIndicator(progress = { p }, modifier = Modifier.weight(1f).padding(top = 8.dp))
                     Text("${r.apCount} AP")
                 }
             }

@@ -12,10 +12,18 @@
  */
 package app.signalio.ui.navigation
 
-enum class Tab(val label: String, val glyph: String) {
-    Networks("Networks", "\uD83D\uDCF6"),
-    Channels("Channels", "\uD83D\uDCCA"),
-    Rating("Rating", "\u2B50"),
-    Time("Time", "\uD83D\uDCC8"),
-    Settings("Settings", "\u2699"),
+import app.signalio.shared.res.Res
+import app.signalio.shared.res.ic_insert_chart
+import app.signalio.shared.res.ic_network_wifi
+import app.signalio.shared.res.ic_settings
+import app.signalio.shared.res.ic_show_chart
+import app.signalio.shared.res.ic_view_carousel
+import org.jetbrains.compose.resources.DrawableResource
+
+enum class Tab(val label: String, val icon: DrawableResource) {
+    Networks("Networks", Res.drawable.ic_network_wifi),
+    Channels("Channels", Res.drawable.ic_insert_chart),
+    Rating("Rating", Res.drawable.ic_view_carousel),
+    Time("Time", Res.drawable.ic_show_chart),
+    Settings("Settings", Res.drawable.ic_settings),
 }

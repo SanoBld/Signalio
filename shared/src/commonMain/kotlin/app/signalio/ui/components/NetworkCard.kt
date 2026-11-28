@@ -12,34 +12,105 @@
  */
 package app.signalio.ui.components
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.ElevatedCard
-import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
+import app.signalio.core.model.SignalStrength
 import app.signalio.core.model.WifiNetwork
 import app.signalio.core.util.Rssi
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun NetworkCard(n: WifiNetwork, modifier: Modifier = Modifier) {
-    ElevatedCard(modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                Text(n.ssid.ifBlank { "(hidden)" }, style = MaterialTheme.typography.titleMedium)
-                Text("${n.rssi} dBm", style = MaterialTheme.typography.labelLarge)
+    var expanded by remember { mutableStateOf(false) }
+    val strength = Rssi.strength(n.rssi)
+    val cs = MaterialTheme.colorScheme
+    val progress by animateFloatAsState(
+        Rssi.percent(n.rssi) / 100f,
+        spring(Spring.DampingRatioMediumBouncy, Spring.StiffnessLow),
+        label = "rssi",
+    )
+    val badge by animateColorAsState(
+        when (strength) {
+            SignalStrength.FOUR, SignalStrength.THREE -> cs.primaryContainer
+            SignalStrength.TWO -> cs.secondaryContainer
+            SignalStrength.ONE -> cs.tertiaryContainer
+            SignalStrength.ZERO -> cs.errorContainer
+        },
+        label = "badge",
+    )
+    Card(
+        onClick = { expanded = !expanded },
+        modifier = modifier.fillMaxWidth().animateContentSize(spring(Spring.DampingRatioLowBouncy, Spring.StiffnessMediumLow)),
+        shape = MaterialTheme.shapes.extraLarge,
+        colors = CardDefaults.cardColors(containerColor = cs.surfaceContainerHigh),
+    ) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                Box(Modifier.size(48.dp).clip(CircleShape).background(badge), contentAlignment = Alignment.Center) {
+                    SIcon(signalIconFor(strength))
+                }
+                Column(Modifier.weight(1f)) {
+                    Text(n.ssid.ifBlank { "(hidden)" }, style = MaterialTheme.typography.titleMedium)
+                    Text(
+                        "${n.band.label} - channel ${n.channel}",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = cs.onSurfaceVariant,
+                    )
+                }
+                Text("${n.rssi} dBm", style = MaterialTheme.typography.titleSmall, color = cs.primary)
             }
-            LinearProgressIndicator(progress = { Rssi.percent(n.rssi) / 100f }, modifier = Modifier.fillMaxWidth())
-            Text(
-                "${n.band.label} · ch ${n.channel} · ${n.width.mhz} MHz · ${n.security}\n${n.bssid}",
-                style = MaterialTheme.typography.bodySmall,
-            )
+            LinearWavyProgressIndicator(progress = { progress }, modifier = Modifier.fillMaxWidth())
+            AnimatedVisibility(expanded, enter = expandVertically() + fadeIn(), exit = shrinkVertically() + fadeOut()) {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    DetailRow("BSSID", n.bssid)
+                    DetailRow("Frequency", "${n.frequencyMhz} MHz")
+                    DetailRow("Width", "${n.width.mhz} MHz")
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        SIcon(lockIconFor(n.security), size = 18.dp, tint = cs.onSurfaceVariant)
+                        Text(n.security, style = MaterialTheme.typography.bodyMedium)
+                    }
+                }
+            }
         }
+    }
+}
+
+@Composable
+private fun DetailRow(label: String, value: String) {
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+        Text(label, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(value, style = MaterialTheme.typography.bodyMedium)
     }
 }
