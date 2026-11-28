@@ -28,11 +28,12 @@ compose.desktop {
             configurationFiles.from(project.file("proguard-rules.pro"))
         }
         nativeDistributions {
-            targetFormats(
-                TargetFormat.Exe, TargetFormat.Msi,
-                TargetFormat.Deb, TargetFormat.Rpm, TargetFormat.AppImage,
-                TargetFormat.Dmg,
-            )
+            val os = System.getProperty("os.name").lowercase()
+            when {
+                "win" in os -> targetFormats(TargetFormat.Exe, TargetFormat.Msi)
+                "mac" in os -> targetFormats(TargetFormat.Dmg)
+                else -> targetFormats(TargetFormat.Deb, TargetFormat.Rpm)
+            }
             packageName = "Signalio"
             packageVersion = "1.0.0"
             description = "Modern Wi-Fi analyzer"
