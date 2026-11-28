@@ -34,11 +34,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import app.signalio.ui.components.SIcon
-import app.signalio.ui.screens.channelgraph.ChannelgraphScreen
-import app.signalio.ui.screens.channelrating.ChannelratingScreen
+import app.signalio.ui.screens.channelgraph.ChannelsHubScreen
+import app.signalio.ui.screens.heatmap.HeatmapScreen
+import app.signalio.ui.screens.speedtest.SpeedtestScreen
 import app.signalio.ui.screens.networks.NetworksScreen
 import app.signalio.ui.screens.settings.SettingsScreen
-import app.signalio.ui.screens.timegraph.TimegraphScreen
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -72,9 +72,9 @@ fun SignalioNav() {
             ) { t ->
                 when (t) {
                     Tab.Networks -> NetworksScreen()
-                    Tab.Channels -> ChannelgraphScreen()
-                    Tab.Rating -> ChannelratingScreen()
-                    Tab.Time -> TimegraphScreen()
+                    Tab.Channels -> ChannelsHubScreen()
+                    Tab.Heatmap -> HeatmapScreen()
+                    Tab.Speed -> SpeedtestScreen()
                     Tab.Settings -> SettingsScreen()
                 }
             }

@@ -12,5 +12,18 @@
  */
 package app.signalio.data.speedtest
 
-// TODO
-interface SpeedTest
+import kotlinx.coroutines.flow.Flow
+
+enum class SpeedPhase { IDLE, PING, DOWNLOAD, UPLOAD, DONE }
+
+data class SpeedState(
+    val phase: SpeedPhase = SpeedPhase.IDLE,
+    val pingMs: Int? = null,
+    val downMbps: Float = 0f,
+    val upMbps: Float = 0f,
+    val error: String? = null,
+)
+
+interface SpeedTest {
+    fun run(): Flow<SpeedState>
+}

@@ -12,55 +12,120 @@
  */
 package app.signalio.ui.screens.timegraph
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipRect
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.drawText
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import app.signalio.data.repository.ScanRepository
 import app.signalio.ui.components.colorFor
 import org.koin.compose.koinInject
 
+private fun smooth(pts: List<Offset>): Path = Path().apply {
+    if (pts.isEmpty()) return@apply
+    moveTo(pts[0].x, pts[0].y)
+    for (i in 1 until pts.size) {
+        val a = pts[i - 1]
+        val b = pts[i]
+        val mx = (a.x + b.x) / 2f
+        cubicTo(mx, a.y, mx, b.y, b.x, b.y)
+    }
+}
+
 @Composable
 fun TimegraphScreen(modifier: Modifier = Modifier, repo: ScanRepository = koinInject()) {
     val history by repo.history.collectAsState()
-    val latest = history.lastOrNull()?.networks.orEmpty().sortedByDescending { it.rssi }.take(5)
+    val latest = history.lastOrNull()?.networks.orEmpty().sortedByDescending { it.rssi }.take(6)
+    var hidden by remember { mutableStateOf(setOf<String>()) }
+    val measurer = rememberTextMeasurer()
     val grid = MaterialTheme.colorScheme.outlineVariant
-    Column(modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    val axis = MaterialTheme.colorScheme.onSurfaceVariant
+    val surface = MaterialTheme.colorScheme.surfaceContainerLow
+    val reveal = remember { Animatable(0f) }
+    LaunchedEffect(Unit) { reveal.animateTo(1f, tween(900)) }
+    Column(modifier.fillMaxSize().padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Canvas(Modifier.fillMaxWidth().weight(1f)) {
-            fun y(dbm: Int) = size.height - ((dbm.coerceIn(-100, -30) + 100) / 70f) * size.height
-            listOf(-90, -70, -50).forEach { d ->
-                drawLine(grid, androidx.compose.ui.geometry.Offset(0f, y(d)), androidx.compose.ui.geometry.Offset(size.width, y(d)))
+            val left = 34f
+            val top = 12f
+            val bottom = size.height - 12f
+            fun y(dbm: Int) = bottom - ((dbm.coerceIn(-100, -30) + 100) / 70f) * (bottom - top)
+            drawRoundRect(surface, size = size, cornerRadius = CornerRadius(28f))
+            listOf(-90, -70, -50, -30).forEach { d ->
+                drawLine(grid, Offset(left, y(d)), Offset(size.width - 10f, y(d)), strokeWidth = 1f)
+                drawText(measurer, "$d", Offset(4f, y(d) - 12f), TextStyle(fontSize = 9.sp, color = axis))
             }
             val span = (history.size - 1).coerceAtLeast(1)
-            latest.forEach { n ->
-                val path = Path()
-                var pen = false
-                history.forEachIndexed { i, snap ->
-                    val p = snap.networks.firstOrNull { it.bssid == n.bssid }
-                    if (p == null) {
-                        pen = false
-                    } else {
-                        val px = i.toFloat() / span * size.width
-                        if (pen) path.lineTo(px, y(p.rssi)) else path.moveTo(px, y(p.rssi))
-                        pen = true
+            clipRect(0f, 0f, size.width * reveal.value, size.height) {
+                latest.filter { it.bssid !in hidden }.forEach { n ->
+                    val c = colorFor(n.bssid)
+                    val segments = mutableListOf<MutableList<Offset>>()
+                    var cur: MutableList<Offset>? = null
+                    history.forEachIndexed { i, snap ->
+                        val p = snap.networks.firstOrNull { it.bssid == n.bssid }
+                        if (p == null) {
+                            cur = null
+                        } else {
+                            val o = Offset(left + i.toFloat() / span * (size.width - left - 10f), y(p.rssi))
+                            if (cur == null) cur = mutableListOf<Offset>().also { segments += it }
+                            cur!!.add(o)
+                        }
+                    }
+                    segments.forEach { seg ->
+                        val line = smooth(seg)
+                        val fill = smooth(seg).apply {
+                            lineTo(seg.last().x, bottom)
+                            lineTo(seg.first().x, bottom)
+                            close()
+                        }
+                        drawPath(fill, Brush.verticalGradient(listOf(c.copy(alpha = 0.22f), c.copy(alpha = 0f)), startY = top, endY = bottom))
+                        drawPath(line, c, style = Stroke(width = 5f, cap = StrokeCap.Round, join = StrokeJoin.Round))
+                        drawCircle(c, 8f, seg.last())
                     }
                 }
-                drawPath(path, colorFor(n.bssid), style = Stroke(width = 4f))
             }
         }
-        latest.forEach { n ->
-            Text("${n.ssid.ifBlank { "?" }}  ${n.rssi} dBm", color = colorFor(n.bssid))
+        LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            items(latest, key = { it.bssid }) { n ->
+                FilterChip(
+                    selected = n.bssid !in hidden,
+                    onClick = { hidden = if (n.bssid in hidden) hidden - n.bssid else hidden + n.bssid },
+                    label = { Text("${n.ssid.ifBlank { "?" }}  ${n.rssi} dBm") },
+                    leadingIcon = { Box(Modifier.size(10.dp).background(colorFor(n.bssid), CircleShape)) },
+                )
+            }
         }
     }
 }

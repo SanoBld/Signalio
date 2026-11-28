@@ -12,8 +12,11 @@
  */
 package app.signalio.core.di
 
+import app.signalio.data.heatmap.HeatmapEngine
+import app.signalio.data.heatmap.HeatmapState
 import app.signalio.data.prefs.AppSettings
 import app.signalio.data.repository.ScanRepository
+import app.signalio.data.speedtest.SpeedTestState
 import app.signalio.domain.analysis.ChannelAnalyzer
 import app.signalio.ui.screens.networks.NetworksState
 import kotlinx.coroutines.CoroutineScope
@@ -27,4 +30,7 @@ val appModule = module {
     single { ScanRepository(get(), get()) }
     single { ChannelAnalyzer() }
     single { NetworksState(get(), get()) }
+    single { HeatmapEngine() }
+    single { HeatmapState(get()) }
+    single { SpeedTestState(get(), get()) }
 }

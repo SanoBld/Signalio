@@ -15,6 +15,8 @@ package app.signalio
 import android.app.Application
 import app.signalio.core.di.appModule
 import app.signalio.data.scanner.AndroidWifiScanner
+import app.signalio.data.speedtest.HttpSpeedTest
+import app.signalio.data.speedtest.SpeedTest
 import app.signalio.data.scanner.WifiScanner
 import org.koin.android.ext.koin.androidContext
 import org.koin.core.context.startKoin
@@ -25,7 +27,13 @@ class SignalioApplication : Application() {
         super.onCreate()
         startKoin {
             androidContext(this@SignalioApplication)
-            modules(appModule, module { single<WifiScanner> { AndroidWifiScanner(androidContext()) } })
+            modules(
+                appModule,
+                module {
+                    single<WifiScanner> { AndroidWifiScanner(androidContext()) }
+                    single<SpeedTest> { HttpSpeedTest() }
+                },
+            )
         }
     }
 }

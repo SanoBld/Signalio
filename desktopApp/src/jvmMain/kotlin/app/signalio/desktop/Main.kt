@@ -18,11 +18,21 @@ import app.signalio.App
 import app.signalio.core.di.appModule
 import app.signalio.data.scanner.WifiScanner
 import app.signalio.data.scanner.createDesktopScanner
+import app.signalio.data.speedtest.HttpSpeedTest
+import app.signalio.data.speedtest.SpeedTest
 import org.koin.core.context.startKoin
 import org.koin.dsl.module
 
 fun main() {
-    startKoin { modules(appModule, module { single<WifiScanner> { createDesktopScanner() } }) }
+    startKoin {
+        modules(
+            appModule,
+            module {
+                single<WifiScanner> { createDesktopScanner() }
+                single<SpeedTest> { HttpSpeedTest() }
+            },
+        )
+    }
     application {
         Window(onCloseRequest = ::exitApplication, title = "Signalio") { App() }
     }

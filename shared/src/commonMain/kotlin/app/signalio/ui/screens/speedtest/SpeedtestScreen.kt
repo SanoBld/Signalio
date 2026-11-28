@@ -12,9 +12,132 @@
  */
 package app.signalio.ui.screens.speedtest
 
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.LinearWavyProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import app.signalio.data.speedtest.SpeedPhase
+import app.signalio.data.speedtest.SpeedTestState
+import app.signalio.shared.res.Res
+import app.signalio.shared.res.ic_fast_forward
+import app.signalio.ui.components.SIcon
+import org.koin.compose.koinInject
+
+private val Scale = listOf(10f, 25f, 50f, 100f, 250f, 500f, 1000f, 2500f)
+
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+fun SpeedtestScreen(modifier: Modifier = Modifier, test: SpeedTestState = koinInject()) {
+    val s by test.state.collectAsState()
+    val running = s.phase != SpeedPhase.IDLE && s.phase != SpeedPhase.DONE
+    val current = when (s.phase) {
+        SpeedPhase.UPLOAD -> s.upMbps
+        SpeedPhase.DOWNLOAD -> s.downMbps
+        SpeedPhase.DONE -> maxOf(s.downMbps, s.upMbps)
+        else -> 0f
+    }
+    val cs = MaterialTheme.colorScheme
+    Column(
+        modifier.padding(horizontal = 16.dp).verticalScroll(rememberScrollState()),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        Card(
+            Modifier.fillMaxWidth(),
+            shape = MaterialTheme.shapes.extraLarge,
+            colors = CardDefaults.cardColors(containerColor = cs.primaryContainer, contentColor = cs.onPrimaryContainer),
+        ) {
+            Column(Modifier.padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Gauge(current, Modifier.fillMaxWidth(0.7f).aspectRatio(1f))
+                Text(
+                    when (s.phase) {
+                        SpeedPhase.IDLE -> "Ready"
+                        SpeedPhase.PING -> "Measuring latency..."
+                        SpeedPhase.DOWNLOAD -> "Download"
+                        SpeedPhase.UPLOAD -> "Upload"
+                        SpeedPhase.DONE -> s.error ?: "Done"
+                    },
+                    style = MaterialTheme.typography.titleMedium,
+                    textAlign = TextAlign.Center,
+                )
+                if (running) LinearWavyProgressIndicator(Modifier.fillMaxWidth())
+            }
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Metric("Ping", s.pingMs?.let { "$it ms" } ?: "-", Modifier.weight(1f))
+            Metric("Download", fmt(s.downMbps), Modifier.weight(1f))
+            Metric("Upload", fmt(s.upMbps), Modifier.weight(1f))
+        }
+        Button(
+            onClick = { if (running) test.stop() else test.start() },
+            modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp),
+        ) {
+            SIcon(Res.drawable.ic_fast_forward, size = 20.dp)
+            Text(if (running) "  Stop" else "  Start test")
+        }
+    }
+}
+
+private fun fmt(v: Float): String = if (v <= 0f) "-" else (kotlin.math.round(v * 10f) / 10f).toString() + " Mbps"
 
 @Composable
-fun SpeedtestScreen() {
-    // TODO
+private fun Metric(label: String, value: String, modifier: Modifier) {
+    Card(
+        modifier,
+        shape = MaterialTheme.shapes.large,
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
+    ) {
+        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(label, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(value, style = MaterialTheme.typography.titleMedium)
+        }
+    }
+}
+
+@Composable
+private fun Gauge(value: Float, modifier: Modifier) {
+    val max = Scale.firstOrNull { it >= value * 1.1f } ?: Scale.last()
+    val frac by animateFloatAsState((value / max).coerceIn(0f, 1f), spring(dampingRatio = 0.6f, stiffness = 60f), label = "gauge")
+    val cs = MaterialTheme.colorScheme
+    val track = cs.onPrimaryContainer.copy(alpha = 0.15f)
+    val arc = cs.primary
+    Box(modifier, contentAlignment = Alignment.Center) {
+        Canvas(Modifier.size(260.dp).fillMaxWidth()) {
+            val w = 26f
+            val d = Size(size.width - w, size.height - w)
+            val tl = Offset(w / 2, w / 2)
+            drawArc(track, 135f, 270f, false, tl, d, style = Stroke(w, cap = StrokeCap.Round))
+            drawArc(arc, 135f, 270f * frac, false, tl, d, style = Stroke(w, cap = StrokeCap.Round))
+        }
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Text((kotlin.math.round(value * 10f) / 10f).toString(), style = MaterialTheme.typography.displayMedium)
+            Text("Mbps", style = MaterialTheme.typography.titleMedium)
+        }
+    }
 }

@@ -12,10 +12,20 @@
  */
 package app.signalio.ui.screens.channelgraph
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -28,17 +38,33 @@ import app.signalio.core.model.WifiBand
 import app.signalio.data.repository.ScanRepository
 import app.signalio.ui.components.BandFilterRow
 import app.signalio.ui.components.ChannelChart
+import app.signalio.ui.components.colorFor
 import org.koin.compose.koinInject
 
 @Composable
 fun ChannelgraphScreen(modifier: Modifier = Modifier, repo: ScanRepository = koinInject()) {
     val snap by repo.latest.collectAsState()
     var band by remember { mutableStateOf(WifiBand.GHZ_2_4) }
-    Column(modifier.fillMaxSize().padding(16.dp)) {
-        BandFilterRow(band) { band = it }
-        ChannelChart(
-            snap.networks.filter { it.band == band }, band,
-            Modifier.fillMaxWidth().weight(1f).padding(top = 12.dp),
+    var sel by remember { mutableStateOf<String?>(null) }
+    val nets = snap.networks.filter { it.band == band }.sortedByDescending { it.rssi }
+    val picked = nets.firstOrNull { it.bssid == sel }
+    Column(modifier.fillMaxSize().padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        BandFilterRow(band) { band = it; sel = null }
+        ChannelChart(nets, band, Modifier.fillMaxWidth().weight(1f), selected = sel, onSelect = { sel = it })
+        Text(
+            picked?.let { "${it.ssid.ifBlank { "(hidden)" }} - ${it.rssi} dBm - ch ${it.channel} - ${it.width.mhz} MHz" }
+                ?: "Tap a curve to highlight a network",
+            style = MaterialTheme.typography.bodyMedium,
         )
+        LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            items(nets, key = { it.bssid }) { n ->
+                FilterChip(
+                    selected = n.bssid == sel,
+                    onClick = { sel = if (sel == n.bssid) null else n.bssid },
+                    label = { Text(n.ssid.ifBlank { "?" }) },
+                    leadingIcon = { Box(Modifier.size(10.dp).background(colorFor(n.bssid), CircleShape)) },
+                )
+            }
+        }
     }
 }

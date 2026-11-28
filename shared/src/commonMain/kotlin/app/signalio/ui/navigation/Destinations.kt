@@ -13,17 +13,17 @@
 package app.signalio.ui.navigation
 
 import app.signalio.shared.res.Res
+import app.signalio.shared.res.ic_color_lens
+import app.signalio.shared.res.ic_fast_forward
 import app.signalio.shared.res.ic_insert_chart
 import app.signalio.shared.res.ic_network_wifi
 import app.signalio.shared.res.ic_settings
-import app.signalio.shared.res.ic_show_chart
-import app.signalio.shared.res.ic_view_carousel
 import org.jetbrains.compose.resources.DrawableResource
 
 enum class Tab(val label: String, val icon: DrawableResource) {
     Networks("Networks", Res.drawable.ic_network_wifi),
     Channels("Channels", Res.drawable.ic_insert_chart),
-    Rating("Rating", Res.drawable.ic_view_carousel),
-    Time("Time", Res.drawable.ic_show_chart),
+    Heatmap("Heatmap", Res.drawable.ic_color_lens),
+    Speed("Speed", Res.drawable.ic_fast_forward),
     Settings("Settings", Res.drawable.ic_settings),
 }

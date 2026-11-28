@@ -12,5 +12,44 @@
  */
 package app.signalio.data.heatmap
 
-// TODO: interpolation (IDW) inspired by wifi-heatmapper (MIT)
-class HeatmapEngine
+import app.signalio.core.model.HeatmapPoint
+import kotlin.math.pow
+import kotlin.math.sqrt
+
+class HeatGrid(val cols: Int, val rows: Int, val dbm: FloatArray, val nearest: FloatArray)
+
+/** Inverse-distance-weighted interpolation on a normalized (0..1) plan. Concept inspired by wifi-heatmapper (MIT). */
+class HeatmapEngine {
+    fun interpolate(points: List<HeatmapPoint>, cols: Int, rows: Int, power: Float = 2f): HeatGrid {
+        val dbm = FloatArray(cols * rows) { Float.NaN }
+        val nearest = FloatArray(cols * rows) { Float.MAX_VALUE }
+        if (points.isEmpty()) return HeatGrid(cols, rows, dbm, nearest)
+        for (r in 0 until rows) {
+            for (c in 0 until cols) {
+                val x = (c + 0.5f) / cols
+                val y = (r + 0.5f) / rows
+                var wSum = 0f
+                var vSum = 0f
+                var minD2 = Float.MAX_VALUE
+                var exact = Float.NaN
+                for (p in points) {
+                    val dx = x - p.x
+                    val dy = y - p.y
+                    val d2 = dx * dx + dy * dy
+                    if (d2 < minD2) minD2 = d2
+                    if (d2 < 1e-8f) {
+                        exact = p.rssi.toFloat()
+                        break
+                    }
+                    val w = 1f / d2.pow(power / 2f)
+                    wSum += w
+                    vSum += w * p.rssi
+                }
+                val i = r * cols + c
+                dbm[i] = if (!exact.isNaN()) exact else vSum / wSum
+                nearest[i] = sqrt(minD2)
+            }
+        }
+        return HeatGrid(cols, rows, dbm, nearest)
+    }
+}
