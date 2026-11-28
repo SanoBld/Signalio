@@ -16,14 +16,15 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialExpressiveTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
-import com.materialkolor.rememberDynamicColorScheme
+import com.materialkolor.material3.dynamicColorScheme
 
 private val SeedColor = Color(0xFF4FD1C5)
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun SignalioTheme(darkTheme: Boolean = isSystemInDarkTheme(), content: @Composable () -> Unit) {
-    val scheme = platformColorScheme(darkTheme) ?: rememberDynamicColorScheme(SeedColor, darkTheme)
+    val scheme = platformColorScheme(darkTheme) ?: remember(darkTheme) { dynamicColorScheme(seedColor = SeedColor, isDark = darkTheme) }
     MaterialExpressiveTheme(colorScheme = scheme, content = content)
 }
