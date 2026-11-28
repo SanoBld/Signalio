@@ -12,24 +12,32 @@
  */
 package app.signalio
 
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.CenterAlignedTopAppBar
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
-import app.signalio.ui.screens.networks.NetworksScreen
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import app.signalio.data.prefs.AppSettings
+import app.signalio.data.prefs.ThemeMode
+import app.signalio.data.repository.ScanRepository
+import app.signalio.ui.navigation.SignalioNav
 import app.signalio.ui.theme.SignalioTheme
+import org.koin.compose.koinInject
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun App() {
-    SignalioTheme {
-        Scaffold(
-            modifier = Modifier.fillMaxSize(),
-            topBar = { CenterAlignedTopAppBar(title = { Text("Signalio") }) },
-        ) { pad -> NetworksScreen(Modifier.padding(pad)) }
+fun App(settings: AppSettings = koinInject(), repo: ScanRepository = koinInject()) {
+    val mode by settings.themeMode.collectAsState()
+    val interval by settings.scanIntervalSec.collectAsState()
+    val dark = when (mode) {
+        ThemeMode.SYSTEM -> isSystemInDarkTheme()
+        ThemeMode.LIGHT -> false
+        ThemeMode.DARK -> true
     }
+    LaunchedEffect(interval) {
+        repo.stop()
+        repo.start(interval * 1000L)
+    }
+    DisposableEffect(Unit) { onDispose { repo.stop() } }
+    SignalioTheme(dark) { SignalioNav() }
 }

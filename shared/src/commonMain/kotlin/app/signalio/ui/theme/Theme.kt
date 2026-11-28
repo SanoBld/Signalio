@@ -12,13 +12,18 @@
  */
 package app.signalio.ui.theme
 
-import androidx.compose.material3.MaterialExpressiveTheme
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.MaterialExpressiveTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.Color
+import com.materialkolor.rememberDynamicColorScheme
+
+private val SeedColor = Color(0xFF4FD1C5)
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-fun SignalioTheme(content: @Composable () -> Unit) {
-    // TODO: dynamic color (Android 12+) / materialKolor seed on desktop
-    MaterialExpressiveTheme(content = content)
+fun SignalioTheme(darkTheme: Boolean = isSystemInDarkTheme(), content: @Composable () -> Unit) {
+    val scheme = platformColorScheme(darkTheme) ?: rememberDynamicColorScheme(SeedColor, darkTheme)
+    MaterialExpressiveTheme(colorScheme = scheme, content = content)
 }

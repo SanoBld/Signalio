@@ -12,9 +12,55 @@
  */
 package app.signalio.ui.screens.channelrating
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import app.signalio.core.model.WifiBand
+import app.signalio.data.repository.ScanRepository
+import app.signalio.domain.analysis.ChannelAnalyzer
+import app.signalio.ui.components.BandFilterRow
+import org.koin.compose.koinInject
 
 @Composable
-fun ChannelratingScreen() {
-    // TODO
+fun ChannelratingScreen(
+    modifier: Modifier = Modifier,
+    repo: ScanRepository = koinInject(),
+    analyzer: ChannelAnalyzer = koinInject(),
+) {
+    val snap by repo.latest.collectAsState()
+    var band by remember { mutableStateOf(WifiBand.GHZ_2_4) }
+    val ratings = analyzer.rate(snap.networks, band)
+    val best = ratings.maxByOrNull { it.score }
+    Column(modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        BandFilterRow(band) { band = it }
+        if (best != null) {
+            Text("Best channel: ${best.channel} (${best.apCount} AP, score ${"%.1f".format(best.score)})",
+                style = MaterialTheme.typography.titleMedium)
+        }
+        LazyColumn(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            items(ratings, key = { it.channel }) { r ->
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Text("Ch ${r.channel}", Modifier.padding(end = 4.dp))
+                    LinearProgressIndicator(progress = { r.score / 10f }, modifier = Modifier.weight(1f).padding(top = 8.dp))
+                    Text("${r.apCount} AP")
+                }
+            }
+        }
+    }
 }

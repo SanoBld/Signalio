@@ -12,5 +12,12 @@
  */
 package app.signalio.data.prefs
 
-// TODO: multiplatform-settings wrapper
-class AppSettings
+import kotlinx.coroutines.flow.MutableStateFlow
+
+enum class ThemeMode { SYSTEM, LIGHT, DARK }
+
+/** In-memory settings (persistence via multiplatform-settings can be plugged in later). */
+class AppSettings {
+    val scanIntervalSec = MutableStateFlow(4)
+    val themeMode = MutableStateFlow(ThemeMode.SYSTEM)
+}

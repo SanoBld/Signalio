@@ -12,6 +12,7 @@
  */
 package app.signalio.core.di
 
+import app.signalio.data.prefs.AppSettings
 import app.signalio.data.repository.ScanRepository
 import app.signalio.domain.analysis.ChannelAnalyzer
 import app.signalio.ui.screens.networks.NetworksState
@@ -22,6 +23,7 @@ import org.koin.dsl.module
 
 val appModule = module {
     single { CoroutineScope(SupervisorJob() + Dispatchers.Default) }
+    single { AppSettings() }
     single { ScanRepository(get(), get()) }
     single { ChannelAnalyzer() }
     single { NetworksState(get(), get()) }

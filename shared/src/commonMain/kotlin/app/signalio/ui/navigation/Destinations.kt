@@ -12,14 +12,10 @@
  */
 package app.signalio.ui.navigation
 
-sealed interface Destination {
-    data object Networks : Destination
-    data object ChannelGraph : Destination
-    data object ChannelRating : Destination
-    data object TimeGraph : Destination
-    data object Heatmap : Destination
-    data object SpeedTest : Destination
-    data object Vendors : Destination
-    data object Settings : Destination
-    data object About : Destination
+enum class Tab(val label: String, val glyph: String) {
+    Networks("Networks", "\uD83D\uDCF6"),
+    Channels("Channels", "\uD83D\uDCCA"),
+    Rating("Rating", "\u2B50"),
+    Time("Time", "\uD83D\uDCC8"),
+    Settings("Settings", "\u2699"),
 }

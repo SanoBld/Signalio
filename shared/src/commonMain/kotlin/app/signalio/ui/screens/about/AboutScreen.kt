@@ -12,9 +12,20 @@
  */
 package app.signalio.ui.screens.about
 
+import androidx.compose.foundation.layout.Column
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 
 @Composable
 fun AboutScreen() {
-    // TODO
+    Column {
+        Text("About", style = MaterialTheme.typography.titleMedium)
+        Text("Signalio - GPL-3.0-or-later", style = MaterialTheme.typography.bodyMedium)
+        Text(
+            "Based on WiFiAnalyzer (VREM Software Development, GPL-3.0+) and Metrolist (GPL-3.0). " +
+                "Heatmap concepts from wifi-heatmapper and WaveScope (MIT).",
+            style = MaterialTheme.typography.bodySmall,
+        )
+    }
 }

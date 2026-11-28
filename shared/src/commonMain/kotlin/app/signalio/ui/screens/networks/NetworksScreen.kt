@@ -21,7 +21,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
@@ -34,10 +33,6 @@ import org.koin.compose.koinInject
 fun NetworksScreen(modifier: Modifier = Modifier, state: NetworksState = koinInject()) {
     val list by state.networks.collectAsState()
     val band by state.bandFilter.collectAsState()
-    DisposableEffect(Unit) {
-        state.start()
-        onDispose { state.stop() }
-    }
     Column(modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             FilterChip(band == null, { state.setBand(null) }, { Text("All") })
@@ -45,6 +40,7 @@ fun NetworksScreen(modifier: Modifier = Modifier, state: NetworksState = koinInj
                 FilterChip(band == b, { state.setBand(b) }, { Text(b.label) })
             }
         }
+        if (list.isEmpty()) Text("No networks yet - check Wi-Fi and location permissions.")
         LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             items(list, key = { it.bssid }) { NetworkCard(it) }
         }
