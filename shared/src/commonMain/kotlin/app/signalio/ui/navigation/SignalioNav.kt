@@ -18,12 +18,13 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.LargeTopAppBar
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffold
 import androidx.compose.runtime.Composable
@@ -36,15 +37,15 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import app.signalio.ui.components.SIcon
 import app.signalio.ui.screens.channelgraph.ChannelsHubScreen
 import app.signalio.ui.screens.heatmap.HeatmapScreen
-import app.signalio.ui.screens.speedtest.SpeedtestScreen
 import app.signalio.ui.screens.networks.NetworksScreen
 import app.signalio.ui.screens.settings.SettingsScreen
+import app.signalio.ui.screens.speedtest.SpeedtestScreen
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SignalioNav() {
     var tab by remember { mutableStateOf(Tab.Networks) }
-    val scroll = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+    val scroll = TopAppBarDefaults.pinnedScrollBehavior()
     NavigationSuiteScaffold(
         navigationSuiteItems = {
             Tab.entries.forEach { t ->
@@ -59,21 +60,22 @@ fun SignalioNav() {
     ) {
         Scaffold(
             modifier = Modifier.fillMaxSize().nestedScroll(scroll.nestedScrollConnection),
-            topBar = { LargeTopAppBar(
-                    title = { Text(tab.label) },
+            topBar = {
+                TopAppBar(
+                    title = { Text(tab.label, style = MaterialTheme.typography.titleLarge) },
                     scrollBehavior = scroll,
                     colors = TopAppBarDefaults.topAppBarColors(
-                        containerColor = androidx.compose.material3.MaterialTheme.colorScheme.surface,
-                        scrolledContainerColor = androidx.compose.material3.MaterialTheme.colorScheme.surfaceContainer,
+                        containerColor = MaterialTheme.colorScheme.surface,
+                        scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainer,
                     ),
-                ) },
+                )
+            },
         ) { pad ->
             AnimatedContent(
                 targetState = tab,
                 modifier = Modifier.padding(pad),
                 transitionSpec = {
-                    (fadeIn(tween(280, delayMillis = 60)) + slideInVertically(tween(320)) { it / 14 }) togetherWith
-                        fadeOut(tween(120))
+                    (fadeIn(tween(260, delayMillis = 50)) + slideInVertically(tween(300)) { it / 18 }) togetherWith fadeOut(tween(110))
                 },
                 label = "tab",
             ) { t ->

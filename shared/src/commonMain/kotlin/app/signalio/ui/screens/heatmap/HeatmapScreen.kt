@@ -12,6 +12,12 @@
  */
 package app.signalio.ui.screens.heatmap
 
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
@@ -30,14 +36,18 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
@@ -45,11 +55,44 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import app.signalio.core.model.HeatmapPoint
+import app.signalio.data.heatmap.Bounds
 import app.signalio.data.heatmap.HeatmapEngine
 import app.signalio.data.heatmap.HeatmapState
+import app.signalio.data.heatmap.LocalPos
 import app.signalio.data.repository.ScanRepository
+import app.signalio.shared.res.Res
+import app.signalio.shared.res.ic_pause
+import app.signalio.shared.res.ic_play_arrow
+import app.signalio.ui.components.SIcon
 import app.signalio.ui.theme.signalColor
 import org.koin.compose.koinInject
+import kotlin.math.floor
+import kotlin.math.max
+import kotlin.math.min
+
+private class Mapper(val b: Bounds, w: Float, h: Float) {
+    val scale = min(w / b.width, h / b.height)
+    private val ox = (w - b.width * scale) / 2f
+    private val oy = (h - b.height * scale) / 2f
+    fun px(x: Float) = ox + (x - b.minX) * scale
+    fun py(y: Float) = oy + (b.maxY - y) * scale
+    fun mx(px: Float) = b.minX + (px - ox) / scale
+    fun my(py: Float) = b.maxY - (py - oy) / scale
+}
+
+private fun boundsOf(points: List<HeatmapPoint>, pos: LocalPos?): Bounds {
+    val xs = points.map { it.x } + listOfNotNull(pos?.x)
+    val ys = points.map { it.y } + listOfNotNull(pos?.y)
+    if (xs.isEmpty()) return Bounds(0f, 0f, 20f, 12f)
+    var minX = xs.min() - 3f
+    var maxX = xs.max() + 3f
+    var minY = ys.min() - 3f
+    var maxY = ys.max() + 3f
+    if (maxX - minX < 20f) { val c = (minX + maxX) / 2f; minX = c - 10f; maxX = c + 10f }
+    if (maxY - minY < 12f) { val c = (minY + maxY) / 2f; minY = c - 6f; maxY = c + 6f }
+    return Bounds(minX, minY, maxX, maxY)
+}
 
 @Composable
 fun HeatmapScreen(
@@ -58,18 +101,34 @@ fun HeatmapScreen(
     repo: ScanRepository = koinInject(),
     engine: HeatmapEngine = koinInject(),
 ) {
+    DisposableEffect(Unit) {
+        state.start()
+        onDispose { state.stop() }
+    }
     val points by state.points.collectAsState()
     val target by state.target.collectAsState()
+    val pos by state.position.collectAsState()
+    val acc by state.accuracy.collectAsState()
+    val recording by state.recording.collectAsState()
     val snap by repo.latest.collectAsState()
     val nets = snap.networks.sortedByDescending { it.rssi }.take(12)
     val active = target ?: nets.firstOrNull()?.bssid
     val measurer = rememberTextMeasurer()
     val cs = MaterialTheme.colorScheme
-    Column(modifier.fillMaxSize().padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text(
-            "Tap the plan where you are standing to record the signal of the selected network.",
-            style = MaterialTheme.typography.bodyMedium,
-        )
+    val bounds = boundsOf(points, pos)
+    val boundsNow by rememberUpdatedState(bounds)
+    val pulse by rememberInfiniteTransition(label = "pulse").animateFloat(
+        0f, 1f, infiniteRepeatable(tween(1500, easing = LinearEasing), RepeatMode.Restart), label = "p",
+    )
+    val gpsOn = state.location.isSupported && state.location.isAvailable()
+    val status = when {
+        !state.location.isSupported -> "Tap the plan to place measurements (no GPS on this device)."
+        !gpsOn -> "Location is off or not allowed. Tap the plan to place measurements manually."
+        pos == null -> "Waiting for a GPS fix. Works best outdoors or in large open spaces."
+        else -> "GPS accuracy +/- ${acc?.toInt() ?: 0} m. Press Record and walk, or tap to add points."
+    }
+    Column(modifier.fillMaxSize().padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Text(status, style = MaterialTheme.typography.bodyMedium, color = cs.onSurfaceVariant)
         LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             items(nets, key = { it.bssid }) { n ->
                 FilterChip(n.bssid == active, { state.select(n.bssid) }, { Text(n.ssid.ifBlank { n.bssid }) })
@@ -77,47 +136,66 @@ fun HeatmapScreen(
         }
         Canvas(
             Modifier.fillMaxWidth().weight(1f).pointerInput(Unit) {
-                detectTapGestures { p -> state.addPoint(p.x / size.width, p.y / size.height) }
+                detectTapGestures { p ->
+                    val m = Mapper(boundsNow, size.width.toFloat(), size.height.toFloat())
+                    state.addAt(m.mx(p.x), m.my(p.y))
+                }
             },
         ) {
+            val m = Mapper(bounds, size.width, size.height)
             drawRoundRect(cs.surfaceContainerLow, size = size, cornerRadius = CornerRadius(28f))
-            val step = size.width / 8f
-            var gx = step
-            while (gx < size.width) {
-                drawLine(cs.outlineVariant.copy(alpha = 0.4f), Offset(gx, 0f), Offset(gx, size.height))
+            // metric grid
+            val steps = listOf(1f, 2f, 5f, 10f, 20f, 50f, 100f)
+            val step = steps.firstOrNull { it * m.scale >= 48f } ?: 100f
+            var gx = floor(bounds.minX / step) * step
+            while (gx <= bounds.maxX) {
+                drawLine(cs.outlineVariant.copy(alpha = 0.35f), Offset(m.px(gx), m.py(bounds.minY)), Offset(m.px(gx), m.py(bounds.maxY)))
                 gx += step
             }
-            var gy = step
-            while (gy < size.height) {
-                drawLine(cs.outlineVariant.copy(alpha = 0.4f), Offset(0f, gy), Offset(size.width, gy))
+            var gy = floor(bounds.minY / step) * step
+            while (gy <= bounds.maxY) {
+                drawLine(cs.outlineVariant.copy(alpha = 0.35f), Offset(m.px(bounds.minX), m.py(gy)), Offset(m.px(bounds.maxX), m.py(gy)))
                 gy += step
             }
+            // heat
             if (points.isNotEmpty()) {
                 val cols = 56
-                val rows = (cols * size.height / size.width).toInt().coerceAtLeast(8)
-                val grid = engine.interpolate(points, cols, rows)
-                val cw = size.width / cols
-                val ch = size.height / rows
+                val rows = max(8, (cols * bounds.height / bounds.width).toInt())
+                val grid = engine.interpolate(points, bounds, cols, rows)
+                val cw = bounds.width * m.scale / cols
+                val ch = bounds.height * m.scale / rows
+                val x0 = m.px(bounds.minX)
+                val y0 = m.py(bounds.maxY)
+                val radius = max(4f, step * 2.5f)
                 for (r in 0 until rows) {
                     for (c in 0 until cols) {
                         val i = r * cols + c
-                        val fade = (1f - grid.nearest[i] / 0.7f).coerceIn(0.12f, 1f)
-                        drawRect(
-                            signalColor(grid.dbm[i]).copy(alpha = 0.78f * fade),
-                            Offset(c * cw, r * ch),
-                            Size(cw + 1f, ch + 1f),
-                        )
+                        val fade = (1f - grid.nearest[i] / radius).coerceIn(0.1f, 1f)
+                        drawRect(signalColor(grid.dbm[i]).copy(alpha = 0.8f * fade), Offset(x0 + c * cw, y0 + r * ch), Size(cw + 1f, ch + 1f))
                     }
                 }
             }
+            // scale bar
+            val barPx = step * m.scale
+            drawLine(cs.onSurfaceVariant, Offset(20f, size.height - 22f), Offset(20f + barPx, size.height - 22f), strokeWidth = 4f)
+            drawText(
+                measurer, "${step.toInt()} m", Offset(20f, size.height - 22f - 16f),
+                TextStyle(fontSize = 10.sp, color = cs.onSurfaceVariant),
+            )
+            // samples
             points.forEach { p ->
-                val o = Offset(p.x * size.width, p.y * size.height)
-                drawCircle(Color.White, 14f, o)
-                drawCircle(signalColor(p.rssi.toFloat()), 10f, o)
-                drawText(
-                    measurer, "${p.rssi}", Offset(o.x + 16f, o.y - 12f),
-                    TextStyle(fontSize = 11.sp, color = cs.onSurface, fontWeight = FontWeight.Bold),
-                )
+                val o = Offset(m.px(p.x), m.py(p.y))
+                drawCircle(Color.White, 12f, o)
+                drawCircle(signalColor(p.rssi.toFloat()), 8f, o)
+            }
+            // phone position
+            pos?.let { ps ->
+                val o = Offset(m.px(ps.x), m.py(ps.y))
+                val accPx = ((acc ?: 0f) * m.scale).coerceIn(0f, 120f)
+                if (accPx > 8f) drawCircle(cs.primary.copy(alpha = 0.12f), accPx, o)
+                drawCircle(cs.primary.copy(alpha = 0.35f * (1f - pulse)), 14f + 30f * pulse, o)
+                drawCircle(Color.White, 13f, o)
+                drawCircle(cs.primary, 9f, o)
             }
         }
         Canvas(Modifier.fillMaxWidth().height(10.dp)) {
@@ -129,12 +207,21 @@ fun HeatmapScreen(
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             Text("-95 dBm", style = MaterialTheme.typography.labelSmall)
-            Text("${points.size} points", style = MaterialTheme.typography.labelLarge)
+            Text("${points.size} measurements", style = MaterialTheme.typography.labelLarge)
             Text("-45 dBm", style = MaterialTheme.typography.labelSmall)
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(bottom = 12.dp)) {
-            FilledTonalButton({ state.undo() }, enabled = points.isNotEmpty()) { Text("Undo") }
-            OutlinedButton({ state.clear() }, enabled = points.isNotEmpty()) { Text("Clear") }
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+            if (gpsOn) {
+                Button({ state.toggleRecording() }, Modifier.weight(1f)) {
+                    SIcon(if (recording) Res.drawable.ic_pause else Res.drawable.ic_play_arrow, size = 20.dp)
+                    Text(if (recording) "  Pause" else "  Record")
+                }
+                FilledTonalButton({ state.markHere() }, Modifier.weight(1f), enabled = pos != null) { Text("Mark here") }
+            }
+        }
+        Row(Modifier.fillMaxWidth().padding(bottom = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            OutlinedButton({ state.undo() }, Modifier.weight(1f), enabled = points.isNotEmpty()) { Text("Undo") }
+            OutlinedButton({ state.clear() }, Modifier.weight(1f), enabled = points.isNotEmpty() || pos != null) { Text("Reset") }
         }
     }
 }

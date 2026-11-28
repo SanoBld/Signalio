@@ -14,6 +14,8 @@ package app.signalio
 
 import android.app.Application
 import app.signalio.core.di.appModule
+import app.signalio.data.location.AndroidLocationProvider
+import app.signalio.data.location.LocationProvider
 import app.signalio.data.prefs.KeyValueStore
 import app.signalio.data.prefs.SharedPrefsStore
 import app.signalio.data.scanner.AndroidWifiScanner
@@ -35,6 +37,7 @@ class SignalioApplication : Application() {
                     single<WifiScanner> { AndroidWifiScanner(androidContext()) }
                     single<SpeedTest> { HttpSpeedTest() }
                     single<KeyValueStore> { SharedPrefsStore(androidContext()) }
+                    single<LocationProvider> { AndroidLocationProvider(androidContext()) }
                 },
             )
         }

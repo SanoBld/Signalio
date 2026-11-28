@@ -37,6 +37,8 @@ fun App(settings: AppSettings = koinInject(), repo: ScanRepository = koinInject(
     val dynamic by settings.dynamicColor.state.collectAsState()
     val black by settings.pureBlack.state.collectAsState()
     val accent by settings.accent.state.collectAsState()
+    val style by settings.themeStyle.state.collectAsState()
+    val font by settings.font.state.collectAsState()
     val sUnit by settings.signalUnit.state.collectAsState()
     val dUnit by settings.distanceUnit.state.collectAsState()
     val vUnit by settings.speedUnit.state.collectAsState()
@@ -52,6 +54,6 @@ fun App(settings: AppSettings = koinInject(), repo: ScanRepository = koinInject(
     DisposableEffect(Unit) { onDispose { repo.stop() } }
     val units = remember(sUnit, dUnit, vUnit) { UnitPrefs(sUnit, dUnit, vUnit) }
     CompositionLocalProvider(LocalUnits provides units) {
-        SignalioTheme(dark, dynamic, black, Color(accent.argb)) { SignalioNav() }
+        SignalioTheme(dark, dynamic, black, Color(accent.argb), style, font) { SignalioNav() }
     }
 }

@@ -18,10 +18,10 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
@@ -46,9 +46,12 @@ import app.signalio.core.model.WifiBand
 import app.signalio.data.prefs.Accent
 import app.signalio.data.prefs.AppSettings
 import app.signalio.data.prefs.DistanceUnit
+import app.signalio.data.prefs.FontOption
 import app.signalio.data.prefs.SignalUnit
 import app.signalio.data.prefs.SpeedUnit
 import app.signalio.data.prefs.ThemeMode
+import app.signalio.data.prefs.ThemePaletteStyle
+import app.signalio.data.speedtest.SpeedServers
 import app.signalio.shared.res.Res
 import app.signalio.shared.res.ic_brightness_low
 import app.signalio.shared.res.ic_check
@@ -63,19 +66,23 @@ import app.signalio.shared.res.ic_location_on
 import app.signalio.shared.res.ic_network_wifi
 import app.signalio.shared.res.ic_reset
 import app.signalio.shared.res.ic_show_chart
+import app.signalio.shared.res.ic_star
 import app.signalio.ui.components.ChoiceDialog
 import app.signalio.ui.components.SIcon
 import app.signalio.ui.components.SettingRow
 import app.signalio.ui.components.SettingsGroup
+import app.signalio.ui.screens.speedtest.SpeedServerPicker
 import org.koin.compose.koinInject
 
-private enum class Dlg { Theme, Signal, Distance, Speed, History, Band, Reset }
+private enum class Dlg { Theme, Style, Font, Signal, Distance, Speed, History, Band, Duration, Server, ClearFavorites, Reset }
 
 const val APP_VERSION = "0.1.0"
 
 @Composable
 fun SettingsScreen(modifier: Modifier = Modifier, s: AppSettings = koinInject()) {
     val theme by s.themeMode.state.collectAsState()
+    val style by s.themeStyle.state.collectAsState()
+    val font by s.font.state.collectAsState()
     val dynamic by s.dynamicColor.state.collectAsState()
     val black by s.pureBlack.state.collectAsState()
     val accent by s.accent.state.collectAsState()
@@ -86,10 +93,13 @@ fun SettingsScreen(modifier: Modifier = Modifier, s: AppSettings = koinInject())
     val hidden by s.showHidden.state.collectAsState()
     val history by s.historySize.state.collectAsState()
     val band by s.defaultBand.state.collectAsState()
+    val duration by s.speedDuration.state.collectAsState()
+    val serverId by s.speedServer.state.collectAsState()
+    val favs by s.favorites.state.collectAsState()
     var dlg by remember { mutableStateOf<Dlg?>(null) }
 
     Column(
-        modifier.verticalScroll(rememberScrollState()).padding(horizontal = 16.dp).padding(bottom = 24.dp),
+        modifier.verticalScroll(rememberScrollState()).padding(horizontal = 16.dp).padding(top = 4.dp, bottom = 24.dp),
         verticalArrangement = Arrangement.spacedBy(24.dp),
     ) {
         SettingsGroup(
@@ -101,15 +111,17 @@ fun SettingsScreen(modifier: Modifier = Modifier, s: AppSettings = koinInject())
                     onClick = { s.dynamicColor.value = !dynamic },
                     trailing = { Switch(dynamic, { s.dynamicColor.value = it }) },
                 ),
+                SettingRow("Palette style", "How colors are generated from the accent", Res.drawable.ic_color_lens, style.label, { dlg = Dlg.Style }),
+                SettingRow(
+                    "Accent color", "Used when dynamic color is off or unavailable", Res.drawable.ic_color_lens,
+                    bottom = { AccentPicker(accent) { s.accent.value = it } },
+                ),
                 SettingRow(
                     "Pure black", "True black background in dark mode", Res.drawable.ic_brightness_low,
                     onClick = { s.pureBlack.value = !black },
                     trailing = { Switch(black, { s.pureBlack.value = it }) },
                 ),
-                SettingRow(
-                    "Accent color", "Used when dynamic color is off or unavailable", Res.drawable.ic_color_lens,
-                    bottom = { AccentPicker(accent) { s.accent.value = it } },
-                ),
+                SettingRow("Font", "Typeface used across the app", Res.drawable.ic_language, font.label, { dlg = Dlg.Font }),
             ),
         )
         SettingsGroup(
@@ -137,11 +149,31 @@ fun SettingsScreen(modifier: Modifier = Modifier, s: AppSettings = koinInject())
             ),
         )
         SettingsGroup(
+            "Speed test",
+            listOf(
+                SettingRow(
+                    "Test server", "Where speed is measured", Res.drawable.ic_network_wifi,
+                    SpeedServers.all.firstOrNull { it.id == serverId }?.name ?: "Cloudflare", { dlg = Dlg.Server },
+                ),
+                SettingRow("Test duration", "Per phase (download, upload)", Res.drawable.ic_fast_forward, "$duration s", { dlg = Dlg.Duration }),
+            ),
+        )
+        SettingsGroup(
+            "Data",
+            listOf(
+                SettingRow(
+                    "Favorite networks", "${favs.size} saved", Res.drawable.ic_star,
+                    onClick = if (favs.isEmpty()) null else ({ dlg = Dlg.ClearFavorites }),
+                    value = if (favs.isEmpty()) null else "Clear",
+                ),
+            ),
+        )
+        SettingsGroup(
             "About",
             listOf(
                 SettingRow("Signalio", "Modern Wi-Fi analyzer", Res.drawable.ic_info_outline, APP_VERSION),
                 SettingRow("License", "GPL-3.0-or-later. Based on WiFiAnalyzer and Metrolist.", Res.drawable.ic_language),
-                SettingRow("Contributors", "Heatmap ideas from wifi-heatmapper and WaveScope (MIT)", Res.drawable.ic_group),
+                SettingRow("Credits", "Heatmap ideas from wifi-heatmapper and WaveScope (MIT). Fonts: Inter, Maple Mono (OFL).", Res.drawable.ic_group),
                 SettingRow("Reset settings", "Restore all defaults", Res.drawable.ic_reset, onClick = { dlg = Dlg.Reset }),
             ),
         )
@@ -149,14 +181,25 @@ fun SettingsScreen(modifier: Modifier = Modifier, s: AppSettings = koinInject())
 
     when (dlg) {
         Dlg.Theme -> ChoiceDialog("Theme", ThemeMode.entries, { it.label }, theme, { s.themeMode.value = it }) { dlg = null }
+        Dlg.Style -> ChoiceDialog("Palette style", ThemePaletteStyle.entries, { it.label }, style, { s.themeStyle.value = it }) { dlg = null }
+        Dlg.Font -> ChoiceDialog("Font", FontOption.entries, { it.label }, font, { s.font.value = it }) { dlg = null }
         Dlg.Signal -> ChoiceDialog("Signal strength", SignalUnit.entries, { it.label }, signal, { s.signalUnit.value = it }) { dlg = null }
         Dlg.Distance -> ChoiceDialog("Distance", DistanceUnit.entries, { it.label }, dist, { s.distanceUnit.value = it }) { dlg = null }
         Dlg.Speed -> ChoiceDialog("Speed", SpeedUnit.entries, { it.label }, speed, { s.speedUnit.value = it }) { dlg = null }
         Dlg.History -> ChoiceDialog("History length", listOf(60, 120, 300, 600), { "$it samples" }, history, { s.historySize.value = it }) { dlg = null }
+        Dlg.Duration -> ChoiceDialog("Test duration", listOf(5, 8, 15, 30), { "$it seconds" }, duration, { s.speedDuration.value = it }) { dlg = null }
         Dlg.Band -> ChoiceDialog(
             "Default band", listOf(WifiBand.GHZ_2_4, WifiBand.GHZ_5, WifiBand.GHZ_6), { it.label }, band,
             { s.defaultBand.value = it },
         ) { dlg = null }
+        Dlg.Server -> SpeedServerPicker(s) { dlg = null }
+        Dlg.ClearFavorites -> AlertDialog(
+            onDismissRequest = { dlg = null },
+            title = { Text("Clear favorites?") },
+            text = { Text("All favorite networks will be removed.") },
+            confirmButton = { TextButton({ s.favorites.value = emptySet(); dlg = null }) { Text("Clear") } },
+            dismissButton = { TextButton({ dlg = null }) { Text("Cancel") } },
+        )
         Dlg.Reset -> AlertDialog(
             onDismissRequest = { dlg = null },
             title = { Text("Reset settings?") },
@@ -170,8 +213,8 @@ fun SettingsScreen(modifier: Modifier = Modifier, s: AppSettings = koinInject())
 
 @Composable
 private fun AccentPicker(selected: Accent, onSelect: (Accent) -> Unit) {
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        Accent.entries.forEach { a ->
+    LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        items(Accent.entries) { a ->
             val on = a == selected
             Box(
                 Modifier.size(40.dp).clip(CircleShape).background(Color(a.argb))

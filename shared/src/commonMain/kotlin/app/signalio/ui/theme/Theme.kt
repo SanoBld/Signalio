@@ -19,12 +19,12 @@ import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialExpressiveTheme
 import androidx.compose.material3.MotionScheme
 import androidx.compose.material3.Shapes
-import androidx.compose.material3.Typography
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import app.signalio.data.prefs.FontOption
+import app.signalio.data.prefs.ThemePaletteStyle
 import com.materialkolor.PaletteStyle
 import com.materialkolor.material3.dynamicColorScheme
 
@@ -38,21 +38,21 @@ private val SignalioShapes = Shapes(
     extraLarge = RoundedCornerShape(36.dp),
 )
 
-private fun signalioTypography(): Typography {
-    val b = Typography()
-    return b.copy(
-        displaySmall = b.displaySmall.copy(fontWeight = FontWeight.Bold),
-        headlineMedium = b.headlineMedium.copy(fontWeight = FontWeight.Bold),
-        headlineSmall = b.headlineSmall.copy(fontWeight = FontWeight.SemiBold),
-        titleLarge = b.titleLarge.copy(fontWeight = FontWeight.SemiBold),
-        titleMedium = b.titleMedium.copy(fontWeight = FontWeight.SemiBold),
-        labelLarge = b.labelLarge.copy(fontWeight = FontWeight.SemiBold),
-    )
+private fun ThemePaletteStyle.toKolor(): PaletteStyle = when (this) {
+    ThemePaletteStyle.TONAL_SPOT -> PaletteStyle.TonalSpot
+    ThemePaletteStyle.VIBRANT -> PaletteStyle.Vibrant
+    ThemePaletteStyle.EXPRESSIVE -> PaletteStyle.Expressive
+    ThemePaletteStyle.RAINBOW -> PaletteStyle.Rainbow
+    ThemePaletteStyle.FRUIT_SALAD -> PaletteStyle.FruitSalad
+    ThemePaletteStyle.MONOCHROME -> PaletteStyle.Monochrome
+    ThemePaletteStyle.NEUTRAL -> PaletteStyle.Neutral
+    ThemePaletteStyle.CONTENT -> PaletteStyle.Content
 }
 
 private fun ColorScheme.pureBlack(): ColorScheme = copy(
     background = Color.Black,
     surface = Color.Black,
+    surfaceDim = Color.Black,
     surfaceContainerLowest = Color.Black,
     surfaceContainerLow = Color(0xFF0B0B0B),
     surfaceContainer = Color(0xFF121212),
@@ -67,18 +67,21 @@ fun SignalioTheme(
     dynamic: Boolean = true,
     pureBlack: Boolean = false,
     seed: Color = DefaultSeed,
+    style: ThemePaletteStyle = ThemePaletteStyle.TONAL_SPOT,
+    font: FontOption = FontOption.SYSTEM,
     content: @Composable () -> Unit,
 ) {
     val platform = if (dynamic) platformColorScheme(darkTheme) else null
-    val base = platform ?: remember(darkTheme, seed) {
-        dynamicColorScheme(seedColor = seed, isDark = darkTheme, style = PaletteStyle.Expressive)
+    val base = platform ?: remember(darkTheme, seed, style) {
+        dynamicColorScheme(seedColor = seed, isDark = darkTheme, style = style.toKolor())
     }
     val scheme = if (darkTheme && pureBlack) base.pureBlack() else base
+    val family = appFontFamily(font)
     MaterialExpressiveTheme(
         colorScheme = scheme,
         motionScheme = MotionScheme.expressive(),
         shapes = SignalioShapes,
-        typography = remember { signalioTypography() },
+        typography = remember(family) { signalioTypography(family) },
         content = content,
     )
 }

@@ -52,7 +52,7 @@ class AndroidWifiScanner(private val context: Context) : WifiScanner {
         fun publish() {
             if (!hasPermission()) return
             val now = System.currentTimeMillis()
-            trySend(ScanSnapshot(wifi.scanResults.map { it.toNetwork(now) }, now))
+            trySend(ScanSnapshot(wifi.scanResults.map { it.toNetwork(now) }, now, connectedBssid()))
         }
         val receiver = object : BroadcastReceiver() {
             override fun onReceive(c: Context?, i: Intent?) = publish()
@@ -89,11 +89,35 @@ class AndroidWifiScanner(private val context: Context) : WifiScanner {
             },
             security = securityOf(capabilities.orEmpty()),
             timestampMs = now,
+            capabilities = capabilities.orEmpty(),
+            standard = standardName(),
+            centerFreq0 = centerFreq0,
+            centerFreq1 = centerFreq1,
         )
     }
 
     @Suppress("DEPRECATION")
     private fun ScanResult.legacySsid(): String = SSID.orEmpty()
+
+    @Suppress("DEPRECATION")
+    private fun connectedBssid(): String? = try {
+        wifi.connectionInfo?.bssid?.takeIf { it != "02:00:00:00:00:00" }?.lowercase()
+    } catch (_: Exception) {
+        null
+    }
+
+    private fun ScanResult.standardName(): String {
+        if (Build.VERSION.SDK_INT < 30) return ""
+        return when (wifiStandard) {
+            1 -> "Legacy (802.11a/b/g)"
+            4 -> "802.11n (Wi-Fi 4)"
+            5 -> "802.11ac (Wi-Fi 5)"
+            6 -> "802.11ax (Wi-Fi 6)"
+            7 -> "802.11ad"
+            8 -> "802.11be (Wi-Fi 7)"
+            else -> ""
+        }
+    }
 
     private fun securityOf(caps: String) = when {
         "SAE" in caps -> "WPA3"

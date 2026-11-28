@@ -14,6 +14,7 @@ package app.signalio.data.repository
 
 import app.signalio.core.model.ScanSnapshot
 import app.signalio.data.scanner.WifiScanner
+import app.signalio.data.vendor.VendorDb
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -24,6 +25,7 @@ import kotlinx.coroutines.launch
 class ScanRepository(
     private val scanner: WifiScanner,
     private val scope: CoroutineScope,
+    private val vendors: VendorDb,
     private val historySize: () -> Int = { 120 },
 ) {
     private val _latest = MutableStateFlow(ScanSnapshot(emptyList(), 0L))
@@ -37,7 +39,11 @@ class ScanRepository(
     fun start(intervalMs: Long = 4_000L) {
         if (job?.isActive == true) return
         job = scope.launch {
-            scanner.scans(intervalMs).catch { }.collect { snap ->
+            vendors.load()
+            scanner.scans(intervalMs).catch { }.collect { raw ->
+                val snap = raw.copy(
+                    networks = raw.networks.map { n -> if (n.vendor.isBlank()) n.copy(vendor = vendors.lookup(n.bssid)) else n },
+                )
                 _latest.value = snap
                 _history.value = (_history.value + snap).takeLast(historySize())
             }

@@ -15,25 +15,39 @@ package app.signalio.ui.screens.networks
 import app.signalio.core.model.WifiBand
 import app.signalio.core.model.WifiNetwork
 import app.signalio.data.prefs.AppSettings
+import app.signalio.data.prefs.favoriteKey
 import app.signalio.data.repository.ScanRepository
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 
 class NetworksState(private val repo: ScanRepository, scope: CoroutineScope, settings: AppSettings) {
     val bandFilter = MutableStateFlow<WifiBand?>(null)
+    val favoritesOnly = MutableStateFlow(false)
+
+    val allNetworks: StateFlow<List<WifiNetwork>> =
+        repo.latest.map { it.networks }.stateIn(scope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    val connected: StateFlow<String?> =
+        repo.latest.map { it.connectedBssid }.stateIn(scope, SharingStarted.WhileSubscribed(5_000), null)
 
     val networks: StateFlow<List<WifiNetwork>> =
-        combine(repo.latest, bandFilter, settings.showHidden.state) { snap, band, hidden ->
+        combine(repo.latest, bandFilter, settings.showHidden.state, settings.favorites.state, favoritesOnly) { snap, band, hidden, favs, onlyFav ->
             snap.networks
-                .filter { (band == null || it.band == band) && (hidden || it.ssid.isNotBlank()) }
-                .sortedByDescending { it.rssi }
+                .filter { n ->
+                    (band == null || n.band == band) &&
+                        (hidden || n.ssid.isNotBlank()) &&
+                        (!onlyFav || favoriteKey(n) in favs)
+                }
+                .sortedWith(compareByDescending<WifiNetwork> { favoriteKey(it) in favs }.thenByDescending { it.rssi })
         }.stateIn(scope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     fun start() = repo.start()
     fun stop() = repo.stop()
     fun setBand(band: WifiBand?) { bandFilter.value = band }
+    fun setFavoritesOnly(v: Boolean) { favoritesOnly.value = v }
 }

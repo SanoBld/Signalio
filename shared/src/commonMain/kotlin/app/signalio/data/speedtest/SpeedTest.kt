@@ -19,11 +19,39 @@ enum class SpeedPhase { IDLE, PING, DOWNLOAD, UPLOAD, DONE }
 data class SpeedState(
     val phase: SpeedPhase = SpeedPhase.IDLE,
     val pingMs: Int? = null,
+    val jitterMs: Int? = null,
     val downMbps: Float = 0f,
     val upMbps: Float = 0f,
     val error: String? = null,
+    val note: String? = null,
 )
 
+data class SpeedServer(
+    val id: String,
+    val name: String,
+    val location: String,
+    val downloadUrl: String,
+    val uploadUrl: String? = null,
+    val pingUrl: String? = null,
+)
+
+object SpeedServers {
+    val default = SpeedServer(
+        "cloudflare", "Cloudflare", "Global network",
+        "https://speed.cloudflare.com/__down?bytes=25000000", "https://speed.cloudflare.com/__up",
+        "https://speed.cloudflare.com/__down?bytes=0",
+    )
+    val builtIn = listOf(
+        default,
+        SpeedServer("ovh", "OVHcloud", "France", "https://proof.ovh.net/files/100Mb.dat"),
+        SpeedServer("hetzner-nbg", "Hetzner Nuremberg", "Germany", "https://nbg1-speed.hetzner.com/100MB.bin"),
+        SpeedServer("hetzner-fsn", "Hetzner Falkenstein", "Germany", "https://fsn1-speed.hetzner.com/100MB.bin"),
+        SpeedServer("tele2", "Tele2", "Sweden", "https://speedtest.tele2.net/100MB.zip", "https://speedtest.tele2.net/upload.php"),
+    )
+    val custom = SpeedServer("custom", "Custom server", "Your own URL", "")
+    val all = builtIn + custom
+}
+
 interface SpeedTest {
-    fun run(): Flow<SpeedState>
+    fun run(server: SpeedServer, durationSec: Int): Flow<SpeedState>
 }

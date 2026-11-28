@@ -38,6 +38,7 @@ class WindowsNetshScanner : WifiScanner {
             var ssid = ""
             var security = ""
             var bssid = ""
+            var standard = ""
             var signal = 0
             fun value(l: String) = l.substringAfter(":", "").trim()
             for (raw in out.lines()) {
@@ -47,13 +48,14 @@ class WindowsNetshScanner : WifiScanner {
                     Regex("^ssid \\d+").containsMatchIn(key) -> ssid = value(l)
                     key.startsWith("auth") -> security = value(l)
                     key.startsWith("bssid") -> bssid = l.substringAfter(":").trim()
+                    key.startsWith("radio") || key.startsWith("type de radio") -> standard = value(l)
                     key.startsWith("signal") -> signal = value(l).trimEnd('%').trim().toIntOrNull() ?: 0
                     key == "channel" || key == "canal" -> {
                         val ch = value(l).toIntOrNull() ?: continue
                         val mhz = if (ch <= 14) 2407 + ch * 5 else 5000 + ch * 5
                         res += WifiNetwork(
                             ssid, bssid, signal / 2 - 100, mhz, ch, Channels.bandOf(mhz),
-                            security = security, timestampMs = now,
+                            security = security, standard = standard, timestampMs = now,
                         )
                     }
                 }

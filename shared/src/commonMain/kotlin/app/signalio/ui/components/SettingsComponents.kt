@@ -53,6 +53,7 @@ class SettingRow(
     val onClick: (() -> Unit)? = null,
     val trailing: (@Composable () -> Unit)? = null,
     val bottom: (@Composable () -> Unit)? = null,
+    val dense: Boolean = false,
 )
 
 fun ColorScheme.settingsRowContainer(pressed: Boolean): Color =
@@ -83,7 +84,7 @@ private fun SettingsRowView(item: SettingRow, first: Boolean, last: Boolean) {
             .then(if (item.onClick != null) Modifier.clickable(source, ripple(), onClick = item.onClick) else Modifier),
     ) {
         Row(
-            Modifier.fillMaxWidth().heightIn(min = 72.dp).padding(horizontal = 16.dp, vertical = 12.dp),
+            Modifier.fillMaxWidth().heightIn(min = if (item.dense) 56.dp else 72.dp).padding(horizontal = 16.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             if (item.icon != null) {

@@ -26,4 +26,8 @@ data class WifiNetwork(
     val security: String = "",
     val vendor: String = "",
     val timestampMs: Long = 0L,
+    val capabilities: String = "",
+    val standard: String = "",
+    val centerFreq0: Int = 0,
+    val centerFreq1: Int = 0,
 )

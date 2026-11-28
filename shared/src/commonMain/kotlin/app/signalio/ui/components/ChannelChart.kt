@@ -22,7 +22,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
@@ -36,6 +39,8 @@ import androidx.compose.ui.unit.sp
 import app.signalio.core.model.WifiBand
 import app.signalio.core.model.WifiNetwork
 import app.signalio.core.util.Channels
+import app.signalio.ui.theme.forKey
+import app.signalio.ui.theme.rememberSeriesPalette
 import kotlin.math.abs
 
 private fun range(band: WifiBand): Pair<Float, Float> = when (band) {
@@ -52,6 +57,9 @@ private fun channelFreq(band: WifiBand, ch: Int): Float = when (band) {
     WifiBand.UNKNOWN -> 0f
 }
 
+private const val LEFT = 44f
+private const val RIGHT = 12f
+
 @Composable
 fun ChannelChart(
     networks: List<WifiNetwork>,
@@ -61,33 +69,32 @@ fun ChannelChart(
     onSelect: (String?) -> Unit = {},
 ) {
     val measurer = rememberTextMeasurer()
-    val axis = MaterialTheme.colorScheme.onSurfaceVariant
-    val grid = MaterialTheme.colorScheme.outlineVariant
-    val surface = MaterialTheme.colorScheme.surfaceContainerLow
+    val cs = MaterialTheme.colorScheme
+    val palette = rememberSeriesPalette()
     val grow = remember(band) { Animatable(0f) }
-    LaunchedEffect(band) { grow.animateTo(1f, spring(Spring.DampingRatioMediumBouncy, Spring.StiffnessLow)) }
+    LaunchedEffect(band) { grow.animateTo(1f, spring(Spring.DampingRatioLowBouncy, Spring.StiffnessLow)) }
     val g = grow.value
+    val axisStyle = TextStyle(fontSize = 10.sp, color = cs.onSurfaceVariant)
     Canvas(
         modifier.pointerInput(networks, band) {
             detectTapGestures { pos ->
                 val (f0, f1) = range(band)
-                val f = f0 + (pos.x - 8f) / (size.width - 16f) * (f1 - f0)
+                val f = f0 + (pos.x - LEFT) / (size.width - LEFT - RIGHT) * (f1 - f0)
                 val hit = networks.filter { abs(it.frequencyMhz - f) <= it.width.mhz / 2f }.maxByOrNull { it.rssi }
                 onSelect(hit?.bssid)
             }
         },
     ) {
         val (f0, f1) = range(band)
-        val left = 8f
-        val bottom = size.height - 28f
-        val top = 12f
-        fun x(f: Float) = left + (f - f0) / (f1 - f0) * (size.width - 2 * left)
+        val bottom = size.height - 32f
+        val top = 16f
+        fun x(f: Float) = LEFT + (f - f0) / (f1 - f0) * (size.width - LEFT - RIGHT)
         fun y(dbm: Int) = bottom - ((dbm.coerceIn(-100, -30) + 100) / 70f) * (bottom - top)
 
-        drawRoundRect(surface, topLeft = Offset(0f, 0f), size = size, cornerRadius = androidx.compose.ui.geometry.CornerRadius(28f))
+        drawRoundRect(cs.surfaceContainerLow, size = size, cornerRadius = CornerRadius(28f))
         listOf(-90, -70, -50, -30).forEach { d ->
-            drawLine(grid, Offset(left, y(d)), Offset(size.width - left, y(d)), strokeWidth = 1f)
-            drawText(measurer, "$d", Offset(left + 4f, y(d) - 14f), TextStyle(fontSize = 9.sp, color = axis))
+            drawLine(cs.outlineVariant.copy(alpha = 0.6f), Offset(LEFT, y(d)), Offset(size.width - RIGHT, y(d)), strokeWidth = 1f)
+            drawText(measurer, "$d", Offset(10f, y(d) - 13f), axisStyle)
         }
         val chans = when (band) {
             WifiBand.GHZ_2_4 -> Channels.channels24
@@ -95,21 +102,29 @@ fun ChannelChart(
             WifiBand.GHZ_6 -> Channels.channels6
             WifiBand.UNKNOWN -> emptyList()
         }
-        val step = chans.size / 10 + 1
+        val step = chans.size / 9 + 1
         chans.forEachIndexed { i, ch ->
             if (i % step == 0) {
                 val cx = x(channelFreq(band, ch))
-                drawLine(grid.copy(alpha = 0.4f), Offset(cx, top), Offset(cx, bottom), strokeWidth = 1f)
-                drawText(measurer, "$ch", Offset(cx - 6f, bottom + 6f), TextStyle(fontSize = 10.sp, color = axis))
+                drawLine(cs.outlineVariant.copy(alpha = 0.35f), Offset(cx, top), Offset(cx, bottom), strokeWidth = 1f)
+                val label = measurer.measure("$ch", axisStyle)
+                drawText(label, topLeft = Offset(cx - label.size.width / 2f, bottom + 8f))
             }
         }
-        val ordered = networks.sortedBy { if (it.bssid == selected) 1 else 0 }
-        ordered.forEach { n ->
-            val c = colorFor(n.bssid)
+        if (networks.isEmpty()) {
+            val msg = measurer.measure("No networks on this band", TextStyle(fontSize = 13.sp, color = cs.onSurfaceVariant))
+            drawText(msg, topLeft = Offset((size.width - msg.size.width) / 2f, (top + bottom) / 2f))
+            return@Canvas
+        }
+        val ranked = networks.sortedByDescending { it.rssi }
+        val labelled = ranked.take(5).map { it.bssid }.toSet() + setOfNotNull(selected)
+        val taken = mutableListOf<Rect>()
+        ranked.sortedBy { if (it.bssid == selected) 1 else 0 }.forEach { n ->
+            val c = palette.forKey(n.bssid)
             val dim = selected != null && n.bssid != selected
-            val a = if (dim) 0.3f else 1f
-            val half = n.width.mhz / 2f
+            val a = if (dim) 0.28f else 1f
             val fc = n.frequencyMhz.toFloat()
+            val half = n.width.mhz / 2f
             val x0 = x(fc - half)
             val x1 = x(fc + half)
             val peak = bottom - (bottom - y(n.rssi)) * g
@@ -118,12 +133,32 @@ fun ChannelChart(
                 moveTo(x0, bottom)
                 cubicTo(x0, ctrl, x1, ctrl, x1, bottom)
             }
-            drawPath(path, Brush.verticalGradient(listOf(c.copy(alpha = 0.45f * a), c.copy(alpha = 0.03f)), startY = peak, endY = bottom))
-            drawPath(path, c.copy(alpha = a), style = Stroke(width = if (n.bssid == selected) 7f else 3f, cap = StrokeCap.Round))
-            drawText(
-                measurer, n.ssid.ifBlank { "?" }, Offset(x(fc) - 20f, peak - 18f),
-                TextStyle(fontSize = 10.sp, color = c.copy(alpha = a), fontWeight = FontWeight.SemiBold),
+            drawPath(path, Brush.verticalGradient(listOf(c.copy(alpha = 0.42f * a), c.copy(alpha = 0.02f)), startY = peak, endY = bottom))
+            drawPath(path, c.copy(alpha = a), style = Stroke(width = if (n.bssid == selected) 7f else 3.5f, cap = StrokeCap.Round))
+        }
+        // labels last, with collision avoidance
+        ranked.filter { it.bssid in labelled }.forEach { n ->
+            val c = palette.forKey(n.bssid)
+            val peak = bottom - (bottom - y(n.rssi)) * g
+            val layout = measurer.measure(
+                n.ssid.ifBlank { "?" }.take(18),
+                TextStyle(fontSize = 11.sp, color = c, fontWeight = FontWeight.SemiBold),
             )
+            val w = layout.size.width.toFloat()
+            val h = layout.size.height.toFloat()
+            val px = (x(n.frequencyMhz.toFloat()) - w / 2f).coerceIn(LEFT, size.width - RIGHT - w)
+            var py = (peak - h - 6f).coerceAtLeast(top)
+            var rect = Rect(Offset(px, py), Size(w, h))
+            var tries = 0
+            while (taken.any { it.overlaps(rect) } && tries < 4) {
+                py += h + 2f
+                rect = Rect(Offset(px, py), Size(w, h))
+                tries++
+            }
+            if (tries < 4) {
+                taken += rect
+                drawText(layout, topLeft = Offset(px, py))
+            }
         }
     }
 }

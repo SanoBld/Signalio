@@ -18,13 +18,16 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 class HeatmapEngineTest {
+    private val unit = Bounds(0f, 0f, 1f, 1f)
+
     @Test fun singlePointFillsGrid() {
-        val g = HeatmapEngine().interpolate(listOf(HeatmapPoint(0.5f, 0.5f, -60)), 4, 4)
+        val g = HeatmapEngine().interpolate(listOf(HeatmapPoint(0.5f, 0.5f, -60)), unit, 4, 4)
         assertTrue(g.dbm.all { it == -60f })
     }
 
     @Test fun nearerPointDominates() {
-        val g = HeatmapEngine().interpolate(listOf(HeatmapPoint(0f, 0f, -40), HeatmapPoint(1f, 1f, -90)), 10, 10)
+        val pts = listOf(HeatmapPoint(0f, 1f, -40), HeatmapPoint(1f, 0f, -90))
+        val g = HeatmapEngine().interpolate(pts, unit, 10, 10)
         assertTrue(g.dbm[0] > g.dbm[99])
         assertEquals(100, g.dbm.size)
     }

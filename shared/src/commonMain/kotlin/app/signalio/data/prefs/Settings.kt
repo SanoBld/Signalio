@@ -13,10 +13,24 @@
 package app.signalio.data.prefs
 
 import app.signalio.core.model.WifiBand
+import app.signalio.core.model.WifiNetwork
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
 
 enum class ThemeMode(val label: String) { SYSTEM("System default"), LIGHT("Light"), DARK("Dark") }
+enum class ThemePaletteStyle(val label: String) {
+    TONAL_SPOT("Tonal spot"),
+    VIBRANT("Vibrant"),
+    EXPRESSIVE("Expressive"),
+    RAINBOW("Rainbow"),
+    FRUIT_SALAD("Fruit salad"),
+    MONOCHROME("Monochrome"),
+    NEUTRAL("Neutral"),
+    CONTENT("Content"),
+}
+enum class FontOption(val label: String) { SYSTEM("System default"), INTER("Inter"), FLEX("Flex"), MAPLE_MONO("Maple Mono") }
 enum class SignalUnit(val label: String) { DBM("dBm"), PERCENT("Percent") }
 enum class DistanceUnit(val label: String) { METERS("Meters"), FEET("Feet") }
 enum class SpeedUnit(val label: String) { MBPS("Megabits per second (Mbps)"), MBYTES("Megabytes per second (MB/s)") }
@@ -24,10 +38,14 @@ enum class SpeedUnit(val label: String) { MBPS("Megabits per second (Mbps)"), MB
 enum class Accent(val label: String, val argb: Long) {
     TEAL("Teal", 0xFF4FD1C5),
     BLUE("Blue", 0xFF4C8DF6),
+    INDIGO("Indigo", 0xFF5C6BC0),
     PURPLE("Purple", 0xFF9C6BFF),
     PINK("Pink", 0xFFFF6FA5),
+    RED("Red", 0xFFEF5350),
     ORANGE("Orange", 0xFFFF9A3D),
+    YELLOW("Yellow", 0xFFFFCA28),
     GREEN("Green", 0xFF7BD66B),
+    GRAY("Gray", 0xFF90A4AE),
 }
 
 /** A persisted setting exposed as a StateFlow. */
@@ -50,17 +68,22 @@ class Pref<T>(
     fun reset() { value = default }
 }
 
+fun favoriteKey(n: WifiNetwork): String = n.ssid.ifBlank { n.bssid }
+
 class AppSettings(val store: KeyValueStore = MemoryStore()) {
     private inline fun <reified E : Enum<E>> enumPref(key: String, default: E) =
         Pref(store, key, default, { n -> enumValues<E>().firstOrNull { it.name == n } }, { it.name })
 
     private fun boolPref(key: String, default: Boolean) = Pref(store, key, default, { it.toBooleanStrictOrNull() }, { it.toString() })
     private fun intPref(key: String, default: Int) = Pref(store, key, default, { it.toIntOrNull() }, { it.toString() })
+    private fun stringPref(key: String, default: String) = Pref(store, key, default, { it }, { it })
 
     val themeMode = enumPref("theme_mode", ThemeMode.SYSTEM)
+    val themeStyle = enumPref("theme_style", ThemePaletteStyle.TONAL_SPOT)
     val dynamicColor = boolPref("dynamic_color", true)
     val pureBlack = boolPref("pure_black", false)
     val accent = enumPref("accent", Accent.TEAL)
+    val font = enumPref("font", FontOption.SYSTEM)
     val signalUnit = enumPref("unit_signal", SignalUnit.DBM)
     val distanceUnit = enumPref("unit_distance", DistanceUnit.METERS)
     val speedUnit = enumPref("unit_speed", SpeedUnit.MBPS)
@@ -68,10 +91,27 @@ class AppSettings(val store: KeyValueStore = MemoryStore()) {
     val showHidden = boolPref("show_hidden", true)
     val historySize = intPref("history_size", 120)
     val defaultBand = enumPref("default_band", WifiBand.GHZ_2_4)
+    val speedServer = stringPref("speed_server", "cloudflare")
+    val speedDuration = intPref("speed_duration", 8)
+    val customDownloadUrl = stringPref("custom_download_url", "")
+    val customUploadUrl = stringPref("custom_upload_url", "")
+    val favorites = Pref<Set<String>>(
+        store, "favorites", emptySet(),
+        { runCatching { Json.decodeFromString<Set<String>>(it) }.getOrNull() },
+        { Json.encodeToString(it) },
+    )
+
+    fun isFavorite(n: WifiNetwork) = favoriteKey(n) in favorites.value
+
+    fun toggleFavorite(n: WifiNetwork) {
+        val k = favoriteKey(n)
+        favorites.value = if (k in favorites.value) favorites.value - k else favorites.value + k
+    }
 
     fun resetAll() {
-        themeMode.reset(); dynamicColor.reset(); pureBlack.reset(); accent.reset()
+        themeMode.reset(); themeStyle.reset(); dynamicColor.reset(); pureBlack.reset(); accent.reset(); font.reset()
         signalUnit.reset(); distanceUnit.reset(); speedUnit.reset()
         scanIntervalSec.reset(); showHidden.reset(); historySize.reset(); defaultBand.reset()
+        speedServer.reset(); speedDuration.reset(); customDownloadUrl.reset(); customUploadUrl.reset()
     }
 }

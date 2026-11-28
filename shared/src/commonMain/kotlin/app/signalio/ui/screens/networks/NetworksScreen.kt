@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.ContainedLoadingIndicator
@@ -38,35 +39,75 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import app.signalio.core.model.WifiBand
+import app.signalio.data.prefs.AppSettings
+import app.signalio.data.prefs.favoriteKey
+import app.signalio.data.repository.ScanRepository
+import app.signalio.domain.analysis.InsightEngine
+import app.signalio.domain.analysis.Severity
 import app.signalio.ui.components.HeroCard
 import app.signalio.ui.components.NetworkCard
+import app.signalio.ui.components.NetworkDetailSheet
+import app.signalio.ui.components.SettingRow
+import app.signalio.ui.components.SettingsGroup
 import kotlinx.coroutines.delay
 import org.koin.compose.koinInject
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.lazy.LazyRow
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-fun NetworksScreen(modifier: Modifier = Modifier, state: NetworksState = koinInject()) {
+fun NetworksScreen(
+    modifier: Modifier = Modifier,
+    state: NetworksState = koinInject(),
+    settings: AppSettings = koinInject(),
+    repo: ScanRepository = koinInject(),
+    insightEngine: InsightEngine = koinInject(),
+) {
     val list by state.networks.collectAsState()
+    val all by state.allNetworks.collectAsState()
     val band by state.bandFilter.collectAsState()
-    if (list.isEmpty() && band == null) {
+    val favOnly by state.favoritesOnly.collectAsState()
+    val favs by settings.favorites.state.collectAsState()
+    val connected by state.connected.collectAsState()
+    val history by repo.history.collectAsState()
+    var open by remember { mutableStateOf<String?>(null) }
+
+    if (all.isEmpty()) {
         Box(modifier.fillMaxSize(), contentAlignment = Alignment.Center) { ContainedLoadingIndicator() }
         return
     }
+    val insights = remember(all, connected) { insightEngine.analyze(all, connected) }
+
     LazyColumn(
         modifier.padding(horizontal = 16.dp),
-        contentPadding = PaddingValues(bottom = 24.dp),
+        contentPadding = PaddingValues(top = 4.dp, bottom = 24.dp),
         verticalArrangement = Arrangement.spacedBy(3.dp),
     ) {
-        item(key = "hero") { HeroCard(list, Modifier.padding(bottom = 9.dp)) }
+        item(key = "hero") { HeroCard(all, Modifier.padding(bottom = 9.dp)) }
+        if (insights.isNotEmpty()) {
+            item(key = "insights") {
+                SettingsGroup(
+                    "Insights",
+                    insights.take(4).map {
+                        SettingRow(
+                            title = it.title,
+                            description = it.detail,
+                            value = if (it.severity == Severity.WARNING) "Warning" else null,
+                        )
+                    },
+                    Modifier.padding(bottom = 12.dp),
+                )
+            }
+        }
         item(key = "filters") {
             LazyRow(Modifier.padding(bottom = 9.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                item { FilterChip(band == null, { state.setBand(null) }, { Text("All") }) }
+                item { FilterChip(band == null && !favOnly, { state.setBand(null); state.setFavoritesOnly(false) }, { Text("All") }) }
+                item { FilterChip(favOnly, { state.setFavoritesOnly(!favOnly) }, { Text("Favorites") }) }
                 items(listOf(WifiBand.GHZ_2_4, WifiBand.GHZ_5, WifiBand.GHZ_6)) { b ->
-                    FilterChip(band == b, { state.setBand(b) }, { Text(b.label) })
+                    FilterChip(band == b, { state.setBand(if (band == b) null else b) }, { Text(b.label) })
                 }
             }
+        }
+        if (list.isEmpty()) {
+            item(key = "empty") { Text("No network matches this filter.", Modifier.padding(16.dp)) }
         }
         itemsIndexed(list, key = { _, n -> n.bssid }) { i, n ->
             var shown by remember { mutableStateOf(false) }
@@ -75,8 +116,29 @@ fun NetworksScreen(modifier: Modifier = Modifier, state: NetworksState = koinInj
                 shown = true
             }
             AnimatedVisibility(shown, Modifier.animateItem(), enter = fadeIn() + slideInVertically { it / 5 }) {
-                NetworkCard(n, first = i == 0, last = i == list.lastIndex)
+                NetworkCard(
+                    n = n,
+                    favorite = favoriteKey(n) in favs,
+                    connected = n.bssid.equals(connected, true),
+                    onClick = { open = n.bssid },
+                    onFavorite = { settings.toggleFavorite(n) },
+                    first = i == 0,
+                    last = i == list.lastIndex,
+                )
             }
         }
+    }
+
+    val sel = open?.let { b -> all.firstOrNull { it.bssid == b } }
+    if (sel != null) {
+        NetworkDetailSheet(
+            n = sel,
+            all = all,
+            history = history,
+            favorite = favoriteKey(sel) in favs,
+            connected = sel.bssid.equals(connected, true),
+            onFavorite = { settings.toggleFavorite(sel) },
+            onDismiss = { open = null },
+        )
     }
 }

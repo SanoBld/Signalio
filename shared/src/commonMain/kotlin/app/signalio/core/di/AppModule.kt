@@ -17,7 +17,9 @@ import app.signalio.data.heatmap.HeatmapState
 import app.signalio.data.prefs.AppSettings
 import app.signalio.data.repository.ScanRepository
 import app.signalio.data.speedtest.SpeedTestState
+import app.signalio.data.vendor.VendorDb
 import app.signalio.domain.analysis.ChannelAnalyzer
+import app.signalio.domain.analysis.InsightEngine
 import app.signalio.ui.screens.networks.NetworksState
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -27,13 +29,15 @@ import org.koin.dsl.module
 val appModule = module {
     single { CoroutineScope(SupervisorJob() + Dispatchers.Default) }
     single { AppSettings(get()) }
+    single { VendorDb() }
     single {
         val settings: AppSettings = get()
-        ScanRepository(get(), get()) { settings.historySize.value }
+        ScanRepository(get(), get(), get()) { settings.historySize.value }
     }
     single { ChannelAnalyzer() }
+    single { InsightEngine() }
     single { NetworksState(get(), get(), get()) }
     single { HeatmapEngine() }
-    single { HeatmapState(get()) }
-    single { SpeedTestState(get(), get()) }
+    single { HeatmapState(get(), get(), get()) }
+    single { SpeedTestState(get(), get(), get()) }
 }

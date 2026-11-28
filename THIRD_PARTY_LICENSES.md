@@ -13,3 +13,11 @@ Chaque fichier dérivé conserve son en-tête de copyright d'origine.
 
 ## Textes MIT
 Voir `licenses/WaveScope-MIT.txt` et `licenses/wifi-heatmapper-MIT.txt`.
+
+## Polices et données
+| Ressource | Licence |
+|---|---|
+| Inter (rsms) | SIL OFL 1.1 (`licenses/Inter-OFL.txt`) |
+| Maple Mono (subframe7536) | SIL OFL 1.1 (`licenses/MapleMono-OFL.txt`) |
+| Flex (police « Wrapped Flex » de Metrolist) | SIL OFL 1.1 |
+| Base des fabricants OUI (WiFiAnalyzer `data.txt`) | GPL-3.0+ |

@@ -51,7 +51,8 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.signalio.data.repository.ScanRepository
-import app.signalio.ui.components.colorFor
+import app.signalio.ui.theme.forKey
+import app.signalio.ui.theme.rememberSeriesPalette
 import org.koin.compose.koinInject
 
 private fun smooth(pts: List<Offset>): Path = Path().apply {
@@ -71,13 +72,14 @@ fun TimegraphScreen(modifier: Modifier = Modifier, repo: ScanRepository = koinIn
     val latest = history.lastOrNull()?.networks.orEmpty().sortedByDescending { it.rssi }.take(6)
     var hidden by remember { mutableStateOf(setOf<String>()) }
     val measurer = rememberTextMeasurer()
+    val palette = rememberSeriesPalette()
     val grid = MaterialTheme.colorScheme.outlineVariant
     val axis = MaterialTheme.colorScheme.onSurfaceVariant
     val surface = MaterialTheme.colorScheme.surfaceContainerLow
     val reveal = remember { Animatable(0f) }
     LaunchedEffect(Unit) { reveal.animateTo(1f, tween(900)) }
     Column(modifier.fillMaxSize().padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Canvas(Modifier.fillMaxWidth().weight(1f)) {
+        Canvas(Modifier.fillMaxWidth().weight(1f).padding(top = 0.dp)) {
             val left = 34f
             val top = 12f
             val bottom = size.height - 12f
@@ -90,7 +92,7 @@ fun TimegraphScreen(modifier: Modifier = Modifier, repo: ScanRepository = koinIn
             val span = (history.size - 1).coerceAtLeast(1)
             clipRect(0f, 0f, size.width * reveal.value, size.height) {
                 latest.filter { it.bssid !in hidden }.forEach { n ->
-                    val c = colorFor(n.bssid)
+                    val c = palette.forKey(n.bssid)
                     val segments = mutableListOf<MutableList<Offset>>()
                     var cur: MutableList<Offset>? = null
                     history.forEachIndexed { i, snap ->
@@ -123,7 +125,7 @@ fun TimegraphScreen(modifier: Modifier = Modifier, repo: ScanRepository = koinIn
                     selected = n.bssid !in hidden,
                     onClick = { hidden = if (n.bssid in hidden) hidden - n.bssid else hidden + n.bssid },
                     label = { Text("${n.ssid.ifBlank { "?" }}  ${n.rssi} dBm") },
-                    leadingIcon = { Box(Modifier.size(10.dp).background(colorFor(n.bssid), CircleShape)) },
+                    leadingIcon = { Box(Modifier.size(10.dp).background(palette.forKey(n.bssid), CircleShape)) },
                 )
             }
         }

@@ -34,18 +34,19 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import app.signalio.core.model.WifiBand
 import app.signalio.data.prefs.AppSettings
 import app.signalio.data.repository.ScanRepository
 import app.signalio.ui.components.BandFilterRow
 import app.signalio.ui.components.ChannelChart
-import app.signalio.ui.components.colorFor
+import app.signalio.ui.theme.forKey
+import app.signalio.ui.theme.rememberSeriesPalette
 import org.koin.compose.koinInject
 
 @Composable
 fun ChannelgraphScreen(modifier: Modifier = Modifier, repo: ScanRepository = koinInject()) {
-    val snap by repo.latest.collectAsState()
     val prefs: AppSettings = koinInject()
+    val snap by repo.latest.collectAsState()
+    val palette = rememberSeriesPalette()
     var band by remember { mutableStateOf(prefs.defaultBand.value) }
     var sel by remember { mutableStateOf<String?>(null) }
     val nets = snap.networks.filter { it.band == band }.sortedByDescending { it.rssi }
@@ -54,17 +55,18 @@ fun ChannelgraphScreen(modifier: Modifier = Modifier, repo: ScanRepository = koi
         BandFilterRow(band) { band = it; sel = null }
         ChannelChart(nets, band, Modifier.fillMaxWidth().weight(1f), selected = sel, onSelect = { sel = it })
         Text(
-            picked?.let { "${it.ssid.ifBlank { "(hidden)" }} - ${it.rssi} dBm - ch ${it.channel} - ${it.width.mhz} MHz" }
-                ?: "Tap a curve to highlight a network",
+            picked?.let { "${it.ssid.ifBlank { "(hidden)" }} - ${it.rssi} dBm - channel ${it.channel} - ${it.width.mhz} MHz" }
+                ?: "Tap a curve or a name to highlight a network",
             style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        LazyRow(Modifier.padding(bottom = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             items(nets, key = { it.bssid }) { n ->
                 FilterChip(
                     selected = n.bssid == sel,
                     onClick = { sel = if (sel == n.bssid) null else n.bssid },
                     label = { Text(n.ssid.ifBlank { "?" }) },
-                    leadingIcon = { Box(Modifier.size(10.dp).background(colorFor(n.bssid), CircleShape)) },
+                    leadingIcon = { Box(Modifier.size(10.dp).background(palette.forKey(n.bssid), CircleShape)) },
                 )
             }
         }

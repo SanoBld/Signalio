@@ -12,19 +12,15 @@
  */
 package app.signalio.ui.components
 
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
-import androidx.compose.animation.expandVertically
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -34,31 +30,41 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.signalio.core.model.SignalStrength
 import app.signalio.core.model.WifiNetwork
 import app.signalio.core.util.Rssi
-import app.signalio.core.util.distance
-import app.signalio.core.util.estimateDistanceMeters
 import app.signalio.core.util.signal
+import app.signalio.shared.res.Res
+import app.signalio.shared.res.ic_star
+import app.signalio.shared.res.ic_star_outline
 import app.signalio.ui.theme.LocalUnits
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+fun shortStandard(s: String): String = s.substringAfter("(", s).removeSuffix(")")
+
+@OptIn(ExperimentalMaterial3ExpressiveApi::class, ExperimentalLayoutApi::class)
 @Composable
-fun NetworkCard(n: WifiNetwork, modifier: Modifier = Modifier, first: Boolean = true, last: Boolean = true) {
+fun NetworkCard(
+    n: WifiNetwork,
+    favorite: Boolean,
+    connected: Boolean,
+    onClick: () -> Unit,
+    onFavorite: () -> Unit,
+    modifier: Modifier = Modifier,
+    first: Boolean = true,
+    last: Boolean = true,
+) {
     val u = LocalUnits.current
-    var expanded by remember { mutableStateOf(false) }
     val strength = Rssi.strength(n.rssi)
     val cs = MaterialTheme.colorScheme
     val progress by animateFloatAsState(
@@ -76,47 +82,43 @@ fun NetworkCard(n: WifiNetwork, modifier: Modifier = Modifier, first: Boolean = 
         label = "badge",
     )
     Card(
-        onClick = { expanded = !expanded },
-        modifier = modifier.fillMaxWidth().animateContentSize(spring(Spring.DampingRatioLowBouncy, Spring.StiffnessMediumLow)),
+        onClick = onClick,
+        modifier = modifier.fillMaxWidth(),
         shape = segmentedGroupShape(first, last, false),
         colors = CardDefaults.cardColors(containerColor = cs.surfaceContainerHigh),
     ) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(Modifier.padding(start = 16.dp, top = 14.dp, end = 6.dp, bottom = 14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                 Box(Modifier.size(48.dp).clip(CircleShape).background(badge), contentAlignment = Alignment.Center) {
                     SIcon(signalIconFor(strength))
                 }
                 Column(Modifier.weight(1f)) {
-                    Text(n.ssid.ifBlank { "(hidden)" }, style = MaterialTheme.typography.titleMedium)
                     Text(
-                        "${n.band.label} - channel ${n.channel}",
+                        n.ssid.ifBlank { "(hidden network)" },
+                        style = MaterialTheme.typography.titleMedium,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    Text(
+                        "${n.band.label} - ch ${n.channel} - ${n.width.mhz} MHz - " + u.signal(n.rssi),
                         style = MaterialTheme.typography.bodyMedium,
                         color = cs.onSurfaceVariant,
                     )
                 }
-                Text(u.signal(n.rssi), style = MaterialTheme.typography.titleSmall, color = cs.primary)
-            }
-            LinearWavyProgressIndicator(progress = { progress }, modifier = Modifier.fillMaxWidth())
-            AnimatedVisibility(expanded, enter = expandVertically() + fadeIn(), exit = shrinkVertically() + fadeOut()) {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    DetailRow("BSSID", n.bssid)
-                    DetailRow("Frequency", "${n.frequencyMhz} MHz")
-                    DetailRow("Width", "${n.width.mhz} MHz")
-                    DetailRow("Est. distance", u.distance(estimateDistanceMeters(n.rssi, n.frequencyMhz)))
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        SIcon(lockIconFor(n.security), size = 18.dp, tint = cs.onSurfaceVariant)
-                        Text(n.security, style = MaterialTheme.typography.bodyMedium)
-                    }
+                IconButton(onFavorite) {
+                    SIcon(
+                        if (favorite) Res.drawable.ic_star else Res.drawable.ic_star_outline,
+                        tint = if (favorite) cs.tertiary else cs.onSurfaceVariant,
+                    )
                 }
             }
+            LinearWavyProgressIndicator(progress = { progress }, modifier = Modifier.fillMaxWidth().padding(end = 10.dp))
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                if (connected) Pill("Connected", container = cs.primary, content = cs.onPrimary)
+                Pill(n.security.ifBlank { "Unknown" })
+                if (n.standard.isNotBlank()) Pill(shortStandard(n.standard))
+                if (n.vendor.isNotBlank()) Pill(n.vendor.take(28), container = cs.surfaceContainerHighest, content = cs.onSurfaceVariant)
+            }
         }
-    }
-}
-
-@Composable
-private fun DetailRow(label: String, value: String) {
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-        Text(label, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Text(value, style = MaterialTheme.typography.bodyMedium)
     }
 }

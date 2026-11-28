@@ -12,23 +12,40 @@
  */
 package app.signalio.data.speedtest
 
+import app.signalio.data.prefs.AppSettings
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 
-class SpeedTestState(private val engine: SpeedTest, private val scope: CoroutineScope) {
+class SpeedTestState(
+    private val engine: SpeedTest,
+    private val scope: CoroutineScope,
+    private val settings: AppSettings,
+) {
     private val _state = MutableStateFlow(SpeedState())
     val state: StateFlow<SpeedState> = _state
     private var job: Job? = null
 
-    val running: Boolean get() = job?.isActive == true
+    fun currentServer(): SpeedServer {
+        val id = settings.speedServer.value
+        if (id == "custom") {
+            return SpeedServer(
+                "custom", "Custom server", "", settings.customDownloadUrl.value.trim(),
+                settings.customUploadUrl.value.trim().ifBlank { null },
+            )
+        }
+        return SpeedServers.builtIn.firstOrNull { it.id == id } ?: SpeedServers.default
+    }
 
     fun start() {
         job?.cancel()
         _state.value = SpeedState(SpeedPhase.PING)
-        job = scope.launch { engine.run().collect { _state.value = it } }
+        val server = currentServer()
+        job = scope.launch {
+            engine.run(server, settings.speedDuration.value).collect { _state.value = it }
+        }
     }
 
     fun stop() {

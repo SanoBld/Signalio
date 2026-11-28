@@ -19,6 +19,8 @@ import androidx.compose.ui.window.application
 import androidx.compose.ui.window.rememberWindowState
 import app.signalio.App
 import app.signalio.core.di.appModule
+import app.signalio.data.location.LocationProvider
+import app.signalio.data.location.NoLocationProvider
 import app.signalio.data.prefs.KeyValueStore
 import app.signalio.data.prefs.PreferencesStore
 import app.signalio.data.scanner.WifiScanner
@@ -36,6 +38,7 @@ fun main() {
                 single<WifiScanner> { createDesktopScanner() }
                 single<SpeedTest> { HttpSpeedTest() }
                 single<KeyValueStore> { PreferencesStore() }
+                single<LocationProvider> { NoLocationProvider() }
             },
         )
     }
