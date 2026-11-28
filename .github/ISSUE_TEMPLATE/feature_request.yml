@@ -1,0 +1,8 @@
+name: Fonctionnalité
+description: Proposer une idée
+labels: [enhancement]
+body:
+  - type: textarea
+    id: what
+    attributes: {label: Idée}
+    validations: {required: true}

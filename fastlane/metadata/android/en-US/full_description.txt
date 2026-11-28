@@ -1,0 +1,1 @@
+Signalio is a modern Wi-Fi analyzer built with Material 3 Expressive.

@@ -1,0 +1,7 @@
+<resources>
+    <string name="app_name">Signalio</string>
+    <string name="tab_networks">Networks</string>
+    <string name="tab_channels">Channels</string>
+    <string name="tab_heatmap">Heatmap</string>
+    <string name="tab_settings">Settings</string>
+</resources>

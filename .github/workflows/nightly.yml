@@ -1,0 +1,7 @@
+name: Nightly
+on:
+  schedule: [{cron: '0 3 * * *'}]
+  workflow_dispatch:
+jobs:
+  android: {uses: ./.github/workflows/build-android.yml, secrets: inherit}
+  desktop: {uses: ./.github/workflows/build-desktop.yml, secrets: inherit}
