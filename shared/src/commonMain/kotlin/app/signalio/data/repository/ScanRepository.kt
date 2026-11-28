@@ -12,5 +12,40 @@
  */
 package app.signalio.data.repository
 
-// TODO
-class ScanRepository
+import app.signalio.core.model.ScanSnapshot
+import app.signalio.data.scanner.WifiScanner
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.launch
+
+class ScanRepository(private val scanner: WifiScanner, private val scope: CoroutineScope) {
+    private val _latest = MutableStateFlow(ScanSnapshot(emptyList(), 0L))
+    val latest: StateFlow<ScanSnapshot> = _latest
+
+    private val _history = MutableStateFlow<List<ScanSnapshot>>(emptyList())
+    val history: StateFlow<List<ScanSnapshot>> = _history
+
+    private var job: Job? = null
+
+    fun start(intervalMs: Long = 4_000L) {
+        if (job?.isActive == true) return
+        job = scope.launch {
+            scanner.scans(intervalMs).catch { }.collect { snap ->
+                _latest.value = snap
+                _history.value = (_history.value + snap).takeLast(HISTORY_SIZE)
+            }
+        }
+    }
+
+    fun stop() {
+        job?.cancel()
+        job = null
+    }
+
+    private companion object {
+        const val HISTORY_SIZE = 120
+    }
+}

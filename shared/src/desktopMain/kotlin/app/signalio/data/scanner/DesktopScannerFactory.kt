@@ -12,4 +12,11 @@
  */
 package app.signalio.data.scanner
 
-// TODO: choose scanner by os.name
+fun createDesktopScanner(): WifiScanner {
+    val os = System.getProperty("os.name").lowercase()
+    return when {
+        "win" in os -> WindowsNetshScanner()
+        "mac" in os -> MacosAirportScanner()
+        else -> LinuxNmcliScanner()
+    }
+}

@@ -12,4 +12,16 @@
  */
 package app.signalio.data.scanner
 
-class NmcliParserTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+class NmcliParserTest {
+    @Test
+    fun parsesLine() {
+        val out = "Home:AA\\:BB\\:CC\\:DD\\:EE\\:FF:5180 MHz:80:WPA2"
+        val n = LinuxNmcliScanner.parse(out, 0).single()
+        assertEquals("AA:BB:CC:DD:EE:FF", n.bssid)
+        assertEquals(36, n.channel)
+        assertEquals(-60, n.rssi)
+    }
+}

@@ -13,10 +13,19 @@
 package app.signalio
 
 import android.app.Application
+import app.signalio.core.di.appModule
+import app.signalio.data.scanner.AndroidWifiScanner
+import app.signalio.data.scanner.WifiScanner
+import org.koin.android.ext.koin.androidContext
+import org.koin.core.context.startKoin
+import org.koin.dsl.module
 
 class SignalioApplication : Application() {
     override fun onCreate() {
         super.onCreate()
-        // TODO: startKoin { modules(appModule) }
+        startKoin {
+            androidContext(this@SignalioApplication)
+            modules(appModule, module { single<WifiScanner> { AndroidWifiScanner(androidContext()) } })
+        }
     }
 }

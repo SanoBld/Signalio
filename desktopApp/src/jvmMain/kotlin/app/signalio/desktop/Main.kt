@@ -14,9 +14,16 @@ package app.signalio.desktop
 
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.application
+import app.signalio.App
+import app.signalio.core.di.appModule
+import app.signalio.data.scanner.WifiScanner
+import app.signalio.data.scanner.createDesktopScanner
+import org.koin.core.context.startKoin
+import org.koin.dsl.module
 
-fun main() = application {
-    Window(onCloseRequest = ::exitApplication, title = "Signalio") {
-        App()
+fun main() {
+    startKoin { modules(appModule, module { single<WifiScanner> { createDesktopScanner() } }) }
+    application {
+        Window(onCloseRequest = ::exitApplication, title = "Signalio") { App() }
     }
 }

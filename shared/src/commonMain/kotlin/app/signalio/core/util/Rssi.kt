@@ -12,5 +12,16 @@
  */
 package app.signalio.core.util
 
-// TODO: dBm -> SignalStrength / percentage
-object Rssi
+import app.signalio.core.model.SignalStrength
+
+object Rssi {
+    fun strength(dbm: Int): SignalStrength = when {
+        dbm >= -55 -> SignalStrength.FOUR
+        dbm >= -66 -> SignalStrength.THREE
+        dbm >= -77 -> SignalStrength.TWO
+        dbm >= -88 -> SignalStrength.ONE
+        else -> SignalStrength.ZERO
+    }
+
+    fun percent(dbm: Int): Int = (2 * (dbm + 100)).coerceIn(0, 100)
+}

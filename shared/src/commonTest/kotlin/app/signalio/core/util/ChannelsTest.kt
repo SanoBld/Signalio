@@ -13,7 +13,13 @@
 package app.signalio.core.util
 
 import kotlin.test.Test
+import kotlin.test.assertEquals
 
 class ChannelsTest {
-    @Test fun placeholder() {}
+    @Test fun freqToChannel() {
+        assertEquals(1, Channels.channelOf(2412))
+        assertEquals(14, Channels.channelOf(2484))
+        assertEquals(36, Channels.channelOf(5180))
+        assertEquals(1, Channels.channelOf(5955))
+    }
 }

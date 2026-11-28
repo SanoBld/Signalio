@@ -12,5 +12,25 @@
  */
 package app.signalio.ui.screens.networks
 
-// TODO: state holder
-class NetworksState
+import app.signalio.core.model.WifiBand
+import app.signalio.core.model.WifiNetwork
+import app.signalio.data.repository.ScanRepository
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.stateIn
+
+class NetworksState(private val repo: ScanRepository, scope: CoroutineScope) {
+    val bandFilter = MutableStateFlow<WifiBand?>(null)
+
+    val networks: StateFlow<List<WifiNetwork>> =
+        combine(repo.latest, bandFilter) { snap, band ->
+            snap.networks.filter { band == null || it.band == band }.sortedByDescending { it.rssi }
+        }.stateIn(scope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    fun start() = repo.start()
+    fun stop() = repo.stop()
+    fun setBand(band: WifiBand?) { bandFilter.value = band }
+}

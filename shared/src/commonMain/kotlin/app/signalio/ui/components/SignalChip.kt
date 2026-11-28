@@ -12,4 +12,9 @@
  */
 package app.signalio.ui.components
 
-// TODO
+import androidx.compose.material3.AssistChip
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+
+@Composable
+fun SignalChip(text: String) = AssistChip(onClick = {}, label = { Text(text) })

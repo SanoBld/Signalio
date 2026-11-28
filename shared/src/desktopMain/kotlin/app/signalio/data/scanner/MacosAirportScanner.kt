@@ -12,5 +12,33 @@
  */
 package app.signalio.data.scanner
 
-// TODO: parse `wdutil / CoreWLAN` output
-class MacosAirportScanner
+import app.signalio.core.model.ScanSnapshot
+import app.signalio.core.model.WifiNetwork
+import app.signalio.core.util.Channels
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flow
+
+/** Uses the legacy `airport` binary (removed on recent macOS: returns empty, UI should explain). */
+class MacosAirportScanner : WifiScanner {
+    private val airport = "/System/Library/PrivateFrameworks/Apple80211.framework/Versions/Current/Resources/airport"
+    override val isSupported = true
+    override suspend fun requestPermissions() = true
+
+    override fun scans(intervalMs: Long): Flow<ScanSnapshot> = flow {
+        while (true) {
+            val now = System.currentTimeMillis()
+            emit(ScanSnapshot(parse(runCommand(airport, "-s"), now), now))
+            delay(intervalMs)
+        }
+    }
+
+    companion object {
+        fun parse(out: String, now: Long): List<WifiNetwork> = out.lineSequence().drop(1).mapNotNull { line ->
+            val m = Regex("^\\s*(.+?)\\s+((?:[0-9a-f]{1,2}:){5}[0-9a-f]{1,2})\\s+(-\\d+)\\s+(\\d+)").find(line) ?: return@mapNotNull null
+            val ch = m.groupValues[4].toInt()
+            val mhz = if (ch <= 14) 2407 + ch * 5 else 5000 + ch * 5
+            WifiNetwork(m.groupValues[1], m.groupValues[2], m.groupValues[3].toInt(), mhz, ch, Channels.bandOf(mhz), timestampMs = now)
+        }.toList()
+    }
+}
