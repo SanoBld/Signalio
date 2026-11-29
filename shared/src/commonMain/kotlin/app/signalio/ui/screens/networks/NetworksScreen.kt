@@ -91,6 +91,8 @@ fun NetworksScreen(
     val band by state.bandFilter.collectAsState()
     val favOnly by state.favoritesOnly.collectAsState()
     val query by state.query.collectAsState()
+    val secF by state.security.collectAsState()
+    val minR by state.minRssi.collectAsState()
     val sort by settings.networkSort.state.collectAsState()
     val favs by settings.favorites.state.collectAsState()
     val connected by state.connected.collectAsState()
@@ -147,10 +149,16 @@ fun NetworksScreen(
                         )
                     }
                     LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        item { ExpressiveChip(band == null && !favOnly, { state.setBand(null); state.setFavoritesOnly(false) }, t.all) }
+                        item { ExpressiveChip(band == null && !favOnly && secF == null && minR == null, { state.setBand(null); state.setFavoritesOnly(false); state.setSecurity(null); state.setMinRssi(null) }, t.all) }
                         item { ExpressiveChip(favOnly, { state.setFavoritesOnly(!favOnly) }, t.favorites) }
                         items(listOf(WifiBand.GHZ_2_4, WifiBand.GHZ_5, WifiBand.GHZ_6)) { b ->
                             ExpressiveChip(band == b, { state.setBand(if (band == b) null else b) }, b.label)
+                        }
+                        items(listOf("Open", "WEP", "WPA", "WPA2", "WPA3")) { sc ->
+                            ExpressiveChip(secF == sc, { state.setSecurity(if (secF == sc) null else sc) }, sc)
+                        }
+                        items(listOf(-60, -70, -80)) { r ->
+                            ExpressiveChip(minR == r, { state.setMinRssi(if (minR == r) null else r) }, "\u2265 $r dBm")
                         }
                     }
                 }

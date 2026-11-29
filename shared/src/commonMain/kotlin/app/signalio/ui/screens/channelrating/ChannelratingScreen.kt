@@ -48,7 +48,9 @@ fun ChannelratingScreen(band: WifiBand, modifier: Modifier = Modifier, repo: Sca
     val t = LocalStrings.current
     val cs = MaterialTheme.colorScheme
     val ratings = analyzer.rate(snap.networks, band)
-    val best = ratings.maxByOrNull { it.score }
+    val sorted = ratings.sortedWith(compareByDescending<app.signalio.core.model.ChannelRating> { it.score }.thenBy { it.apCount })
+    val best = sorted.firstOrNull()
+    val alt = sorted.getOrNull(1)
     Column(
         modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp).padding(bottom = 24.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
@@ -66,6 +68,9 @@ fun ChannelratingScreen(band: WifiBand, modifier: Modifier = Modifier, repo: Sca
                         Text(t.channelN(best.channel), style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(bottom = 8.dp))
                     }
                     Text(t.bestChannel(best.channel, best.apCount, best.score), style = MaterialTheme.typography.bodyMedium)
+                    if (alt != null) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Pill("${t.bestAlternative}: ${t.channelN(alt.channel)}", container = cs.onPrimaryContainer.copy(alpha = 0.12f), content = cs.onPrimaryContainer)
+                    }
                 }
             }
         }

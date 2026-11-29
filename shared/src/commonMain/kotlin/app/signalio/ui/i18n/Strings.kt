@@ -26,6 +26,9 @@ import app.signalio.ui.navigation.Tab
 import kotlin.math.round
 
 interface Strings {
+    val bestAlternative: String
+    val filterSecurity: String
+    val filterStrength: String
     val searchNetworks: String
     val sortBy: String
     val sortSignalDesc: String
@@ -293,6 +296,9 @@ interface Strings {
 private fun Float.r1(): String = (round(this * 10f) / 10f).toString()
 
 object EnStrings : Strings {
+    override val bestAlternative = "Alternative"
+    override val filterSecurity = "Security"
+    override val filterStrength = "Min. signal"
     override val searchNetworks = "Search networks"
     override val sortBy = "Sort by"
     override val sortSignalDesc = "Strongest signal first"
@@ -585,6 +591,9 @@ object EnStrings : Strings {
 }
 
 object FrStrings : Strings {
+    override val bestAlternative = "Alternative"
+    override val filterSecurity = "Sécurité"
+    override val filterStrength = "Signal min."
     override val searchNetworks = "Rechercher un réseau"
     override val sortBy = "Trier par"
     override val sortSignalDesc = "Signal le plus fort d'abord"
