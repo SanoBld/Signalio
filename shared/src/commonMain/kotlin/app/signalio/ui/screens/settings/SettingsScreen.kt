@@ -12,6 +12,7 @@
  */
 package app.signalio.ui.screens.settings
 
+import app.signalio.shared.res.ic_signal_wifi_2_bar
 import app.signalio.ui.theme.fastSpatial
 import app.signalio.ui.theme.defaultEffects
 import app.signalio.ui.theme.defaultSpatial
@@ -356,6 +357,8 @@ private fun ScanningPage(s: AppSettings) {
     val band by s.defaultBand.state.collectAsState()
     val vendor by s.showVendor.state.collectAsState()
     val map by s.mapStyle.state.collectAsState()
+    val alertOn by s.alertEnabled.state.collectAsState()
+    val alertThr by s.alertThreshold.state.collectAsState()
     SettingsGroup(
         t.secScanning,
         listOf(
@@ -372,6 +375,15 @@ private fun ScanningPage(s: AppSettings) {
                 t.showVendor, t.showVendorDesc, Res.drawable.ic_group,
                 onClick = { s.showVendor.value = !vendor },
                 trailing = { Switch(vendor, { s.showVendor.value = it }) },
+            ),
+            SettingRow(
+                t.alertsTitle, t.alertsDesc, Res.drawable.ic_info_outline,
+                onClick = { s.alertEnabled.value = !alertOn },
+                trailing = { Switch(alertOn, { s.alertEnabled.value = it }) },
+            ),
+            SettingRow(
+                t.alertThreshold, null, Res.drawable.ic_signal_wifi_2_bar, "$alertThr dBm",
+                bottom = { Slider(alertThr.toFloat(), { s.alertThreshold.value = it.toInt() }, valueRange = -90f..-50f) },
             ),
             SettingRow(t.historyLength, t.historyLengthDesc, Res.drawable.ic_show_chart, bottom = {
                 ChipChoice(listOf(60, 120, 300, 600), history, { t.samples(it) }) { s.historySize.value = it }

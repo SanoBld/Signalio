@@ -125,3 +125,8 @@ fun speedHistoryCsv(list: List<SpeedResult>): String = buildString {
         appendLine(row(formatFullDateTime(r.ts), r.server, r.serverHost, r.serverColo, r.publicIp, r.down, r.up, r.downPeak, r.upPeak, r.downBytes, r.upBytes, r.pingMs, r.jitterMs, r.pingMin, r.pingAvg, r.pingMax, r.durationMs, r.ssid, r.bssid, r.band, r.channel, r.rssi, r.linkMbps, r.standard))
     }
 }
+
+private val prettyJson = kotlinx.serialization.json.Json { prettyPrint = true; encodeDefaults = true }
+
+/** Full machine readable dump of every field of every network (for audits and reports). */
+fun networksJson(list: List<WifiNetwork>): String = prettyJson.encodeToString(kotlinx.serialization.builtins.ListSerializer(WifiNetwork.serializer()), list)

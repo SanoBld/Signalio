@@ -12,6 +12,17 @@
  */
 package app.signalio.ui.screens.timegraph
 
+import app.signalio.ui.i18n.LocalStrings
+import app.signalio.shared.res.ic_delete
+import app.signalio.shared.res.ic_download
+import app.signalio.shared.res.ic_share
+import app.signalio.shared.res.Res
+import app.signalio.ui.components.ShareMenuButton
+import app.signalio.ui.components.MenuAction
+import app.signalio.core.share.rememberShareActions
+import app.signalio.core.export.sessionCsv
+import androidx.compose.ui.Alignment
+import androidx.compose.foundation.layout.Row
 import app.signalio.ui.theme.LocalReduceMotion
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.animation.core.Animatable
@@ -82,6 +93,7 @@ fun TimegraphScreen(modifier: Modifier = Modifier, repo: ScanRepository = koinIn
     val reveal = remember(reduce) { Animatable(if (reduce) 1f else 0f) }
     LaunchedEffect(reduce) { if (!reduce) reveal.animateTo(1f, tween(900)) }
     Column(modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        SessionBar(repo)
         Canvas(Modifier.fillMaxWidth().weight(1f).padding(horizontal = 16.dp)) {
             val left = 34f
             val top = 12f
@@ -136,5 +148,29 @@ fun TimegraphScreen(modifier: Modifier = Modifier, repo: ScanRepository = koinIn
                 )
             }
         }
+    }
+}
+
+/** Record scans into a session, then export or clear it. */
+@Composable
+private fun SessionBar(repo: ScanRepository) {
+    val t = LocalStrings.current
+    val share = rememberShareActions()
+    val rec by repo.recording.collectAsState()
+    val session by repo.session.collectAsState()
+    Row(
+        Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        ExpressiveChip(rec, { repo.toggleRecording() }, if (rec) t.sessionStop else t.sessionRecord)
+        Text("${session.size} ${t.sessionScans}", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
+        if (session.isNotEmpty()) ShareMenuButton(
+            listOf(
+                MenuAction(t.shareCsv, Res.drawable.ic_share) { share.shareText("Signalio session", sessionCsv(session)) },
+                MenuAction(t.saveCsv, Res.drawable.ic_download) { share.saveFile("signalio-session.csv", "text/csv", sessionCsv(session)) },
+                MenuAction(t.sessionClear, Res.drawable.ic_delete) { repo.clearSession() },
+            ),
+        )
     }
 }

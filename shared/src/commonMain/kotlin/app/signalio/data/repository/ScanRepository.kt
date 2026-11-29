@@ -34,6 +34,13 @@ class ScanRepository(
     private val _history = MutableStateFlow<List<ScanSnapshot>>(emptyList())
     val history: StateFlow<List<ScanSnapshot>> = _history
 
+    private val _session = MutableStateFlow<List<ScanSnapshot>>(emptyList())
+    /** Scans captured while a recording session is active (kept until cleared). */
+    val session: StateFlow<List<ScanSnapshot>> = _session
+    val recording = MutableStateFlow(false)
+    fun toggleRecording() { recording.value = !recording.value }
+    fun clearSession() { _session.value = emptyList() }
+
     private var job: Job? = null
 
     fun start(intervalMs: Long = 4_000L) {
@@ -45,6 +52,7 @@ class ScanRepository(
                     networks = raw.networks.map { n -> if (n.vendor.isBlank()) n.copy(vendor = vendors.lookup(n.bssid)) else n },
                 )
                 _latest.value = snap
+                if (recording.value) _session.value = _session.value + snap
                 _history.value = (_history.value + snap).takeLast(historySize())
             }
         }

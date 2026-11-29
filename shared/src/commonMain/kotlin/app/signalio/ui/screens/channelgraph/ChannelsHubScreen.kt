@@ -12,6 +12,7 @@
  */
 package app.signalio.ui.screens.channelgraph
 
+import app.signalio.shared.res.ic_description
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
@@ -47,6 +48,7 @@ private enum class ChannelView(val icon: DrawableResource) {
     Graph(Res.drawable.ic_insert_chart),
     Rating(Res.drawable.ic_list),
     Time(Res.drawable.ic_show_chart),
+    Table(Res.drawable.ic_description),
 }
 
 @Composable
@@ -60,11 +62,11 @@ fun ChannelsHubScreen(modifier: Modifier = Modifier, prefs: AppSettings = koinIn
             options = ChannelView.entries,
             selected = view,
             onSelect = { view = it },
-            label = { when (it) { ChannelView.Graph -> t.viewGraph; ChannelView.Rating -> t.viewRating; ChannelView.Time -> t.viewTime } },
+            label = { when (it) { ChannelView.Graph -> t.viewGraph; ChannelView.Rating -> t.viewRating; ChannelView.Time -> t.viewTime; ChannelView.Table -> t.viewTable } },
             icon = { it.icon },
             modifier = Modifier.padding(horizontal = 16.dp),
         )
-        if (view != ChannelView.Time) BandFilterRow(band, Modifier.padding(horizontal = 16.dp)) { band = it }
+        if (view == ChannelView.Graph || view == ChannelView.Rating) BandFilterRow(band, Modifier.padding(horizontal = 16.dp)) { band = it }
         AnimatedContent(
             view,
             Modifier.weight(1f),
@@ -75,6 +77,7 @@ fun ChannelsHubScreen(modifier: Modifier = Modifier, prefs: AppSettings = koinIn
                 ChannelView.Graph -> ChannelgraphScreen(band)
                 ChannelView.Rating -> ChannelratingScreen(band)
                 ChannelView.Time -> TimegraphScreen()
+                ChannelView.Table -> NetworkTableScreen()
             }
         }
     }

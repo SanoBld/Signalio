@@ -12,6 +12,7 @@
  */
 package app.signalio.ui.screens.heatmap
 
+import app.signalio.shared.res.ic_download
 import app.signalio.ui.theme.LocalReduceMotion
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
@@ -157,7 +158,18 @@ fun HeatmapScreen(
         else -> t.hmReady(acc?.toInt() ?: 0)
     }
     Column(modifier.fillMaxSize().padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text(status, style = MaterialTheme.typography.bodyMedium, color = cs.onSurfaceVariant)
+        val shareHm = app.signalio.core.share.rememberShareActions()
+        androidx.compose.foundation.layout.Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(status, style = MaterialTheme.typography.bodyMedium, color = cs.onSurfaceVariant, modifier = Modifier.weight(1f))
+            if (points.isNotEmpty()) app.signalio.ui.components.ShareMenuButton(
+                listOf(
+                    app.signalio.ui.components.MenuAction(t.exportPoints, Res.drawable.ic_download) {
+                        val name = nets.firstOrNull { it.bssid == active }?.ssid.orEmpty()
+                        shareHm.saveFile("signalio-heatmap.csv", "text/csv", app.signalio.core.export.heatmapCsv(points, name))
+                    },
+                ),
+            )
+        }
         if (state.location.isSupported) {
             ExpressiveButtonGroup(
                 options = MapStyle.entries,

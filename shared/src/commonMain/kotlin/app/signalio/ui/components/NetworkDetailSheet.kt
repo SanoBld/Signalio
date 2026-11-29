@@ -12,6 +12,7 @@
  */
 package app.signalio.ui.components
 
+import kotlin.math.sqrt
 import app.signalio.shared.res.ic_download
 import app.signalio.shared.res.ic_share
 import app.signalio.core.share.rememberShareActions
@@ -158,6 +159,21 @@ fun NetworkDetailContent(
                 Text(t.signalHistory, style = MaterialTheme.typography.titleSmall)
                 Sparkline(series, palette.forKey(n.bssid), Modifier.fillMaxWidth().height(90.dp))
             }
+        }
+        if (series.count { it != null } > 1) {
+            val vals = series.filterNotNull()
+            val avg = vals.average()
+            val std = sqrt(vals.sumOf { (it - avg) * (it - avg) } / vals.size)
+            CollapsibleGroup(
+                t.statsTitle,
+                listOf(
+                    SettingRow(t.statMin, value = "${vals.min()} dBm", dense = true),
+                    SettingRow(t.statAvg, value = "${(avg * 10).toInt() / 10.0} dBm", dense = true),
+                    SettingRow(t.statMax, value = "${vals.max()} dBm", dense = true),
+                    SettingRow(t.statStd, value = "${(std * 10).toInt() / 10.0} dB", dense = true),
+                    SettingRow(t.statSeen, value = "${vals.size}/${series.size} (${vals.size * 100 / series.size}%)", dense = true),
+                ),
+            )
         }
         CollapsibleGroup(
             t.secSignal,

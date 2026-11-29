@@ -12,6 +12,9 @@
  */
 package app.signalio.ui.screens.networks
 
+import app.signalio.core.export.reportLines
+import app.signalio.core.export.buildPdf
+import app.signalio.core.export.networksJson
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -81,6 +84,7 @@ fun NetworksScreen(
     settings: AppSettings = koinInject(),
     repo: ScanRepository = koinInject(),
     insightEngine: InsightEngine = koinInject(),
+    analyzer: app.signalio.domain.analysis.ChannelAnalyzer = koinInject(),
 ) {
     val t = LocalStrings.current
     val u = LocalUnits.current
@@ -100,6 +104,9 @@ fun NetworksScreen(
     val history by repo.history.collectAsState()
     val compact by settings.compactCards.state.collectAsState()
     val showVendor by settings.showVendor.state.collectAsState()
+    val alertOn by settings.alertEnabled.state.collectAsState()
+    val alertThr by settings.alertThreshold.state.collectAsState()
+    val speedHist by settings.speedHistory.state.collectAsState()
     var open by remember { mutableStateOf<String?>(null) }
 
     if (all.isEmpty()) {
@@ -118,6 +125,20 @@ fun NetworksScreen(
         LazyColumn(m, contentPadding = PaddingValues(bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
             item(key = "connection") {
                 ConnectionCard(conn, connNetwork, onClick = connNetwork?.let { n -> { open = n.bssid } }, modifier = Modifier.padding(bottom = 9.dp))
+            }
+            val connRssi = conn?.rssi
+            if (alertOn && connRssi != null && connRssi < alertThr) {
+                item(key = "alert") {
+                    Card(
+                        Modifier.fillMaxWidth().padding(bottom = 9.dp),
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer, contentColor = MaterialTheme.colorScheme.onErrorContainer),
+                    ) {
+                        Column(Modifier.padding(16.dp)) {
+                            Text(t.alertBelow, style = MaterialTheme.typography.titleSmall)
+                            Text("$connRssi dBm < $alertThr dBm", style = MaterialTheme.typography.bodyMedium)
+                        }
+                    }
+                }
             }
             item(key = "hero") { HeroCard(all, Modifier.padding(bottom = 9.dp)) }
             if (insights.isNotEmpty()) {
@@ -145,6 +166,13 @@ fun NetworksScreen(
                                 MenuAction(t.shareText, Res.drawable.ic_share) { share.shareText("Signalio", networksText(list, t, repo.latest.value.timestampMs)) },
                                 MenuAction(t.shareCsv, Res.drawable.ic_share) { share.shareText("Signalio CSV", networksCsv(list)) },
                                 MenuAction(t.saveCsv, Res.drawable.ic_download) { share.saveFile("signalio-networks.csv", "text/csv", networksCsv(list)) },
+                                MenuAction(t.savePdf, Res.drawable.ic_download) {
+                                    val now = repo.latest.value.timestampMs
+                                    val pdf = buildPdf(reportLines(all, conn, analyzer, insights, speedHist.firstOrNull(), t, u, now))
+                                    share.saveFile("signalio-report.pdf", "application/pdf", pdf)
+                                },
+                                MenuAction(t.shareJson, Res.drawable.ic_share) { share.shareText("Signalio JSON", networksJson(list)) },
+                                MenuAction(t.saveJson, Res.drawable.ic_download) { share.saveFile("signalio-networks.json", "application/json", networksJson(list)) },
                             ),
                         )
                     }

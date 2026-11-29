@@ -26,6 +26,27 @@ import app.signalio.ui.navigation.Tab
 import kotlin.math.round
 
 interface Strings {
+    val sessionRecord: String
+    val sessionStop: String
+    val sessionScans: String
+    val sessionExport: String
+    val sessionClear: String
+    val alertsTitle: String
+    val alertsDesc: String
+    val alertThreshold: String
+    val alertBelow: String
+    val savePdf: String
+    val reportTitle: String
+    val exportPoints: String
+    val statsTitle: String
+    val statMin: String
+    val statAvg: String
+    val statMax: String
+    val statStd: String
+    val statSeen: String
+    val viewTable: String
+    val saveJson: String
+    val shareJson: String
     val bestAlternative: String
     val filterSecurity: String
     val filterStrength: String
@@ -296,6 +317,27 @@ interface Strings {
 private fun Float.r1(): String = (round(this * 10f) / 10f).toString()
 
 object EnStrings : Strings {
+    override val sessionRecord = "Record session"
+    override val sessionStop = "Stop recording"
+    override val sessionScans = "scans"
+    override val sessionExport = "Export session"
+    override val sessionClear = "Clear session"
+    override val alertsTitle = "Signal alert"
+    override val alertsDesc = "Warn when the connection drops below a threshold"
+    override val alertThreshold = "Alert threshold"
+    override val alertBelow = "Connection below your alert threshold"
+    override val savePdf = "Save PDF report"
+    override val reportTitle = "Wi-Fi report"
+    override val exportPoints = "Export measurements (CSV)"
+    override val statsTitle = "Signal statistics"
+    override val statMin = "Minimum"
+    override val statAvg = "Average"
+    override val statMax = "Maximum"
+    override val statStd = "Std. deviation"
+    override val statSeen = "Seen in scans"
+    override val viewTable = "Table"
+    override val saveJson = "Save as JSON"
+    override val shareJson = "Share as JSON"
     override val bestAlternative = "Alternative"
     override val filterSecurity = "Security"
     override val filterStrength = "Min. signal"
@@ -591,6 +633,27 @@ object EnStrings : Strings {
 }
 
 object FrStrings : Strings {
+    override val sessionRecord = "Enregistrer une session"
+    override val sessionStop = "Arrêter l'enregistrement"
+    override val sessionScans = "scans"
+    override val sessionExport = "Exporter la session"
+    override val sessionClear = "Effacer la session"
+    override val alertsTitle = "Alerte de signal"
+    override val alertsDesc = "Prévenir quand la connexion passe sous un seuil"
+    override val alertThreshold = "Seuil d'alerte"
+    override val alertBelow = "Connexion sous votre seuil d'alerte"
+    override val savePdf = "Enregistrer le rapport PDF"
+    override val reportTitle = "Rapport Wi-Fi"
+    override val exportPoints = "Exporter les mesures (CSV)"
+    override val statsTitle = "Statistiques du signal"
+    override val statMin = "Minimum"
+    override val statAvg = "Moyenne"
+    override val statMax = "Maximum"
+    override val statStd = "Écart type"
+    override val statSeen = "Présence dans les scans"
+    override val viewTable = "Tableau"
+    override val saveJson = "Enregistrer en JSON"
+    override val shareJson = "Partager en JSON"
     override val bestAlternative = "Alternative"
     override val filterSecurity = "Sécurité"
     override val filterStrength = "Signal min."

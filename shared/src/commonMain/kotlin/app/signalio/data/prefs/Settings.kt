@@ -99,6 +99,8 @@ class AppSettings(val store: KeyValueStore = MemoryStore()) {
     val defaultBand = enumPref("default_band", WifiBand.GHZ_2_4)
     val reduceMotion = boolPref("reduce_motion", false)
     val networkSort = enumPref("network_sort", NetworkSort.SIGNAL_DESC)
+    val alertEnabled = boolPref("alert_enabled", false)
+    val alertThreshold = intPref("alert_threshold", -75)
     val compactCards = boolPref("compact_cards", false)
     val showVendor = boolPref("show_vendor", true)
     val saveSpeedHistory = boolPref("save_speed_history", true)
@@ -127,7 +129,7 @@ class AppSettings(val store: KeyValueStore = MemoryStore()) {
     }
 
     fun resetAll() {
-        reduceMotion.reset(); networkSort.reset(); compactCards.reset(); showVendor.reset(); saveSpeedHistory.reset(); mapStyle.reset()
+        reduceMotion.reset(); alertEnabled.reset(); alertThreshold.reset(); networkSort.reset(); compactCards.reset(); showVendor.reset(); saveSpeedHistory.reset(); mapStyle.reset()
         themeMode.reset(); language.reset(); themeStyle.reset(); dynamicColor.reset(); pureBlack.reset(); accent.reset(); font.reset()
         signalUnit.reset(); distanceUnit.reset(); speedUnit.reset()
         scanIntervalSec.reset(); showHidden.reset(); historySize.reset(); defaultBand.reset()
