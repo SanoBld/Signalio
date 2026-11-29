@@ -20,9 +20,5 @@ private val Bands = listOf(WifiBand.GHZ_2_4, WifiBand.GHZ_5, WifiBand.GHZ_6)
 
 @Composable
 fun BandFilterRow(selected: WifiBand, modifier: Modifier = Modifier, onSelect: (WifiBand) -> Unit) {
-<<<<<<< HEAD
     ExpressiveButtonGroup(Bands, selected, onSelect, label = { it.label }, modifier = modifier)
-=======
-    PillSegmented(Bands, selected, onSelect, label = { it.label }, modifier = modifier)
->>>>>>> ddc94ff20a6885060201d3c0d33282ee5b63ea79
 }

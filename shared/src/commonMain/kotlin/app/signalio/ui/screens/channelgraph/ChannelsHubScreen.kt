@@ -35,11 +35,7 @@ import app.signalio.shared.res.ic_insert_chart
 import app.signalio.shared.res.ic_list
 import app.signalio.shared.res.ic_show_chart
 import app.signalio.ui.components.BandFilterRow
-<<<<<<< HEAD
 import app.signalio.ui.components.ExpressiveButtonGroup
-=======
-import app.signalio.ui.components.PillSegmented
->>>>>>> ddc94ff20a6885060201d3c0d33282ee5b63ea79
 import app.signalio.ui.i18n.LocalStrings
 import app.signalio.ui.screens.channelrating.ChannelratingScreen
 import app.signalio.ui.screens.timegraph.TimegraphScreen
@@ -60,11 +56,7 @@ fun ChannelsHubScreen(modifier: Modifier = Modifier, prefs: AppSettings = koinIn
     val reduce = LocalReduceMotion.current
     val t = LocalStrings.current
     Column(modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-<<<<<<< HEAD
         ExpressiveButtonGroup(
-=======
-        PillSegmented(
->>>>>>> ddc94ff20a6885060201d3c0d33282ee5b63ea79
             options = ChannelView.entries,
             selected = view,
             onSelect = { view = it },
