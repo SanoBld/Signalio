@@ -12,7 +12,6 @@
  */
 package app.signalio.ui.components
 
-import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
@@ -33,7 +32,6 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
-import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -54,6 +52,7 @@ import app.signalio.shared.res.ic_star
 import app.signalio.shared.res.ic_star_outline
 import app.signalio.ui.i18n.LocalStrings
 import app.signalio.ui.theme.LocalUnits
+import app.signalio.ui.theme.orSnap
 
 fun shortStandard(s: String): String = s.substringAfter("(", s).removeSuffix(")")
 
@@ -77,36 +76,34 @@ fun NetworkCard(
     val cs = MaterialTheme.colorScheme
     val progress by animateFloatAsState(
         Rssi.percent(n.rssi) / 100f,
-        spring(Spring.DampingRatioMediumBouncy, Spring.StiffnessLow),
+        spring<Float>(Spring.DampingRatioNoBouncy, Spring.StiffnessMediumLow).orSnap(),
         label = "rssi",
     )
-    val badge by animateColorAsState(
-        when (strength) {
-            SignalStrength.FOUR, SignalStrength.THREE -> cs.primaryContainer
-            SignalStrength.TWO -> cs.secondaryContainer
-            SignalStrength.ONE -> cs.tertiaryContainer
-            SignalStrength.ZERO -> cs.errorContainer
-        },
-        label = "badge",
-    )
+    val badge = when (strength) {
+        SignalStrength.FOUR, SignalStrength.THREE -> cs.primaryContainer
+        SignalStrength.TWO -> cs.secondaryContainer
+        SignalStrength.ONE -> cs.tertiaryContainer
+        SignalStrength.ZERO -> cs.errorContainer
+    }
+    val onBadge = when (strength) {
+        SignalStrength.FOUR, SignalStrength.THREE -> cs.onPrimaryContainer
+        SignalStrength.TWO -> cs.onSecondaryContainer
+        SignalStrength.ONE -> cs.onTertiaryContainer
+        SignalStrength.ZERO -> cs.onErrorContainer
+    }
     val source = remember { MutableInteractionSource() }
     val pressed by source.collectIsPressedAsState()
-    val starScale by animateFloatAsState(
-        if (favorite) 1.2f else 1f,
-        spring(dampingRatio = 0.35f, stiffness = Spring.StiffnessMedium),
-        label = "star",
-    )
     Card(
         onClick = onClick,
         modifier = modifier.fillMaxWidth().pressScale(source, 0.98f),
         interactionSource = source,
         shape = segmentedGroupShape(first, last, pressed),
-        colors = CardDefaults.cardColors(containerColor = cs.surfaceContainerHigh),
+        colors = CardDefaults.cardColors(containerColor = if (connected) cs.secondaryContainer else cs.surfaceContainerHigh),
     ) {
         Column(Modifier.padding(start = 16.dp, top = 14.dp, end = 6.dp, bottom = 14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                 Box(Modifier.size(48.dp).clip(ExpressiveShapes.cookie9).background(badge), contentAlignment = Alignment.Center) {
-                    SIcon(signalIconFor(strength))
+                    SIcon(signalIconFor(strength), tint = onBadge)
                 }
                 Column(Modifier.weight(1f)) {
                     Text(
@@ -116,20 +113,17 @@ fun NetworkCard(
                         overflow = TextOverflow.Ellipsis,
                     )
                     Text(
-                        "${n.band.label} - ${t.channelShort} ${n.channel} - ${n.width.mhz} MHz - " + u.signal(n.rssi),
+                        "${n.band.label} - ${t.channelShort} ${n.channel} - ${n.width.mhz} MHz",
                         style = MaterialTheme.typography.bodyMedium,
                         color = cs.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
                     )
                 }
-                IconButton(onFavorite, shapes = IconButtonDefaults.shapes()) {
-                    SIcon(
-                        if (favorite) Res.drawable.ic_star else Res.drawable.ic_star_outline,
-                        modifier = Modifier.graphicsLayer { scaleX = starScale; scaleY = starScale },
-                        tint = if (favorite) cs.tertiary else cs.onSurfaceVariant,
-                    )
-                }
+                Text(u.signal(n.rssi), style = MaterialTheme.typography.titleSmall, color = if (strength == SignalStrength.ZERO) cs.error else cs.primary, maxLines = 1)
+                FavoriteToggle(favorite, onFavorite)
             }
-            if (!compact) LinearWavyProgressIndicator(progress = { progress }, modifier = Modifier.fillMaxWidth().padding(end = 10.dp))
+            if (!compact) ProgressBar(progress = { progress }, modifier = Modifier.fillMaxWidth().padding(end = 8.dp))
             if (!compact || connected) FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 if (connected) Pill(t.connectedPill, container = cs.primary, content = cs.onPrimary)
                 Pill(n.security.ifBlank { t.unknown })
@@ -138,4 +132,19 @@ fun NetworkCard(
             }
         }
     }
+}
+
+/** Modern star toggle: filled tonal container when favourited. */
+@Composable
+fun FavoriteToggle(favorite: Boolean, onToggle: () -> Unit, size: androidx.compose.ui.unit.Dp = 24.dp) {
+    val cs = MaterialTheme.colorScheme
+    androidx.compose.material3.IconToggleButton(
+        checked = favorite,
+        onCheckedChange = { onToggle() },
+        colors = androidx.compose.material3.IconButtonDefaults.iconToggleButtonColors(
+            contentColor = cs.onSurfaceVariant,
+            checkedContainerColor = cs.tertiaryContainer,
+            checkedContentColor = cs.onTertiaryContainer,
+        ),
+    ) { SIcon(if (favorite) Res.drawable.ic_star else Res.drawable.ic_star_outline, size = size) }
 }

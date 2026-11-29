@@ -12,6 +12,12 @@
  */
 package app.signalio.ui.screens.speedtest
 
+import app.signalio.ui.components.ActivityBar
+import app.signalio.ui.theme.orSnap
+import app.signalio.ui.theme.defaultEffects
+import app.signalio.ui.theme.LocalReduceMotion
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.LinearEasing
@@ -110,6 +116,7 @@ fun SpeedtestScreen(
     val t = LocalStrings.current
     val u = LocalUnits.current
     val wide = LocalIsWide.current
+    val reduceMotion = LocalReduceMotion.current
     val s by test.state.collectAsState()
     val serverId by settings.speedServer.state.collectAsState()
     val customDown by settings.customDownloadUrl.state.collectAsState()
@@ -130,7 +137,10 @@ fun SpeedtestScreen(
         ) {
             AnimatedContent(
                 targetState = running,
-                transitionSpec = { (fadeIn() + scaleIn(initialScale = 0.8f)) togetherWith (fadeOut() + scaleOut(targetScale = 0.8f)) },
+                transitionSpec = {
+                    if (reduceMotion) EnterTransition.None togetherWith ExitTransition.None
+                    else (fadeIn() + scaleIn(initialScale = 0.8f)) togetherWith (fadeOut() + scaleOut(targetScale = 0.8f))
+                },
                 label = "startStop",
             ) { r ->
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -155,7 +165,7 @@ fun SpeedtestScreen(
             DetailsGroup(s, u, t)
             UsageGroup(s, t)
         }
-        HistoryGroup(settings, history.map { it }, u, t)
+        SpeedHistory(settings, history, u, t)
     }
 
     if (wide) {
@@ -233,7 +243,7 @@ private fun GaugeCard(s: SpeedState, running: Boolean, u: UnitPrefs, t: Strings)
                 style = MaterialTheme.typography.titleMedium,
                 textAlign = TextAlign.Center,
             )
-            if (running) LinearWavyProgressIndicator(Modifier.fillMaxWidth())
+            if (running) ActivityBar(Modifier.fillMaxWidth())
             if (s.downSamples.size > 1 || s.upSamples.size > 1) {
                 Text(t.liveSpeed, style = MaterialTheme.typography.labelLarge, modifier = Modifier.fillMaxWidth())
                 SpeedChart(s.downSamples, s.upSamples, cs.onPrimaryContainer, cs.tertiary, Modifier.fillMaxWidth().height(90.dp))
@@ -261,6 +271,7 @@ private fun Stepper(s: SpeedState, t: Strings) {
                     2 -> cs.onPrimaryContainer.copy(alpha = 0.18f)
                     else -> cs.onPrimaryContainer.copy(alpha = 0.08f)
                 },
+                animationSpec = defaultEffects(),
                 label = "step",
             )
             Surface(
@@ -282,7 +293,7 @@ private fun Stepper(s: SpeedState, t: Strings) {
 }
 
 @Composable
-private fun SpeedChart(down: List<Float>, up: List<Float>, downColor: Color, upColor: Color, modifier: Modifier) {
+internal fun SpeedChart(down: List<Float>, up: List<Float>, downColor: Color, upColor: Color, modifier: Modifier) {
     Canvas(modifier) {
         val peak = maxOf(down.maxOrNull() ?: 0f, up.maxOrNull() ?: 0f, 1f)
         fun line(values: List<Float>, color: Color) {
@@ -379,34 +390,15 @@ private fun UsageGroup(s: SpeedState, t: Strings) {
 }
 
 @Composable
-private fun HistoryGroup(settings: AppSettings, history: List<app.signalio.data.speedtest.SpeedResult>, u: UnitPrefs, t: Strings) {
-    if (history.isEmpty()) {
-        Text(t.historyEmpty, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        return
-    }
-    SettingsGroup(
-        t.historyTitle,
-        history.take(8).map { r ->
-            SettingRow(
-                title = "${t.download} ${u.speedNumber(r.down)} / ${t.upload} ${u.speedNumber(r.up)} ${u.speedUnit()}",
-                description = "${formatDateTime(r.ts)} - ${r.server} - ${t.ping} ${r.pingMs} ms",
-                dense = true,
-            )
-        },
-    )
-    ExpressiveTextButton({ settings.speedHistory.value = emptyList() }) { Text(t.clearHistory) }
-}
-
-@Composable
 private fun Gauge(value: Float, running: Boolean, u: UnitPrefs, modifier: Modifier) {
     val max = Scale.firstOrNull { it >= value * 1.1f } ?: Scale.last()
-    val frac by animateFloatAsState((value / max).coerceIn(0f, 1f), spring(dampingRatio = 0.6f, stiffness = 60f), label = "gauge")
-    val shown by animateFloatAsState(value, spring(dampingRatio = 1f, stiffness = 120f), label = "gaugeValue")
+    val frac by animateFloatAsState((value / max).coerceIn(0f, 1f), spring<Float>(dampingRatio = 0.6f, stiffness = 60f).orSnap(), label = "gauge")
+    val shown by animateFloatAsState(value, spring<Float>(dampingRatio = 1f, stiffness = 120f).orSnap(), label = "gaugeValue")
     val cs = MaterialTheme.colorScheme
     val track = cs.onPrimaryContainer.copy(alpha = 0.15f)
     val arc = cs.primary
     val tick = cs.onPrimaryContainer
-    val glow = if (running) {
+    val glow = if (running && !LocalReduceMotion.current) {
         val t = rememberInfiniteTransition(label = "glow")
         val a by t.animateFloat(0.15f, 0.45f, infiniteRepeatable(tween(900), RepeatMode.Reverse), label = "glowAlpha")
         a
@@ -451,7 +443,7 @@ private fun Gauge(value: Float, running: Boolean, u: UnitPrefs, modifier: Modifi
 @Composable
 private fun CookieHalo(running: Boolean, modifier: Modifier) {
     val cs = MaterialTheme.colorScheme
-    if (running) {
+    if (running && !LocalReduceMotion.current) {
         val t = rememberInfiniteTransition(label = "halo")
         val angle by t.animateFloat(0f, 360f, infiniteRepeatable(tween(16000, easing = LinearEasing)), label = "haloAngle")
         Box(modifier.graphicsLayer { rotationZ = angle }.clip(ExpressiveShapes.cookie12).background(cs.onPrimaryContainer.copy(alpha = 0.07f)))
@@ -471,7 +463,7 @@ private fun SpeedMetric(
     modifier: Modifier,
 ) {
     val cs = MaterialTheme.colorScheme
-    val container by animateColorAsState(if (active) cs.secondaryContainer else cs.surfaceContainerHigh, label = "metricBg")
+    val container by animateColorAsState(if (active) cs.secondaryContainer else cs.surfaceContainerHigh, animationSpec = defaultEffects(), label = "metricBg")
     val content = if (active) cs.onSecondaryContainer else cs.onSurface
     ExpressiveCard(modifier, restingCorner = 24.dp, colors = CardDefaults.cardColors(containerColor = container, contentColor = content)) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {

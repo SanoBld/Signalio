@@ -40,3 +40,8 @@ Voir `licenses/WaveScope-MIT.txt` et `licenses/wifi-heatmapper-MIT.txt`.
 | Base des fabricants OUI (WiFiAnalyzer `data.txt`) | GPL-3.0+ |
 | Fond « Plan » : tuiles OpenStreetMap © contributeurs OpenStreetMap | ODbL 1.0, attribution affichée sur la carte, [politique d'usage des tuiles](https://operations.osmfoundation.org/policies/tiles/) respectée (User-Agent identifié, cache) |
 | Fond « Satellite » : Esri World Imagery (Esri, Maxar, Earthstar Geographics) | Conditions d'utilisation Esri, attribution affichée sur la carte. À vérifier avant toute distribution large (voir CHANGELOG). |
+
+## Notes sur les ajouts
+Les nouvelles icônes vectorielles, le partage/export, le tri/recherche et l'historique détaillé sont du code
+original de Signalio (GPL-3.0). Aucun code des projets MIT/GPL supplémentaires (wifi-analyzer-pro,
+WiFi-Analyzer .NET) n'a été copié : ils n'ont servi que d'inspiration d'interface.

@@ -12,6 +12,7 @@
  */
 package app.signalio.ui.screens.heatmap
 
+import app.signalio.ui.theme.LocalReduceMotion
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -145,9 +146,9 @@ fun HeatmapScreen(
     val t = LocalStrings.current
     val bounds = boundsOf(points, pos)
     val boundsNow by rememberUpdatedState(bounds)
-    val pulse by rememberInfiniteTransition(label = "pulse").animateFloat(
+    val pulse: Float = if (LocalReduceMotion.current) 0f else rememberInfiniteTransition(label = "pulse").animateFloat(
         0f, 1f, infiniteRepeatable(tween(1500, easing = LinearEasing), RepeatMode.Restart), label = "p",
-    )
+    ).value
     val gpsOn = state.location.isSupported && state.location.isAvailable()
     val status = when {
         !state.location.isSupported -> t.hmNoGps

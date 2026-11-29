@@ -26,6 +26,29 @@ import app.signalio.ui.navigation.Tab
 import kotlin.math.round
 
 interface Strings {
+    val searchNetworks: String
+    val sortBy: String
+    val sortSignalDesc: String
+    val sortSignalAsc: String
+    val sortNameAsc: String
+    val sortChannelAsc: String
+    val sortBandAsc: String
+    val saveFile: String
+    val shareText: String
+    val saveCsv: String
+    val shareCsv: String
+    val dateLabel: String
+    val connectionAtTest: String
+    val networkName: String
+    val viewAllHistory: String
+    val showLess: String
+    val deleteEntry: String
+    val exportHistory: String
+    val netCountLabel: String
+    val recommended: String
+    val noSearchResult: String
+    val copied: String
+    val exportMenu: String
     // general
     val tagline: String
     val close: String
@@ -270,6 +293,29 @@ interface Strings {
 private fun Float.r1(): String = (round(this * 10f) / 10f).toString()
 
 object EnStrings : Strings {
+    override val searchNetworks = "Search networks"
+    override val sortBy = "Sort by"
+    override val sortSignalDesc = "Strongest signal first"
+    override val sortSignalAsc = "Weakest signal first"
+    override val sortNameAsc = "Name (A to Z)"
+    override val sortChannelAsc = "Channel"
+    override val sortBandAsc = "Band"
+    override val saveFile = "Save to a file"
+    override val shareText = "Share as text"
+    override val saveCsv = "Save as CSV"
+    override val shareCsv = "Share as CSV"
+    override val dateLabel = "Date"
+    override val connectionAtTest = "Connection during the test"
+    override val networkName = "Network"
+    override val viewAllHistory = "Show all"
+    override val showLess = "Show less"
+    override val deleteEntry = "Delete this test"
+    override val exportHistory = "Export history"
+    override val netCountLabel = "networks"
+    override val recommended = "Recommended"
+    override val noSearchResult = "No network matches your search"
+    override val copied = "Copied"
+    override val exportMenu = "Share and export"
     override val tagline = "Modern Wi-Fi analyzer"
     override val close = "Close"
     override val cancel = "Cancel"
@@ -539,6 +585,29 @@ object EnStrings : Strings {
 }
 
 object FrStrings : Strings {
+    override val searchNetworks = "Rechercher un réseau"
+    override val sortBy = "Trier par"
+    override val sortSignalDesc = "Signal le plus fort d'abord"
+    override val sortSignalAsc = "Signal le plus faible d'abord"
+    override val sortNameAsc = "Nom (A à Z)"
+    override val sortChannelAsc = "Canal"
+    override val sortBandAsc = "Bande"
+    override val saveFile = "Enregistrer dans un fichier"
+    override val shareText = "Partager en texte"
+    override val saveCsv = "Enregistrer en CSV"
+    override val shareCsv = "Partager en CSV"
+    override val dateLabel = "Date"
+    override val connectionAtTest = "Connexion pendant le test"
+    override val networkName = "Réseau"
+    override val viewAllHistory = "Tout afficher"
+    override val showLess = "Réduire"
+    override val deleteEntry = "Supprimer ce test"
+    override val exportHistory = "Exporter l'historique"
+    override val netCountLabel = "réseaux"
+    override val recommended = "Recommandé"
+    override val noSearchResult = "Aucun réseau ne correspond à votre recherche"
+    override val copied = "Copié"
+    override val exportMenu = "Partager et exporter"
     override val tagline = "Analyseur Wi-Fi moderne"
     override val close = "Fermer"
     override val cancel = "Annuler"

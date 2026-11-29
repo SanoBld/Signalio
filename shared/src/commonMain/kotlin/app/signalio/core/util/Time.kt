@@ -29,3 +29,9 @@ fun formatDateTime(ms: Long): String {
     val t = Instant.fromEpochMilliseconds(ms).toLocalDateTime(TimeZone.currentSystemDefault())
     return "${t.dayOfMonth.p2()}/${t.monthNumber.p2()} ${t.hour.p2()}:${t.minute.p2()}"
 }
+
+fun formatFullDateTime(ms: Long): String {
+    if (ms <= 0L) return "-"
+    val t = Instant.fromEpochMilliseconds(ms).toLocalDateTime(TimeZone.currentSystemDefault())
+    return "${t.year}-${t.monthNumber.p2()}-${t.dayOfMonth.p2()} ${t.hour.p2()}:${t.minute.p2()}:${t.second.p2()}"
+}

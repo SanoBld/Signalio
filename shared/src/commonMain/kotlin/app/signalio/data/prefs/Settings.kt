@@ -32,6 +32,7 @@ enum class ThemePaletteStyle(val label: String) {
     CONTENT("Content"),
 }
 enum class FontOption(val label: String) { SYSTEM("System default"), INTER("Inter"), FLEX("Flex"), MAPLE_MONO("Maple Mono") }
+enum class NetworkSort { SIGNAL_DESC, SIGNAL_ASC, NAME, CHANNEL, BAND }
 enum class AppLanguage { SYSTEM, ENGLISH, FRENCH }
 enum class SignalUnit(val label: String) { DBM("dBm"), PERCENT("Percent") }
 enum class DistanceUnit(val label: String) { METERS("Meters"), FEET("Feet") }
@@ -97,6 +98,7 @@ class AppSettings(val store: KeyValueStore = MemoryStore()) {
     val historySize = intPref("history_size", 120)
     val defaultBand = enumPref("default_band", WifiBand.GHZ_2_4)
     val reduceMotion = boolPref("reduce_motion", false)
+    val networkSort = enumPref("network_sort", NetworkSort.SIGNAL_DESC)
     val compactCards = boolPref("compact_cards", false)
     val showVendor = boolPref("show_vendor", true)
     val saveSpeedHistory = boolPref("save_speed_history", true)
@@ -125,7 +127,7 @@ class AppSettings(val store: KeyValueStore = MemoryStore()) {
     }
 
     fun resetAll() {
-        reduceMotion.reset(); compactCards.reset(); showVendor.reset(); saveSpeedHistory.reset(); mapStyle.reset()
+        reduceMotion.reset(); networkSort.reset(); compactCards.reset(); showVendor.reset(); saveSpeedHistory.reset(); mapStyle.reset()
         themeMode.reset(); language.reset(); themeStyle.reset(); dynamicColor.reset(); pureBlack.reset(); accent.reset(); font.reset()
         signalUnit.reset(); distanceUnit.reset(); speedUnit.reset()
         scanIntervalSec.reset(); showHidden.reset(); historySize.reset(); defaultBand.reset()

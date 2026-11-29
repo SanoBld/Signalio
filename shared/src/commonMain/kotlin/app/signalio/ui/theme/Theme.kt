@@ -12,6 +12,7 @@
  */
 package app.signalio.ui.theme
 
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ColorScheme
@@ -78,11 +79,13 @@ fun SignalioTheme(
     }
     val scheme = if (darkTheme && pureBlack) base.pureBlack() else base
     val family = appFontFamily(font)
-    MaterialExpressiveTheme(
-        colorScheme = scheme,
-        motionScheme = if (reduceMotion) MotionScheme.standard() else MotionScheme.expressive(),
-        shapes = SignalioShapes,
-        typography = remember(family) { signalioTypography(family) },
-        content = content,
-    )
+    CompositionLocalProvider(LocalReduceMotion provides reduceMotion) {
+        MaterialExpressiveTheme(
+            colorScheme = scheme,
+            motionScheme = if (reduceMotion) MotionScheme.standard() else MotionScheme.expressive(),
+            shapes = SignalioShapes,
+            typography = remember(family) { signalioTypography(family) },
+            content = content,
+        )
+    }
 }

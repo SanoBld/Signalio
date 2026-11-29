@@ -12,6 +12,12 @@
  */
 package app.signalio.ui.screens.settings
 
+import app.signalio.ui.theme.fastSpatial
+import app.signalio.ui.theme.defaultEffects
+import app.signalio.ui.theme.defaultSpatial
+import app.signalio.ui.theme.LocalReduceMotion
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.fadeIn
@@ -123,16 +129,21 @@ fun SettingsScreen(modifier: Modifier = Modifier, s: AppSettings = koinInject())
 
     PlatformBackHandler(enabled = page != null) { page = if (page == Page.Licenses) Page.About else null }
 
-    val slide = MaterialTheme.motionScheme.defaultSpatialSpec<IntOffset>()
-    val fade = MaterialTheme.motionScheme.defaultEffectsSpec<Float>()
+    val reduceMotion = LocalReduceMotion.current
+    val slide = defaultSpatial<IntOffset>()
+    val fade = defaultEffects<Float>()
     AnimatedContent(
         targetState = page,
         modifier = modifier.fillMaxSize(),
         transitionSpec = {
-            val forward = (targetState?.rank ?: 0) > (initialState?.rank ?: 0)
-            val dir = if (forward) 1 else -1
-            (slideInHorizontally(slide) { dir * it / 4 } + fadeIn(fade)) togetherWith
-                (slideOutHorizontally(slide) { -dir * it / 4 } + fadeOut(fade))
+            if (reduceMotion) {
+                EnterTransition.None togetherWith ExitTransition.None
+            } else {
+                val forward = (targetState?.rank ?: 0) > (initialState?.rank ?: 0)
+                val dir = if (forward) 1 else -1
+                (slideInHorizontally(slide) { dir * it / 4 } + fadeIn(fade)) togetherWith
+                    (slideOutHorizontally(slide) { -dir * it / 4 } + fadeOut(fade))
+            }
         },
         label = "settingsPage",
     ) { p ->
@@ -442,7 +453,7 @@ private fun AccentPicker(selected: Accent, style: ThemePaletteStyle, onSelect: (
             val on = a == selected
             val scale by animateFloatAsState(
                 if (on) 1.12f else 1f,
-                MaterialTheme.motionScheme.fastSpatialSpec(),
+                fastSpatial(),
                 label = "accentScale",
             )
             val scheme = remember(a, style, dark) { dynamicColorScheme(seedColor = Color(a.argb), isDark = dark, style = style.toKolor()) }

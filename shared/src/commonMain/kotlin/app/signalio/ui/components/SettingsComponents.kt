@@ -12,6 +12,7 @@
  */
 package app.signalio.ui.components
 
+import app.signalio.ui.theme.defaultEffects
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -43,6 +44,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import app.signalio.shared.res.Res
 import app.signalio.shared.res.ic_chevron_right
+import app.signalio.shared.res.ic_expand_less
+import app.signalio.shared.res.ic_expand_more
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import app.signalio.ui.i18n.LocalStrings
 import org.jetbrains.compose.resources.DrawableResource
 
@@ -81,7 +86,7 @@ private fun SettingsRowView(item: SettingRow, first: Boolean, last: Boolean) {
     val source = remember { MutableInteractionSource() }
     val pressed by source.collectIsPressedAsState()
     val shape = segmentedGroupShape(first, last, pressed)
-    val bg by animateColorAsState(MaterialTheme.colorScheme.settingsRowContainer(pressed), label = "rowBg")
+    val bg by animateColorAsState(MaterialTheme.colorScheme.settingsRowContainer(pressed), animationSpec = defaultEffects(), label = "rowBg")
     val cs = MaterialTheme.colorScheme
     Column(
         Modifier.fillMaxWidth().pressScale(source, 0.985f).clip(shape).background(bg)
@@ -151,4 +156,21 @@ fun <T> ChoiceDialog(
         },
         confirmButton = { ExpressiveTextButton(onDismiss) { Text(LocalStrings.current.close) } },
     )
+}
+
+/** Settings-style group whose header toggles (arrow) between expanded and collapsed. */
+@Composable
+fun CollapsibleGroup(title: String, items: List<SettingRow>, modifier: Modifier = Modifier, startExpanded: Boolean = true) {
+    var open by remember { mutableStateOf(startExpanded) }
+    val cs = MaterialTheme.colorScheme
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(3.dp)) {
+        Row(
+            Modifier.fillMaxWidth().clip(MaterialTheme.shapes.large).clickable { open = !open }.padding(start = 16.dp, end = 8.dp, top = 6.dp, bottom = 6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(title, style = MaterialTheme.typography.labelLarge, color = cs.primary, modifier = Modifier.weight(1f))
+            SIcon(if (open) Res.drawable.ic_expand_less else Res.drawable.ic_expand_more, tint = cs.onSurfaceVariant)
+        }
+        if (open) items.forEachIndexed { i, item -> SettingsRowView(item, i == 0, i == items.lastIndex) }
+    }
 }
