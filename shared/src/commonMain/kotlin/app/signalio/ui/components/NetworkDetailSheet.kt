@@ -12,6 +12,10 @@
  */
 package app.signalio.ui.components
 
+import app.signalio.shared.res.ic_download
+import app.signalio.shared.res.ic_share
+import app.signalio.core.share.rememberShareActions
+import app.signalio.core.export.networkDetailText
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -95,6 +99,7 @@ fun NetworkDetailContent(
     val t = LocalStrings.current
     val cs = MaterialTheme.colorScheme
     val palette = rememberSeriesPalette()
+    val share = rememberShareActions()
     val strength = Rssi.strength(n.rssi)
     val half = n.width.mhz / 2
     val centerFreq = if (n.centerFreq0 > 0) n.centerFreq0 else n.frequencyMhz
@@ -113,13 +118,15 @@ fun NetworkDetailContent(
                 Text(n.ssid.ifBlank { t.hiddenNetwork }, style = MaterialTheme.typography.headlineSmall)
                 Text(n.bssid, style = MaterialTheme.typography.bodyMedium, color = cs.onSurfaceVariant)
             }
-            IconButton(onFavorite, shapes = IconButtonDefaults.shapes()) {
-                SIcon(
-                    if (favorite) Res.drawable.ic_star else Res.drawable.ic_star_outline,
-                    tint = if (favorite) cs.tertiary else cs.onSurfaceVariant,
-                    size = 28.dp,
-                )
-            }
+            ShareMenuButton(
+                listOf(
+                    MenuAction(t.shareText, Res.drawable.ic_share) { share.shareText(n.ssid.ifBlank { t.hiddenNetwork }, networkDetailText(n, all, u, t)) },
+                    MenuAction(t.saveFile, Res.drawable.ic_download) {
+                        share.saveFile("signalio-" + n.ssid.ifBlank { n.bssid }.replace(Regex("[^A-Za-z0-9_-]"), "_") + ".txt", "text/plain", networkDetailText(n, all, u, t))
+                    },
+                ),
+            )
+            FavoriteToggle(favorite, onFavorite, 26.dp)
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             if (connected) Pill(t.connectedPill, container = cs.primary, content = cs.onPrimary)

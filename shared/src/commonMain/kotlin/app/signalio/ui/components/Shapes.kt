@@ -12,6 +12,7 @@
  */
 package app.signalio.ui.components
 
+import app.signalio.ui.theme.fastSpatial
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -26,7 +27,7 @@ import androidx.compose.ui.unit.dp
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun segmentedGroupShape(isFirst: Boolean, isLast: Boolean, pressed: Boolean, outer: Dp = 20.dp, inner: Dp = 5.dp): Shape {
-    val spec = MaterialTheme.motionScheme.fastSpatialSpec<Dp>()
+    val spec = fastSpatial<Dp>()
     val top by animateDpAsState(if (isFirst || pressed) outer else inner, spec, label = "segTop")
     val bottom by animateDpAsState(if (isLast || pressed) outer else inner, spec, label = "segBottom")
     return RoundedCornerShape(topStart = top, topEnd = top, bottomStart = bottom, bottomEnd = bottom)

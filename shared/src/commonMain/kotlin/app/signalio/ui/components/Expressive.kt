@@ -12,6 +12,10 @@
  */
 package app.signalio.ui.components
 
+import app.signalio.ui.theme.fastSpatial
+import app.signalio.ui.theme.LocalReduceMotion
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
@@ -61,9 +65,10 @@ import org.jetbrains.compose.resources.DrawableResource
 /** Springy "squish" while a component is pressed (Material 3 Expressive feel). */
 fun Modifier.pressScale(source: InteractionSource, pressedScale: Float = 0.96f): Modifier = composed {
     val pressed by source.collectIsPressedAsState()
+    val reduce = LocalReduceMotion.current
     val scale by animateFloatAsState(
-        if (pressed) pressedScale else 1f,
-        MaterialTheme.motionScheme.fastSpatialSpec(),
+        if (pressed && !reduce) pressedScale else 1f,
+        fastSpatial(),
         label = "pressScale",
     )
     graphicsLayer {
@@ -93,7 +98,7 @@ fun ExpressiveCard(
     val pressed by source.collectIsPressedAsState()
     val corner by animateDpAsState(
         if (pressed) pressedCorner else restingCorner,
-        MaterialTheme.motionScheme.fastSpatialSpec(),
+        fastSpatial(),
         label = "cardCorner",
     )
     Card(
@@ -173,8 +178,8 @@ fun <T> ExpressiveButtonGroup(
             ) {
                 AnimatedVisibility(
                     visible = isSelected,
-                    enter = expandHorizontally() + fadeIn(),
-                    exit = shrinkHorizontally() + fadeOut(),
+                    enter = if (LocalReduceMotion.current) EnterTransition.None else expandHorizontally() + fadeIn(),
+                    exit = if (LocalReduceMotion.current) ExitTransition.None else shrinkHorizontally() + fadeOut(),
                 ) {
                     SIcon(Res.drawable.ic_check, size = 18.dp)
                 }

@@ -15,6 +15,7 @@ package app.signalio.ui.screens.networks
 import app.signalio.core.model.WifiBand
 import app.signalio.core.model.WifiNetwork
 import app.signalio.data.prefs.AppSettings
+import app.signalio.data.prefs.NetworkSort
 import app.signalio.data.prefs.favoriteKey
 import app.signalio.data.repository.ScanRepository
 import kotlinx.coroutines.CoroutineScope
@@ -25,9 +26,12 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 
-class NetworksState(private val repo: ScanRepository, scope: CoroutineScope, settings: AppSettings) {
+private data class Criteria(val band: WifiBand?, val favoritesOnly: Boolean, val query: String, val sort: NetworkSort)
+
+class NetworksState(private val repo: ScanRepository, scope: CoroutineScope, private val settings: AppSettings) {
     val bandFilter = MutableStateFlow<WifiBand?>(null)
     val favoritesOnly = MutableStateFlow(false)
+    val query = MutableStateFlow("")
 
     val allNetworks: StateFlow<List<WifiNetwork>> =
         repo.latest.map { it.networks }.stateIn(scope, SharingStarted.WhileSubscribed(5_000), emptyList())
@@ -38,19 +42,38 @@ class NetworksState(private val repo: ScanRepository, scope: CoroutineScope, set
     val connected: StateFlow<String?> =
         repo.latest.map { it.connectedBssid }.stateIn(scope, SharingStarted.WhileSubscribed(5_000), null)
 
+    private val criteria = combine(bandFilter, favoritesOnly, query, settings.networkSort.state) { b, f, q, s ->
+        Criteria(b, f, q.trim().lowercase(), s)
+    }
+
     val networks: StateFlow<List<WifiNetwork>> =
-        combine(repo.latest, bandFilter, settings.showHidden.state, settings.favorites.state, favoritesOnly) { snap, band, hidden, favs, onlyFav ->
+        combine(repo.latest, criteria, settings.showHidden.state, settings.favorites.state) { snap, c, hidden, favs ->
             snap.networks
                 .filter { n ->
-                    (band == null || n.band == band) &&
+                    (c.band == null || n.band == c.band) &&
                         (hidden || n.ssid.isNotBlank()) &&
-                        (!onlyFav || favoriteKey(n) in favs)
+                        (!c.favoritesOnly || favoriteKey(n) in favs) &&
+                        (c.query.isEmpty() || n.matches(c.query))
                 }
-                .sortedWith(compareByDescending<WifiNetwork> { favoriteKey(it) in favs }.thenByDescending { it.rssi })
+                .sortedWith(comparatorFor(c.sort))
         }.stateIn(scope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     fun start() = repo.start()
     fun stop() = repo.stop()
     fun setBand(band: WifiBand?) { bandFilter.value = band }
     fun setFavoritesOnly(v: Boolean) { favoritesOnly.value = v }
+    fun setQuery(v: String) { query.value = v }
+    fun setSort(v: NetworkSort) { settings.networkSort.value = v }
+}
+
+private fun WifiNetwork.matches(q: String): Boolean =
+    ssid.lowercase().contains(q) || bssid.lowercase().contains(q) ||
+        vendor.lowercase().contains(q) || security.lowercase().contains(q) || "$channel" == q
+
+private fun comparatorFor(sort: NetworkSort): Comparator<WifiNetwork> = when (sort) {
+    NetworkSort.SIGNAL_DESC -> compareByDescending<WifiNetwork> { it.rssi }.thenBy { it.bssid }
+    NetworkSort.SIGNAL_ASC -> compareBy<WifiNetwork> { it.rssi }.thenBy { it.bssid }
+    NetworkSort.NAME -> compareBy<WifiNetwork> { it.ssid.isBlank() }.thenBy { it.ssid.lowercase() }.thenByDescending { it.rssi }.thenBy { it.bssid }
+    NetworkSort.CHANNEL -> compareBy<WifiNetwork> { it.band.ordinal }.thenBy { it.channel }.thenByDescending { it.rssi }.thenBy { it.bssid }
+    NetworkSort.BAND -> compareBy<WifiNetwork> { it.band.ordinal }.thenByDescending { it.rssi }.thenBy { it.bssid }
 }

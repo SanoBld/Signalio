@@ -12,6 +12,7 @@
  */
 package app.signalio.ui.components
 
+import app.signalio.ui.theme.orSnap
 import androidx.compose.animation.core.animateIntAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Arrangement
@@ -44,7 +45,7 @@ fun HeroCard(networks: List<WifiNetwork>, modifier: Modifier = Modifier) {
     val cs = MaterialTheme.colorScheme
     val u = LocalUnits.current
     val t = LocalStrings.current
-    val count by animateIntAsState(networks.size, tween(600), label = "count")
+    val count by animateIntAsState(networks.size, tween<Int>(600).orSnap(), label = "count")
     val best = networks.maxByOrNull { it.rssi }
     Card(
         modifier.fillMaxWidth(),
@@ -69,7 +70,7 @@ fun HeroCard(networks: List<WifiNetwork>, modifier: Modifier = Modifier) {
                     SignalChip("${b.label}: $c")
                 }
             }
-            LinearWavyProgressIndicator(Modifier.fillMaxWidth())
+            ActivityBar(Modifier.fillMaxWidth())
         }
     }
 }

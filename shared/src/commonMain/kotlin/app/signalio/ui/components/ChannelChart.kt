@@ -12,6 +12,9 @@
  */
 package app.signalio.ui.components
 
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.unit.dp
+import app.signalio.ui.theme.LocalReduceMotion
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
@@ -72,8 +75,9 @@ fun ChannelChart(
     val measurer = rememberTextMeasurer()
     val cs = MaterialTheme.colorScheme
     val palette = rememberSeriesPalette()
-    val grow = remember(band) { Animatable(0f) }
-    LaunchedEffect(band) { grow.animateTo(1f, spring(Spring.DampingRatioLowBouncy, Spring.StiffnessLow)) }
+    val reduce = LocalReduceMotion.current
+    val grow = remember(band, reduce) { Animatable(if (reduce) 1f else 0f) }
+    LaunchedEffect(band, reduce) { if (!reduce) grow.animateTo(1f, spring(Spring.DampingRatioLowBouncy, Spring.StiffnessLow)) }
     val g = grow.value
     val axisStyle = TextStyle(fontSize = 10.sp, color = cs.onSurfaceVariant)
     Canvas(
@@ -92,9 +96,9 @@ fun ChannelChart(
         fun x(f: Float) = LEFT + (f - f0) / (f1 - f0) * (size.width - LEFT - RIGHT)
         fun y(dbm: Int) = bottom - ((dbm.coerceIn(-100, -30) + 100) / 70f) * (bottom - top)
 
-        drawRoundRect(cs.surfaceContainerLow, size = size, cornerRadius = CornerRadius(28f))
+        drawRoundRect(cs.surfaceContainerLow, size = size, cornerRadius = CornerRadius(28.dp.toPx()))
         listOf(-90, -70, -50, -30).forEach { d ->
-            drawLine(cs.outlineVariant.copy(alpha = 0.6f), Offset(LEFT, y(d)), Offset(size.width - RIGHT, y(d)), strokeWidth = 1f)
+            drawLine(cs.outlineVariant.copy(alpha = 0.7f), Offset(LEFT, y(d)), Offset(size.width - RIGHT, y(d)), strokeWidth = 1f, pathEffect = PathEffect.dashPathEffect(floatArrayOf(10f, 10f)))
             drawText(measurer, "$d", Offset(10f, y(d) - 13f), axisStyle)
         }
         val chans = when (band) {

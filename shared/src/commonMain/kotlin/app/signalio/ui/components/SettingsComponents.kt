@@ -12,6 +12,7 @@
  */
 package app.signalio.ui.components
 
+import app.signalio.ui.theme.defaultEffects
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -81,7 +82,7 @@ private fun SettingsRowView(item: SettingRow, first: Boolean, last: Boolean) {
     val source = remember { MutableInteractionSource() }
     val pressed by source.collectIsPressedAsState()
     val shape = segmentedGroupShape(first, last, pressed)
-    val bg by animateColorAsState(MaterialTheme.colorScheme.settingsRowContainer(pressed), label = "rowBg")
+    val bg by animateColorAsState(MaterialTheme.colorScheme.settingsRowContainer(pressed), animationSpec = defaultEffects(), label = "rowBg")
     val cs = MaterialTheme.colorScheme
     Column(
         Modifier.fillMaxWidth().pressScale(source, 0.985f).clip(shape).background(bg)

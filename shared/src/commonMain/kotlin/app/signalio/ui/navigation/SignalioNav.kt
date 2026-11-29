@@ -12,6 +12,10 @@
  */
 package app.signalio.ui.navigation
 
+import app.signalio.ui.theme.fastSpatial
+import app.signalio.ui.theme.LocalReduceMotion
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.ui.graphics.graphicsLayer
@@ -29,7 +33,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.LargeTopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffold
 import androidx.compose.runtime.Composable
@@ -63,7 +67,8 @@ private fun maxContentWidth(t: Tab): Dp = when (t) {
 fun SignalioNav() {
     val strings = LocalStrings.current
     var tab by remember { mutableStateOf(Tab.Networks) }
-    val scroll = TopAppBarDefaults.pinnedScrollBehavior()
+    val scroll = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+    val reduce = LocalReduceMotion.current
     NavigationSuiteScaffold(
         navigationSuiteItems = {
             Tab.entries.forEach { t ->
@@ -79,8 +84,8 @@ fun SignalioNav() {
         Scaffold(
             modifier = Modifier.fillMaxSize().nestedScroll(scroll.nestedScrollConnection),
             topBar = {
-                TopAppBar(
-                    title = { Text(strings.tab(tab), style = MaterialTheme.typography.titleLarge) },
+                LargeTopAppBar(
+                    title = { Text(strings.tab(tab)) },
                     scrollBehavior = scroll,
                     colors = TopAppBarDefaults.topAppBarColors(
                         containerColor = MaterialTheme.colorScheme.surface,
@@ -95,7 +100,8 @@ fun SignalioNav() {
                     AnimatedContent(
                         targetState = tab,
                         transitionSpec = {
-                            (fadeIn(tween(260, delayMillis = 50)) + slideInVertically(tween(300)) { it / 18 }) togetherWith fadeOut(tween(110))
+                            if (reduce) EnterTransition.None togetherWith ExitTransition.None
+                            else (fadeIn(tween(260, delayMillis = 50)) + slideInVertically(tween(300)) { it / 18 }) togetherWith fadeOut(tween(110))
                         },
                         label = "tab",
                     ) { t ->
@@ -122,7 +128,7 @@ fun SignalioNav() {
 private fun NavIcon(t: Tab, selected: Boolean) {
     val scale by animateFloatAsState(
         if (selected) 1.18f else 1f,
-        MaterialTheme.motionScheme.fastSpatialSpec(),
+        fastSpatial(),
         label = "navIcon",
     )
     SIcon(t.icon, modifier = Modifier.graphicsLayer { scaleX = scale; scaleY = scale })

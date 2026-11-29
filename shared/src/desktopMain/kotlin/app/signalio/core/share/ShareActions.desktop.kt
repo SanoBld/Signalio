@@ -1,0 +1,38 @@
+/*
+ * Signalio
+ * Copyright (C) 2026 Signalio Contributors
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * Portions derived from WiFiAnalyzer (VREM Software Development, GPL-3.0+)
+ * and Metrolist (GPL-3.0). See THIRD_PARTY_LICENSES.md.
+ */
+package app.signalio.core.share
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import java.awt.FileDialog
+import java.awt.Frame
+import java.awt.Toolkit
+import java.awt.datatransfer.StringSelection
+import java.io.File
+
+@Composable
+actual fun rememberShareActions(): ShareActions = remember {
+    object : ShareActions {
+        // On desktop "share" copies the text to the clipboard.
+        override fun shareText(title: String, text: String) {
+            Toolkit.getDefaultToolkit().systemClipboard.setContents(StringSelection(text), null)
+        }
+
+        override fun saveFile(fileName: String, mime: String, content: String) {
+            val dlg = FileDialog(null as Frame?, fileName, FileDialog.SAVE).apply { file = fileName; isVisible = true }
+            val dir = dlg.directory ?: return
+            val name = dlg.file ?: return
+            runCatching { File(dir, name).writeText(content) }
+        }
+    }
+}

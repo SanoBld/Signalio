@@ -48,6 +48,14 @@ data class SpeedResult(
     val jitterMs: Int,
     val down: Float,
     val up: Float,
+    // Detailed fields (defaults keep older saved results readable).
+    val pingMin: Int = 0, val pingMax: Int = 0, val pingAvg: Int = 0,
+    val downPeak: Float = 0f, val upPeak: Float = 0f,
+    val downBytes: Long = 0L, val upBytes: Long = 0L, val durationMs: Long = 0L,
+    val serverHost: String = "", val serverColo: String = "", val publicIp: String = "",
+    val ssid: String = "", val bssid: String = "", val rssi: Int = 0, val band: String = "",
+    val channel: Int = 0, val linkMbps: Int = 0, val standard: String = "",
+    val downSamples: List<Float> = emptyList(), val upSamples: List<Float> = emptyList(),
 )
 
 data class SpeedServer(

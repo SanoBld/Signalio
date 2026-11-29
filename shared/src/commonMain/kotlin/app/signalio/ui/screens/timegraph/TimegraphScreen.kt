@@ -12,6 +12,8 @@
  */
 package app.signalio.ui.screens.timegraph
 
+import app.signalio.ui.theme.LocalReduceMotion
+import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
@@ -76,17 +78,18 @@ fun TimegraphScreen(modifier: Modifier = Modifier, repo: ScanRepository = koinIn
     val grid = MaterialTheme.colorScheme.outlineVariant
     val axis = MaterialTheme.colorScheme.onSurfaceVariant
     val surface = MaterialTheme.colorScheme.surfaceContainerLow
-    val reveal = remember { Animatable(0f) }
-    LaunchedEffect(Unit) { reveal.animateTo(1f, tween(900)) }
-    Column(modifier.fillMaxSize().padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Canvas(Modifier.fillMaxWidth().weight(1f).padding(top = 0.dp)) {
+    val reduce = LocalReduceMotion.current
+    val reveal = remember(reduce) { Animatable(if (reduce) 1f else 0f) }
+    LaunchedEffect(reduce) { if (!reduce) reveal.animateTo(1f, tween(900)) }
+    Column(modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Canvas(Modifier.fillMaxWidth().weight(1f).padding(horizontal = 16.dp)) {
             val left = 34f
             val top = 12f
             val bottom = size.height - 12f
             fun y(dbm: Int) = bottom - ((dbm.coerceIn(-100, -30) + 100) / 70f) * (bottom - top)
-            drawRoundRect(surface, size = size, cornerRadius = CornerRadius(28f))
+            drawRoundRect(surface, size = size, cornerRadius = CornerRadius(28.dp.toPx()))
             listOf(-90, -70, -50, -30).forEach { d ->
-                drawLine(grid, Offset(left, y(d)), Offset(size.width - 10f, y(d)), strokeWidth = 1f)
+                drawLine(grid.copy(alpha = 0.7f), Offset(left, y(d)), Offset(size.width - 10f, y(d)), strokeWidth = 1f, pathEffect = PathEffect.dashPathEffect(floatArrayOf(10f, 10f)))
                 drawText(measurer, "$d", Offset(4f, y(d) - 12f), TextStyle(fontSize = 9.sp, color = axis))
             }
             val span = (history.size - 1).coerceAtLeast(1)
@@ -119,7 +122,11 @@ fun TimegraphScreen(modifier: Modifier = Modifier, repo: ScanRepository = koinIn
                 }
             }
         }
-        LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        LazyRow(
+            Modifier.padding(bottom = 12.dp),
+            contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 16.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
             items(latest, key = { it.bssid }) { n ->
                 ExpressiveChip(
                     selected = n.bssid !in hidden,
