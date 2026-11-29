@@ -180,7 +180,7 @@ private fun PageScaffold(title: String, onBack: () -> Unit, content: @Composable
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
             androidx.compose.material3.IconButton(onBack, shapes = IconButtonDefaults.shapes()) {
                 androidx.compose.material3.Icon(
-                    androidx.compose.ui.res.painterResource(Res.drawable.ic_arrow_back),
+                    org.jetbrains.compose.resources.painterResource(Res.drawable.ic_arrow_back),
                     contentDescription = t.back,
                 )
             }

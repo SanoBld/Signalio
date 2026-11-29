@@ -159,7 +159,7 @@ fun <T> ExpressiveButtonGroup(
         options.forEachIndexed { i, o ->
             val isSelected = o == selected
             val shapes = when {
-                options.size == 1 -> ToggleButtonDefaults.shapes()
+                options.size == 1 -> ToggleButtonDefaults.shapesFor(ButtonDefaults.ExtraSmallContainerHeight)
                 i == 0 -> ButtonGroupDefaults.connectedLeadingButtonShapes()
                 i == options.lastIndex -> ButtonGroupDefaults.connectedTrailingButtonShapes()
                 else -> ButtonGroupDefaults.connectedMiddleButtonShapes()
@@ -196,7 +196,7 @@ fun ExpressiveButton(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     content: @Composable RowScope.() -> Unit,
-) = androidx.compose.material3.Button(onClick, modifier, enabled, shapes = ButtonDefaults.shapes(), content = content)
+) = androidx.compose.material3.Button(onClick = onClick, shapes = ButtonDefaults.shapes(), modifier = modifier, enabled = enabled, content = content)
 
 @Composable
 fun ExpressiveTonalButton(
@@ -204,7 +204,7 @@ fun ExpressiveTonalButton(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     content: @Composable RowScope.() -> Unit,
-) = FilledTonalButton(onClick, modifier, enabled, shapes = ButtonDefaults.shapes(), content = content)
+) = FilledTonalButton(onClick = onClick, shapes = ButtonDefaults.shapes(), modifier = modifier, enabled = enabled, content = content)
 
 @Composable
 fun ExpressiveOutlinedButton(
@@ -212,7 +212,7 @@ fun ExpressiveOutlinedButton(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     content: @Composable RowScope.() -> Unit,
-) = OutlinedButton(onClick, modifier, enabled, shapes = ButtonDefaults.shapes(), content = content)
+) = OutlinedButton(onClick = onClick, shapes = ButtonDefaults.shapes(), modifier = modifier, enabled = enabled, content = content)
 
 @Composable
 fun ExpressiveTextButton(
@@ -220,4 +220,4 @@ fun ExpressiveTextButton(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     content: @Composable RowScope.() -> Unit,
-) = androidx.compose.material3.TextButton(onClick, modifier, enabled, shapes = ButtonDefaults.shapes(), content = content)
+) = androidx.compose.material3.TextButton(onClick = onClick, shapes = ButtonDefaults.shapes(), modifier = modifier, enabled = enabled, content = content)

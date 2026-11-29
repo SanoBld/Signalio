@@ -13,22 +13,34 @@
 package app.signalio.ui.components
 
 import androidx.compose.material3.MaterialShapes
-import androidx.compose.material3.toPath
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Matrix
 import androidx.compose.ui.graphics.Outline
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.graphics.shapes.RoundedPolygon
 
+private fun RoundedPolygon.toComposePath(): Path {
+    val path = Path()
+    val cubics = cubics
+    if (cubics.isEmpty()) return path
+    path.moveTo(cubics.first().anchor0X, cubics.first().anchor0Y)
+    for (c in cubics) {
+        path.cubicTo(c.control0X, c.control0Y, c.control1X, c.control1Y, c.anchor1X, c.anchor1Y)
+    }
+    path.close()
+    return path
+}
+
 /** Compose [Shape] drawing a Material 3 Expressive polygon (cookie, burst, clover...) fitted to the component bounds. */
 class PolygonShape(private val polygon: RoundedPolygon, private val startAngle: Int = 0) : Shape {
     override fun createOutline(size: Size, layoutDirection: LayoutDirection, density: Density): Outline {
         // A fresh path per call: the polygon helper must not share mutable paths between layers.
-        val path = polygon.toPath(startAngle = startAngle)
+        val path = polygon.toComposePath()
         val b = path.getBounds()
         if (b.width > 0f && b.height > 0f && size.width > 0f && size.height > 0f) {
             val k = minOf(size.width / b.width, size.height / b.height)
