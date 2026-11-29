@@ -43,6 +43,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import app.signalio.ui.i18n.LocalStrings
 import org.jetbrains.compose.resources.DrawableResource
 
 class SettingRow(
@@ -141,6 +142,6 @@ fun <T> ChoiceDialog(
                 }
             }
         },
-        confirmButton = { TextButton(onDismiss) { Text("Close") } },
+        confirmButton = { TextButton(onDismiss) { Text(LocalStrings.current.close) } },
     )
 }

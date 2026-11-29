@@ -1,0 +1,650 @@
+/*
+ * Signalio
+ * Copyright (C) 2026 Signalio Contributors
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * Portions derived from WiFiAnalyzer (VREM Software Development, GPL-3.0+)
+ * and Metrolist (GPL-3.0). See THIRD_PARTY_LICENSES.md.
+ */
+package app.signalio.ui.i18n
+
+import androidx.compose.runtime.staticCompositionLocalOf
+import app.signalio.data.prefs.AppLanguage
+import app.signalio.data.prefs.DistanceUnit
+import app.signalio.data.prefs.FontOption
+import app.signalio.data.prefs.SignalUnit
+import app.signalio.data.prefs.SpeedUnit
+import app.signalio.data.prefs.ThemeMode
+import app.signalio.data.prefs.ThemePaletteStyle
+import app.signalio.domain.analysis.Insight
+import app.signalio.domain.analysis.InsightKind
+import app.signalio.ui.navigation.Tab
+import kotlin.math.round
+
+interface Strings {
+    // general
+    val tagline: String
+    val close: String
+    val cancel: String
+    val save: String
+    val clearAction: String
+    val resetAction: String
+    val change: String
+    val undo: String
+    val all: String
+    val favorites: String
+    val connectedPill: String
+    val unknown: String
+    val hiddenNetwork: String
+    val channelShort: String
+    fun tab(t: Tab): String
+
+    // networks
+    val networksNearby: String
+    fun strongest(ssid: String, signal: String): String
+    val noMatch: String
+    val insightsTitle: String
+    val warning: String
+    fun insightTitle(i: Insight): String
+    fun insightDetail(i: Insight): String
+    val selectNetwork: String
+
+    // connection
+    val connectionTitle: String
+    val notConnected: String
+    val notConnectedHint: String
+    val nameUnavailable: String
+    val linkSpeed: String
+    val ipAddress: String
+    val gateway: String
+    val dns: String
+    fun txRx(tx: Int, rx: Int): String
+
+    // detail
+    val signalHistory: String
+    val secSignal: String
+    val strength: String
+    val quality: String
+    val estDistance: String
+    val lastSeen: String
+    val secNetwork: String
+    val vendor: String
+    val security: String
+    val wifiStandard: String
+    val apsSameName: String
+    val secChannel: String
+    val band: String
+    val channel: String
+    val frequency: String
+    val centerFreq: String
+    val freqRange: String
+    val width: String
+    val onThisChannel: String
+    val overlapping: String
+    val bssid: String
+    val qExcellent: String
+    val qGood: String
+    val qFair: String
+    val qWeak: String
+    val qVeryWeak: String
+
+    // channels
+    val viewGraph: String
+    val viewRating: String
+    val viewTime: String
+    val noNetworksBand: String
+    val hintTapCurve: String
+    fun selectedInfo(ssid: String, dbm: Int, ch: Int, width: Int): String
+    fun bestChannel(ch: Int, aps: Int, score: Float): String
+    fun channelN(ch: Int): String
+    fun apCount(n: Int): String
+
+    // heatmap
+    val hmNoGps: String
+    val hmGpsOff: String
+    val hmWaiting: String
+    fun hmReady(acc: Int): String
+    val record: String
+    val pause: String
+    val markHere: String
+    fun measurements(n: Int): String
+
+    // speed
+    val server: String
+    val tapToSetUrl: String
+    val ready: String
+    val measuringLatency: String
+    val download: String
+    val upload: String
+    val ping: String
+    val jitter: String
+    val testFailed: String
+    val done: String
+    val startTest: String
+    val stopTest: String
+    val tryAnotherServer: String
+    val uploadUnsupported: String
+    fun uploadFailed(reason: String): String
+    val liveSpeed: String
+    val resultTitle: String
+    val usageTitle: String
+    val usage4k: String
+    val usageHd: String
+    val usageBrowse: String
+    val usageCalls: String
+    val usageGaming: String
+    val ratingExcellent: String
+    val ratingGood: String
+    val ratingFair: String
+    val ratingPoor: String
+    val historyTitle: String
+    val historyEmpty: String
+    val clearHistory: String
+    val customServer: String
+    val downloadUrlLabel: String
+    val uploadUrlLabel: String
+    fun country(s: String): String
+
+    // settings
+    val language: String
+    val languageDesc: String
+    val secAppearance: String
+    val secUnits: String
+    val secScanning: String
+    val secSpeed: String
+    val secData: String
+    val secAbout: String
+    val theme: String
+    val themeDesc: String
+    val dynamicColor: String
+    val dynamicColorDesc: String
+    val paletteStyle: String
+    val paletteStyleDesc: String
+    val accentColor: String
+    val accentDesc: String
+    val pureBlack: String
+    val pureBlackDesc: String
+    val font: String
+    val fontDesc: String
+    val signalUnit: String
+    val distanceUnit: String
+    val distanceDesc: String
+    val speedUnit: String
+    val scanInterval: String
+    val scanIntervalDesc: String
+    val showHidden: String
+    val showHiddenDesc: String
+    val historyLength: String
+    val historyLengthDesc: String
+    fun samples(n: Int): String
+    val defaultBand: String
+    val defaultBandDesc: String
+    val testServer: String
+    val testServerDesc: String
+    val testDuration: String
+    val testDurationDesc: String
+    fun seconds(n: Int): String
+    val favoriteNetworks: String
+    fun savedCount(n: Int): String
+    val license: String
+    val licenseDesc: String
+    val credits: String
+    val creditsDesc: String
+    val resetSettings: String
+    val resetSettingsDesc: String
+    val resetTitle: String
+    val resetBody: String
+    val clearFavTitle: String
+    val clearFavBody: String
+    fun themeModeLabel(m: ThemeMode): String
+    fun paletteLabel(p: ThemePaletteStyle): String
+    fun fontLabel(f: FontOption): String
+    fun signalUnitLabel(u: SignalUnit): String
+    fun distanceUnitLabel(u: DistanceUnit): String
+    fun speedUnitLabel(u: SpeedUnit): String
+    fun languageLabel(l: AppLanguage): String
+}
+
+private fun Float.r1(): String = (round(this * 10f) / 10f).toString()
+
+object EnStrings : Strings {
+    override val tagline = "Modern Wi-Fi analyzer"
+    override val close = "Close"
+    override val cancel = "Cancel"
+    override val save = "Save"
+    override val clearAction = "Clear"
+    override val resetAction = "Reset"
+    override val change = "Change"
+    override val undo = "Undo"
+    override val all = "All"
+    override val favorites = "Favorites"
+    override val connectedPill = "Connected"
+    override val unknown = "Unknown"
+    override val hiddenNetwork = "(hidden network)"
+    override val channelShort = "ch"
+    override fun tab(t: Tab) = when (t) {
+        Tab.Networks -> "Networks"
+        Tab.Channels -> "Channels"
+        Tab.Heatmap -> "Heatmap"
+        Tab.Speed -> "Speed"
+        Tab.Settings -> "Settings"
+    }
+
+    override val networksNearby = "networks nearby"
+    override fun strongest(ssid: String, signal: String) = "Strongest: $ssid ($signal)"
+    override val noMatch = "No network matches this filter."
+    override val insightsTitle = "Insights"
+    override val warning = "Warning"
+    override fun insightTitle(i: Insight) = when (i.kind) {
+        InsightKind.OPEN -> "Open network: ${i.a}"
+        InsightKind.WEAK_SECURITY -> "Weak security: ${i.a}"
+        InsightKind.WEAK_CONNECTION -> "Weak connection"
+        InsightKind.CROWDED -> "Crowded channel"
+        InsightKind.OVERLAP -> "Overlapping channel"
+        InsightKind.HIDDEN -> "Hidden networks"
+        InsightKind.MULTIBAND -> "Multi-band networks"
+    }
+    override fun insightDetail(i: Insight) = when (i.kind) {
+        InsightKind.OPEN -> "No encryption: traffic can be read by others."
+        InsightKind.WEAK_SECURITY -> "Uses ${i.b}. WPA2 or WPA3 is recommended."
+        InsightKind.WEAK_CONNECTION -> "Your signal is ${i.n} dBm. Move closer to the router."
+        InsightKind.CROWDED -> "${i.n} other networks use channel ${i.a}. Try the Channels tab."
+        InsightKind.OVERLAP -> "Channel ${i.a} overlaps its neighbours. Channels 1, 6 and 11 do not."
+        InsightKind.HIDDEN -> "${i.n} networks do not broadcast a name."
+        InsightKind.MULTIBAND -> "${i.n} networks are available on several bands."
+    }
+    override val selectNetwork = "Select a network to see its details"
+
+    override val connectionTitle = "Connection"
+    override val notConnected = "Not connected to Wi-Fi"
+    override val notConnectedHint = "Connect to a network to see its details here."
+    override val nameUnavailable = "Name unavailable (location permission needed)"
+    override val linkSpeed = "Link speed"
+    override val ipAddress = "IP address"
+    override val gateway = "Gateway"
+    override val dns = "DNS"
+    override fun txRx(tx: Int, rx: Int) = "$tx up / $rx down Mbps"
+
+    override val signalHistory = "Signal history"
+    override val secSignal = "Signal"
+    override val strength = "Strength"
+    override val quality = "Quality"
+    override val estDistance = "Estimated distance"
+    override val lastSeen = "Last seen"
+    override val secNetwork = "Network"
+    override val vendor = "Vendor"
+    override val security = "Security"
+    override val wifiStandard = "Wi-Fi standard"
+    override val apsSameName = "Access points with this name"
+    override val secChannel = "Channel"
+    override val band = "Band"
+    override val channel = "Channel"
+    override val frequency = "Frequency"
+    override val centerFreq = "Center frequency"
+    override val freqRange = "Frequency range"
+    override val width = "Width"
+    override val onThisChannel = "Networks on this channel"
+    override val overlapping = "Overlapping networks"
+    override val bssid = "BSSID"
+    override val qExcellent = "Excellent"
+    override val qGood = "Good"
+    override val qFair = "Fair"
+    override val qWeak = "Weak"
+    override val qVeryWeak = "Very weak"
+
+    override val viewGraph = "Graph"
+    override val viewRating = "Rating"
+    override val viewTime = "Time"
+    override val noNetworksBand = "No networks on this band"
+    override val hintTapCurve = "Tap a curve or a name to highlight a network"
+    override fun selectedInfo(ssid: String, dbm: Int, ch: Int, width: Int) = "$ssid - $dbm dBm - channel $ch - $width MHz"
+    override fun bestChannel(ch: Int, aps: Int, score: Float) = "Best channel: $ch ($aps AP, score ${score.r1()})"
+    override fun channelN(ch: Int) = "Ch $ch"
+    override fun apCount(n: Int) = "$n AP"
+
+    override val hmNoGps = "Tap the plan to place measurements (no GPS on this device)."
+    override val hmGpsOff = "Location is off or not allowed. Tap the plan to place measurements manually."
+    override val hmWaiting = "Waiting for a GPS fix. Works best outdoors or in large open spaces."
+    override fun hmReady(acc: Int) = "GPS accuracy +/- $acc m. Press Record and walk, or tap to add points."
+    override val record = "Record"
+    override val pause = "Pause"
+    override val markHere = "Mark here"
+    override fun measurements(n: Int) = "$n measurements"
+
+    override val server = "Server"
+    override val tapToSetUrl = "Tap to set a URL"
+    override val ready = "Ready"
+    override val measuringLatency = "Measuring latency..."
+    override val download = "Download"
+    override val upload = "Upload"
+    override val ping = "Ping"
+    override val jitter = "Jitter"
+    override val testFailed = "Test failed"
+    override val done = "Done"
+    override val startTest = "Start test"
+    override val stopTest = "Stop"
+    override val tryAnotherServer = "Try another server in the settings."
+    override val uploadUnsupported = "This server does not support upload tests."
+    override fun uploadFailed(reason: String) = "Upload failed: $reason"
+    override val liveSpeed = "Live speed"
+    override val resultTitle = "Result"
+    override val usageTitle = "What your connection can handle"
+    override val usage4k = "4K streaming"
+    override val usageHd = "HD video"
+    override val usageBrowse = "Web browsing"
+    override val usageCalls = "Video calls"
+    override val usageGaming = "Online gaming"
+    override val ratingExcellent = "Excellent"
+    override val ratingGood = "Good"
+    override val ratingFair = "Fair"
+    override val ratingPoor = "Poor"
+    override val historyTitle = "History"
+    override val historyEmpty = "Your results will appear here."
+    override val clearHistory = "Clear history"
+    override val customServer = "Custom server"
+    override val downloadUrlLabel = "Download URL (a large file)"
+    override val uploadUrlLabel = "Upload URL (optional)"
+    override fun country(s: String) = s
+
+    override val language = "Language"
+    override val languageDesc = "Language of the app"
+    override val secAppearance = "Appearance"
+    override val secUnits = "Units"
+    override val secScanning = "Scanning"
+    override val secSpeed = "Speed test"
+    override val secData = "Data"
+    override val secAbout = "About"
+    override val theme = "Theme"
+    override val themeDesc = "Light, dark or follow the system"
+    override val dynamicColor = "Dynamic color"
+    override val dynamicColorDesc = "Material You colors from your wallpaper (Android 12+)"
+    override val paletteStyle = "Palette style"
+    override val paletteStyleDesc = "How colors are generated from the accent"
+    override val accentColor = "Accent color"
+    override val accentDesc = "Used when dynamic color is off or unavailable"
+    override val pureBlack = "Pure black"
+    override val pureBlackDesc = "True black background in dark mode"
+    override val font = "Font"
+    override val fontDesc = "Typeface used across the app"
+    override val signalUnit = "Signal strength"
+    override val distanceUnit = "Distance"
+    override val distanceDesc = "Estimated distance to access points"
+    override val speedUnit = "Speed"
+    override val scanInterval = "Scan interval"
+    override val scanIntervalDesc = "Android limits foreground scans (about 4 per 2 minutes)"
+    override val showHidden = "Show hidden networks"
+    override val showHiddenDesc = "Networks that do not broadcast a name"
+    override val historyLength = "History length"
+    override val historyLengthDesc = "Samples kept for the time graph"
+    override fun samples(n: Int) = "$n samples"
+    override val defaultBand = "Default band"
+    override val defaultBandDesc = "Used by channel graph and rating"
+    override val testServer = "Test server"
+    override val testServerDesc = "Where speed is measured"
+    override val testDuration = "Test duration"
+    override val testDurationDesc = "Per phase (download, upload)"
+    override fun seconds(n: Int) = "$n seconds"
+    override val favoriteNetworks = "Favorite networks"
+    override fun savedCount(n: Int) = "$n saved"
+    override val license = "License"
+    override val licenseDesc = "GPL-3.0-or-later. Based on WiFiAnalyzer and Metrolist."
+    override val credits = "Credits"
+    override val creditsDesc = "Heatmap ideas from wifi-heatmapper and WaveScope (MIT). Fonts: Inter, Maple Mono (OFL)."
+    override val resetSettings = "Reset settings"
+    override val resetSettingsDesc = "Restore all defaults"
+    override val resetTitle = "Reset settings?"
+    override val resetBody = "All settings return to their default values."
+    override val clearFavTitle = "Clear favorites?"
+    override val clearFavBody = "All favorite networks will be removed."
+    override fun themeModeLabel(m: ThemeMode) = when (m) {
+        ThemeMode.SYSTEM -> "System default"
+        ThemeMode.LIGHT -> "Light"
+        ThemeMode.DARK -> "Dark"
+    }
+    override fun paletteLabel(p: ThemePaletteStyle) = when (p) {
+        ThemePaletteStyle.TONAL_SPOT -> "Tonal spot"
+        ThemePaletteStyle.VIBRANT -> "Vibrant"
+        ThemePaletteStyle.EXPRESSIVE -> "Expressive"
+        ThemePaletteStyle.RAINBOW -> "Rainbow"
+        ThemePaletteStyle.FRUIT_SALAD -> "Fruit salad"
+        ThemePaletteStyle.MONOCHROME -> "Monochrome"
+        ThemePaletteStyle.NEUTRAL -> "Neutral"
+        ThemePaletteStyle.CONTENT -> "Content"
+    }
+    override fun fontLabel(f: FontOption) = if (f == FontOption.SYSTEM) "System default" else f.label
+    override fun signalUnitLabel(u: SignalUnit) = if (u == SignalUnit.DBM) "dBm" else "Percent"
+    override fun distanceUnitLabel(u: DistanceUnit) = if (u == DistanceUnit.METERS) "Meters" else "Feet"
+    override fun speedUnitLabel(u: SpeedUnit) = if (u == SpeedUnit.MBPS) "Megabits per second (Mbps)" else "Megabytes per second (MB/s)"
+    override fun languageLabel(l: AppLanguage) = when (l) {
+        AppLanguage.SYSTEM -> "System default"
+        AppLanguage.ENGLISH -> "English"
+        AppLanguage.FRENCH -> "Français"
+    }
+}
+
+object FrStrings : Strings {
+    override val tagline = "Analyseur Wi-Fi moderne"
+    override val close = "Fermer"
+    override val cancel = "Annuler"
+    override val save = "Enregistrer"
+    override val clearAction = "Effacer"
+    override val resetAction = "Réinitialiser"
+    override val change = "Modifier"
+    override val undo = "Annuler"
+    override val all = "Tous"
+    override val favorites = "Favoris"
+    override val connectedPill = "Connecté"
+    override val unknown = "Inconnu"
+    override val hiddenNetwork = "(réseau masqué)"
+    override val channelShort = "can."
+    override fun tab(t: Tab) = when (t) {
+        Tab.Networks -> "Réseaux"
+        Tab.Channels -> "Canaux"
+        Tab.Heatmap -> "Carte"
+        Tab.Speed -> "Débit"
+        Tab.Settings -> "Réglages"
+    }
+
+    override val networksNearby = "réseaux à proximité"
+    override fun strongest(ssid: String, signal: String) = "Le plus fort : $ssid ($signal)"
+    override val noMatch = "Aucun réseau ne correspond à ce filtre."
+    override val insightsTitle = "Diagnostic"
+    override val warning = "Attention"
+    override fun insightTitle(i: Insight) = when (i.kind) {
+        InsightKind.OPEN -> "Réseau ouvert : ${i.a}"
+        InsightKind.WEAK_SECURITY -> "Sécurité faible : ${i.a}"
+        InsightKind.WEAK_CONNECTION -> "Connexion faible"
+        InsightKind.CROWDED -> "Canal encombré"
+        InsightKind.OVERLAP -> "Canal qui se chevauche"
+        InsightKind.HIDDEN -> "Réseaux masqués"
+        InsightKind.MULTIBAND -> "Réseaux multi-bandes"
+    }
+    override fun insightDetail(i: Insight) = when (i.kind) {
+        InsightKind.OPEN -> "Aucun chiffrement : le trafic peut être lu par d'autres."
+        InsightKind.WEAK_SECURITY -> "Utilise ${i.b}. WPA2 ou WPA3 est recommandé."
+        InsightKind.WEAK_CONNECTION -> "Votre signal est de ${i.n} dBm. Rapprochez-vous du routeur."
+        InsightKind.CROWDED -> "${i.n} autres réseaux utilisent le canal ${i.a}. Essayez l'onglet Canaux."
+        InsightKind.OVERLAP -> "Le canal ${i.a} chevauche ses voisins. Les canaux 1, 6 et 11 ne le font pas."
+        InsightKind.HIDDEN -> "${i.n} réseaux ne diffusent pas leur nom."
+        InsightKind.MULTIBAND -> "${i.n} réseaux sont disponibles sur plusieurs bandes."
+    }
+    override val selectNetwork = "Sélectionnez un réseau pour voir ses détails"
+
+    override val connectionTitle = "Connexion"
+    override val notConnected = "Non connecté au Wi-Fi"
+    override val notConnectedHint = "Connectez-vous à un réseau pour voir ses détails ici."
+    override val nameUnavailable = "Nom indisponible (autorisation de localisation requise)"
+    override val linkSpeed = "Débit de liaison"
+    override val ipAddress = "Adresse IP"
+    override val gateway = "Passerelle"
+    override val dns = "DNS"
+    override fun txRx(tx: Int, rx: Int) = "$tx émission / $rx réception Mb/s"
+
+    override val signalHistory = "Historique du signal"
+    override val secSignal = "Signal"
+    override val strength = "Puissance"
+    override val quality = "Qualité"
+    override val estDistance = "Distance estimée"
+    override val lastSeen = "Dernier signal"
+    override val secNetwork = "Réseau"
+    override val vendor = "Fabricant"
+    override val security = "Sécurité"
+    override val wifiStandard = "Norme Wi-Fi"
+    override val apsSameName = "Points d'accès portant ce nom"
+    override val secChannel = "Canal"
+    override val band = "Bande"
+    override val channel = "Canal"
+    override val frequency = "Fréquence"
+    override val centerFreq = "Fréquence centrale"
+    override val freqRange = "Plage de fréquences"
+    override val width = "Largeur"
+    override val onThisChannel = "Réseaux sur ce canal"
+    override val overlapping = "Réseaux qui se chevauchent"
+    override val bssid = "BSSID"
+    override val qExcellent = "Excellente"
+    override val qGood = "Bonne"
+    override val qFair = "Moyenne"
+    override val qWeak = "Faible"
+    override val qVeryWeak = "Très faible"
+
+    override val viewGraph = "Graphique"
+    override val viewRating = "Évaluation"
+    override val viewTime = "Temps"
+    override val noNetworksBand = "Aucun réseau sur cette bande"
+    override val hintTapCurve = "Touchez une courbe ou un nom pour mettre un réseau en évidence"
+    override fun selectedInfo(ssid: String, dbm: Int, ch: Int, width: Int) = "$ssid - $dbm dBm - canal $ch - $width MHz"
+    override fun bestChannel(ch: Int, aps: Int, score: Float) = "Meilleur canal : $ch ($aps PA, note ${score.r1()})"
+    override fun channelN(ch: Int) = "Can. $ch"
+    override fun apCount(n: Int) = "$n PA"
+
+    override val hmNoGps = "Touchez le plan pour placer des mesures (pas de GPS sur cet appareil)."
+    override val hmGpsOff = "La localisation est désactivée ou refusée. Touchez le plan pour placer les mesures à la main."
+    override val hmWaiting = "En attente du GPS. Fonctionne mieux en extérieur ou dans de grands espaces dégagés."
+    override fun hmReady(acc: Int) = "Précision GPS : +/- $acc m. Appuyez sur Enregistrer et marchez, ou touchez pour ajouter des points."
+    override val record = "Enregistrer"
+    override val pause = "Pause"
+    override val markHere = "Marquer ici"
+    override fun measurements(n: Int) = if (n <= 1) "$n mesure" else "$n mesures"
+
+    override val server = "Serveur"
+    override val tapToSetUrl = "Touchez pour saisir une adresse"
+    override val ready = "Prêt"
+    override val measuringLatency = "Mesure de la latence..."
+    override val download = "Réception"
+    override val upload = "Envoi"
+    override val ping = "Ping"
+    override val jitter = "Gigue"
+    override val testFailed = "Échec du test"
+    override val done = "Terminé"
+    override val startTest = "Lancer le test"
+    override val stopTest = "Arrêter"
+    override val tryAnotherServer = "Essayez un autre serveur dans les réglages."
+    override val uploadUnsupported = "Ce serveur ne permet pas de tester l'envoi."
+    override fun uploadFailed(reason: String) = "Échec de l'envoi : $reason"
+    override val liveSpeed = "Débit en direct"
+    override val resultTitle = "Résultat"
+    override val usageTitle = "Ce que votre connexion permet"
+    override val usage4k = "Streaming 4K"
+    override val usageHd = "Vidéo HD"
+    override val usageBrowse = "Navigation web"
+    override val usageCalls = "Appels vidéo"
+    override val usageGaming = "Jeu en ligne"
+    override val ratingExcellent = "Excellent"
+    override val ratingGood = "Bon"
+    override val ratingFair = "Moyen"
+    override val ratingPoor = "Faible"
+    override val historyTitle = "Historique"
+    override val historyEmpty = "Vos résultats apparaîtront ici."
+    override val clearHistory = "Effacer l'historique"
+    override val customServer = "Serveur personnalisé"
+    override val downloadUrlLabel = "Adresse de téléchargement (un gros fichier)"
+    override val uploadUrlLabel = "Adresse d'envoi (facultatif)"
+    override fun country(s: String) = when (s) {
+        "Global network" -> "Réseau mondial"
+        "Germany" -> "Allemagne"
+        "Sweden" -> "Suède"
+        "Your own URL" -> "Votre propre adresse"
+        else -> s
+    }
+
+    override val language = "Langue"
+    override val languageDesc = "Langue de l'application"
+    override val secAppearance = "Apparence"
+    override val secUnits = "Unités"
+    override val secScanning = "Analyse"
+    override val secSpeed = "Test de débit"
+    override val secData = "Données"
+    override val secAbout = "À propos"
+    override val theme = "Thème"
+    override val themeDesc = "Clair, sombre ou selon le système"
+    override val dynamicColor = "Couleurs dynamiques"
+    override val dynamicColorDesc = "Couleurs Material You tirées de votre fond d'écran (Android 12+)"
+    override val paletteStyle = "Style de palette"
+    override val paletteStyleDesc = "Façon de générer les couleurs à partir de l'accent"
+    override val accentColor = "Couleur d'accent"
+    override val accentDesc = "Utilisée si les couleurs dynamiques sont désactivées ou indisponibles"
+    override val pureBlack = "Noir pur"
+    override val pureBlackDesc = "Fond noir profond en mode sombre"
+    override val font = "Police"
+    override val fontDesc = "Police utilisée dans toute l'application"
+    override val signalUnit = "Puissance du signal"
+    override val distanceUnit = "Distance"
+    override val distanceDesc = "Distance estimée jusqu'aux points d'accès"
+    override val speedUnit = "Débit"
+    override val scanInterval = "Intervalle d'analyse"
+    override val scanIntervalDesc = "Android limite les analyses au premier plan (environ 4 toutes les 2 minutes)"
+    override val showHidden = "Afficher les réseaux masqués"
+    override val showHiddenDesc = "Réseaux qui ne diffusent pas leur nom"
+    override val historyLength = "Longueur de l'historique"
+    override val historyLengthDesc = "Mesures conservées pour le graphique temporel"
+    override fun samples(n: Int) = "$n mesures"
+    override val defaultBand = "Bande par défaut"
+    override val defaultBandDesc = "Utilisée par le graphique et l'évaluation des canaux"
+    override val testServer = "Serveur de test"
+    override val testServerDesc = "Où le débit est mesuré"
+    override val testDuration = "Durée du test"
+    override val testDurationDesc = "Par phase (réception, envoi)"
+    override fun seconds(n: Int) = "$n secondes"
+    override val favoriteNetworks = "Réseaux favoris"
+    override fun savedCount(n: Int) = if (n <= 1) "$n enregistré" else "$n enregistrés"
+    override val license = "Licence"
+    override val licenseDesc = "GPL-3.0 ou ultérieure. Basé sur WiFiAnalyzer et Metrolist."
+    override val credits = "Crédits"
+    override val creditsDesc = "Idées de la carte thermique : wifi-heatmapper et WaveScope (MIT). Polices : Inter, Maple Mono (OFL)."
+    override val resetSettings = "Réinitialiser les réglages"
+    override val resetSettingsDesc = "Rétablir toutes les valeurs par défaut"
+    override val resetTitle = "Réinitialiser les réglages ?"
+    override val resetBody = "Tous les réglages reviennent à leurs valeurs par défaut."
+    override val clearFavTitle = "Effacer les favoris ?"
+    override val clearFavBody = "Tous les réseaux favoris seront supprimés."
+    override fun themeModeLabel(m: ThemeMode) = when (m) {
+        ThemeMode.SYSTEM -> "Selon le système"
+        ThemeMode.LIGHT -> "Clair"
+        ThemeMode.DARK -> "Sombre"
+    }
+    override fun paletteLabel(p: ThemePaletteStyle) = when (p) {
+        ThemePaletteStyle.TONAL_SPOT -> "Teinte tonale"
+        ThemePaletteStyle.VIBRANT -> "Vibrant"
+        ThemePaletteStyle.EXPRESSIVE -> "Expressif"
+        ThemePaletteStyle.RAINBOW -> "Arc-en-ciel"
+        ThemePaletteStyle.FRUIT_SALAD -> "Salade de fruits"
+        ThemePaletteStyle.MONOCHROME -> "Monochrome"
+        ThemePaletteStyle.NEUTRAL -> "Neutre"
+        ThemePaletteStyle.CONTENT -> "Contenu"
+    }
+    override fun fontLabel(f: FontOption) = if (f == FontOption.SYSTEM) "Police du système" else f.label
+    override fun signalUnitLabel(u: SignalUnit) = if (u == SignalUnit.DBM) "dBm" else "Pourcentage"
+    override fun distanceUnitLabel(u: DistanceUnit) = if (u == DistanceUnit.METERS) "Mètres" else "Pieds"
+    override fun speedUnitLabel(u: SpeedUnit) = if (u == SpeedUnit.MBPS) "Mégabits par seconde (Mb/s)" else "Mégaoctets par seconde (Mo/s)"
+    override fun languageLabel(l: AppLanguage) = when (l) {
+        AppLanguage.SYSTEM -> "Selon le système"
+        AppLanguage.ENGLISH -> "English"
+        AppLanguage.FRENCH -> "Français"
+    }
+}
+
+val LocalStrings = staticCompositionLocalOf<Strings> { EnStrings }

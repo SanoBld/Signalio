@@ -30,18 +30,23 @@ import androidx.compose.ui.unit.dp
 import app.signalio.data.prefs.AppSettings
 import app.signalio.data.speedtest.SpeedServers
 import app.signalio.ui.components.ChoiceDialog
+import app.signalio.ui.i18n.LocalStrings
 
 @Composable
 fun SpeedServerPicker(settings: AppSettings, onDismiss: () -> Unit) {
+    val t = LocalStrings.current
     val selected by settings.speedServer.state.collectAsState()
     var customOpen by remember { mutableStateOf(false) }
     if (customOpen) {
         CustomServerDialog(settings) { customOpen = false; onDismiss() }
     } else {
         ChoiceDialog(
-            title = "Test server",
+            title = t.testServer,
             options = SpeedServers.all,
-            label = { it.name + if (it.location.isNotBlank()) " - ${it.location}" else "" },
+            label = { s ->
+                val name = if (s.id == "custom") t.customServer else s.name
+                name + if (s.location.isNotBlank()) " - ${t.country(s.location)}" else ""
+            },
             selected = SpeedServers.all.firstOrNull { it.id == selected } ?: SpeedServers.default,
             onSelect = { if (it.id == "custom") customOpen = true else settings.speedServer.value = it.id },
             onDismiss = { if (!customOpen) onDismiss() },
@@ -51,21 +56,16 @@ fun SpeedServerPicker(settings: AppSettings, onDismiss: () -> Unit) {
 
 @Composable
 private fun CustomServerDialog(settings: AppSettings, onDismiss: () -> Unit) {
+    val t = LocalStrings.current
     var down by remember { mutableStateOf(settings.customDownloadUrl.value) }
     var up by remember { mutableStateOf(settings.customUploadUrl.value) }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Custom server") },
+        title = { Text(t.customServer) },
         text = {
             Column {
-                OutlinedTextField(
-                    down, { down = it }, Modifier.fillMaxWidth(), singleLine = true,
-                    label = { Text("Download URL (a large file)") },
-                )
-                OutlinedTextField(
-                    up, { up = it }, Modifier.fillMaxWidth().padding0(), singleLine = true,
-                    label = { Text("Upload URL (optional)") },
-                )
+                OutlinedTextField(down, { down = it }, Modifier.fillMaxWidth(), singleLine = true, label = { Text(t.downloadUrlLabel) })
+                OutlinedTextField(up, { up = it }, Modifier.fillMaxWidth().padding(top = 12.dp), singleLine = true, label = { Text(t.uploadUrlLabel) })
             }
         },
         confirmButton = {
@@ -74,10 +74,8 @@ private fun CustomServerDialog(settings: AppSettings, onDismiss: () -> Unit) {
                 settings.customUploadUrl.value = up.trim()
                 settings.speedServer.value = "custom"
                 onDismiss()
-            }, enabled = down.trim().startsWith("http")) { Text("Save") }
+            }, enabled = down.trim().startsWith("http")) { Text(t.save) }
         },
-        dismissButton = { TextButton(onDismiss) { Text("Cancel") } },
+        dismissButton = { TextButton(onDismiss) { Text(t.cancel) } },
     )
 }
-
-private fun Modifier.padding0(): Modifier = this.then(Modifier.padding(top = 12.dp))

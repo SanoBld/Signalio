@@ -31,6 +31,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import app.signalio.ui.i18n.LocalStrings
 import app.signalio.ui.screens.channelrating.ChannelratingScreen
 import app.signalio.ui.screens.timegraph.TimegraphScreen
 
@@ -39,6 +40,7 @@ private enum class ChannelView(val label: String) { Graph("Graph"), Rating("Rati
 @Composable
 fun ChannelsHubScreen(modifier: Modifier = Modifier) {
     var view by remember { mutableStateOf(ChannelView.Graph) }
+    val t = LocalStrings.current
     Column(modifier.fillMaxSize(), verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(12.dp)) {
         SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
             ChannelView.entries.forEachIndexed { i, v ->
@@ -46,7 +48,15 @@ fun ChannelsHubScreen(modifier: Modifier = Modifier) {
                     selected = view == v,
                     onClick = { view = v },
                     shape = SegmentedButtonDefaults.itemShape(i, ChannelView.entries.size),
-                ) { Text(v.label) }
+                ) {
+                    Text(
+                        when (v) {
+                            ChannelView.Graph -> t.viewGraph
+                            ChannelView.Rating -> t.viewRating
+                            ChannelView.Time -> t.viewTime
+                        },
+                    )
+                }
             }
         }
         AnimatedContent(view, Modifier.weight(1f), transitionSpec = { fadeIn() togetherWith fadeOut() }, label = "channels") { v ->

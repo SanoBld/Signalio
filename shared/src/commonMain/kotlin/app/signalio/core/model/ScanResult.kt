@@ -12,4 +12,9 @@
  */
 package app.signalio.core.model
 
-data class ScanSnapshot(val networks: List<WifiNetwork>, val timestampMs: Long, val connectedBssid: String? = null)
+data class ScanSnapshot(
+    val networks: List<WifiNetwork>,
+    val timestampMs: Long,
+    val connectedBssid: String? = null,
+    val connection: ConnectionInfo? = null,
+)

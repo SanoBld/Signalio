@@ -35,7 +35,7 @@ compose.desktop {
                 else -> targetFormats(TargetFormat.Deb, TargetFormat.Rpm)
             }
             packageName = "Signalio"
-            packageVersion = "1.0.0"
+            packageVersion = "1.0." + (System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull() ?: 0)
             description = "Modern Wi-Fi analyzer"
             vendor = "Signalio"
             licenseFile.set(rootProject.file("LICENSE"))

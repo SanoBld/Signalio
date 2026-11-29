@@ -38,6 +38,7 @@ import app.signalio.data.prefs.AppSettings
 import app.signalio.data.repository.ScanRepository
 import app.signalio.domain.analysis.ChannelAnalyzer
 import app.signalio.ui.components.BandFilterRow
+import app.signalio.ui.i18n.LocalStrings
 import org.koin.compose.koinInject
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
@@ -49,22 +50,23 @@ fun ChannelratingScreen(
 ) {
     val snap by repo.latest.collectAsState()
     val prefs: AppSettings = koinInject()
+    val t = LocalStrings.current
     var band by remember { mutableStateOf(prefs.defaultBand.value) }
     val ratings = analyzer.rate(snap.networks, band)
     val best = ratings.maxByOrNull { it.score }
     Column(modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         BandFilterRow(band) { band = it }
         if (best != null) {
-            Text("Best channel: ${best.channel} (${best.apCount} AP, score ${"%.1f".format(best.score)})",
+            Text(t.bestChannel(best.channel, best.apCount, best.score),
                 style = MaterialTheme.typography.titleMedium)
         }
         LazyColumn(verticalArrangement = Arrangement.spacedBy(6.dp)) {
             items(ratings, key = { it.channel }) { r ->
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Text("Ch ${r.channel}", Modifier.padding(end = 4.dp))
+                    Text(t.channelN(r.channel), Modifier.padding(end = 4.dp))
                     val p by animateFloatAsState(r.score / 10f, label = "score")
                     LinearWavyProgressIndicator(progress = { p }, modifier = Modifier.weight(1f).padding(top = 8.dp))
-                    Text("${r.apCount} AP")
+                    Text(t.apCount(r.apCount))
                 }
             }
         }

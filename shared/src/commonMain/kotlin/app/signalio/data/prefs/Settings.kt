@@ -31,6 +31,7 @@ enum class ThemePaletteStyle(val label: String) {
     CONTENT("Content"),
 }
 enum class FontOption(val label: String) { SYSTEM("System default"), INTER("Inter"), FLEX("Flex"), MAPLE_MONO("Maple Mono") }
+enum class AppLanguage { SYSTEM, ENGLISH, FRENCH }
 enum class SignalUnit(val label: String) { DBM("dBm"), PERCENT("Percent") }
 enum class DistanceUnit(val label: String) { METERS("Meters"), FEET("Feet") }
 enum class SpeedUnit(val label: String) { MBPS("Megabits per second (Mbps)"), MBYTES("Megabytes per second (MB/s)") }
@@ -84,6 +85,7 @@ class AppSettings(val store: KeyValueStore = MemoryStore()) {
     val pureBlack = boolPref("pure_black", false)
     val accent = enumPref("accent", Accent.TEAL)
     val font = enumPref("font", FontOption.SYSTEM)
+    val language = enumPref("language", AppLanguage.SYSTEM)
     val signalUnit = enumPref("unit_signal", SignalUnit.DBM)
     val distanceUnit = enumPref("unit_distance", DistanceUnit.METERS)
     val speedUnit = enumPref("unit_speed", SpeedUnit.MBPS)
@@ -101,6 +103,12 @@ class AppSettings(val store: KeyValueStore = MemoryStore()) {
         { Json.encodeToString(it) },
     )
 
+    val speedHistory = Pref<List<app.signalio.data.speedtest.SpeedResult>>(
+        store, "speed_history", emptyList(),
+        { runCatching { Json.decodeFromString<List<app.signalio.data.speedtest.SpeedResult>>(it) }.getOrNull() },
+        { Json.encodeToString(it) },
+    )
+
     fun isFavorite(n: WifiNetwork) = favoriteKey(n) in favorites.value
 
     fun toggleFavorite(n: WifiNetwork) {
@@ -109,7 +117,7 @@ class AppSettings(val store: KeyValueStore = MemoryStore()) {
     }
 
     fun resetAll() {
-        themeMode.reset(); themeStyle.reset(); dynamicColor.reset(); pureBlack.reset(); accent.reset(); font.reset()
+        themeMode.reset(); language.reset(); themeStyle.reset(); dynamicColor.reset(); pureBlack.reset(); accent.reset(); font.reset()
         signalUnit.reset(); distanceUnit.reset(); speedUnit.reset()
         scanIntervalSec.reset(); showHidden.reset(); historySize.reset(); defaultBand.reset()
         speedServer.reset(); speedDuration.reset(); customDownloadUrl.reset(); customUploadUrl.reset()

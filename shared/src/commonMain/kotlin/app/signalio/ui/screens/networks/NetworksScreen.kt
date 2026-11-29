@@ -18,15 +18,22 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ContainedLoadingIndicator
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -44,11 +51,15 @@ import app.signalio.data.prefs.favoriteKey
 import app.signalio.data.repository.ScanRepository
 import app.signalio.domain.analysis.InsightEngine
 import app.signalio.domain.analysis.Severity
+import app.signalio.ui.components.ConnectionCard
 import app.signalio.ui.components.HeroCard
 import app.signalio.ui.components.NetworkCard
+import app.signalio.ui.components.NetworkDetailContent
 import app.signalio.ui.components.NetworkDetailSheet
 import app.signalio.ui.components.SettingRow
 import app.signalio.ui.components.SettingsGroup
+import app.signalio.ui.i18n.LocalStrings
+import app.signalio.ui.theme.LocalIsWide
 import kotlinx.coroutines.delay
 import org.koin.compose.koinInject
 
@@ -61,12 +72,15 @@ fun NetworksScreen(
     repo: ScanRepository = koinInject(),
     insightEngine: InsightEngine = koinInject(),
 ) {
+    val t = LocalStrings.current
+    val wide = LocalIsWide.current
     val list by state.networks.collectAsState()
     val all by state.allNetworks.collectAsState()
     val band by state.bandFilter.collectAsState()
     val favOnly by state.favoritesOnly.collectAsState()
     val favs by settings.favorites.state.collectAsState()
     val connected by state.connected.collectAsState()
+    val conn by state.connection.collectAsState()
     val history by repo.history.collectAsState()
     var open by remember { mutableStateOf<String?>(null) }
 
@@ -75,70 +89,105 @@ fun NetworksScreen(
         return
     }
     val insights = remember(all, connected) { insightEngine.analyze(all, connected) }
+    val connNetwork = conn?.let { c -> all.firstOrNull { it.bssid.equals(c.bssid, true) } }
+    val sel = open?.let { b -> all.firstOrNull { it.bssid == b } }
 
-    LazyColumn(
-        modifier.padding(horizontal = 16.dp),
-        contentPadding = PaddingValues(top = 4.dp, bottom = 24.dp),
-        verticalArrangement = Arrangement.spacedBy(3.dp),
-    ) {
-        item(key = "hero") { HeroCard(all, Modifier.padding(bottom = 9.dp)) }
-        if (insights.isNotEmpty()) {
-            item(key = "insights") {
-                SettingsGroup(
-                    "Insights",
-                    insights.take(4).map {
-                        SettingRow(
-                            title = it.title,
-                            description = it.detail,
-                            value = if (it.severity == Severity.WARNING) "Warning" else null,
-                        )
-                    },
-                    Modifier.padding(bottom = 12.dp),
+    val listUi: @Composable (Modifier) -> Unit = { m ->
+        LazyColumn(
+            m,
+            contentPadding = PaddingValues(top = 4.dp, bottom = 24.dp),
+            verticalArrangement = Arrangement.spacedBy(3.dp),
+        ) {
+            item(key = "connection") {
+                ConnectionCard(
+                    conn, connNetwork,
+                    onClick = connNetwork?.let { n -> { open = n.bssid } },
+                    modifier = Modifier.padding(bottom = 9.dp),
                 )
             }
-        }
-        item(key = "filters") {
-            LazyRow(Modifier.padding(bottom = 9.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                item { FilterChip(band == null && !favOnly, { state.setBand(null); state.setFavoritesOnly(false) }, { Text("All") }) }
-                item { FilterChip(favOnly, { state.setFavoritesOnly(!favOnly) }, { Text("Favorites") }) }
-                items(listOf(WifiBand.GHZ_2_4, WifiBand.GHZ_5, WifiBand.GHZ_6)) { b ->
-                    FilterChip(band == b, { state.setBand(if (band == b) null else b) }, { Text(b.label) })
+            item(key = "hero") { HeroCard(all, Modifier.padding(bottom = 9.dp)) }
+            if (insights.isNotEmpty()) {
+                item(key = "insights") {
+                    SettingsGroup(
+                        t.insightsTitle,
+                        insights.take(4).map {
+                            SettingRow(
+                                title = t.insightTitle(it),
+                                description = t.insightDetail(it),
+                                value = if (it.severity == Severity.WARNING) t.warning else null,
+                            )
+                        },
+                        Modifier.padding(bottom = 12.dp),
+                    )
                 }
             }
-        }
-        if (list.isEmpty()) {
-            item(key = "empty") { Text("No network matches this filter.", Modifier.padding(16.dp)) }
-        }
-        itemsIndexed(list, key = { _, n -> n.bssid }) { i, n ->
-            var shown by remember { mutableStateOf(false) }
-            LaunchedEffect(Unit) {
-                delay(i.coerceAtMost(8) * 45L)
-                shown = true
+            item(key = "filters") {
+                LazyRow(Modifier.padding(bottom = 9.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    item { FilterChip(band == null && !favOnly, { state.setBand(null); state.setFavoritesOnly(false) }, { Text(t.all) }) }
+                    item { FilterChip(favOnly, { state.setFavoritesOnly(!favOnly) }, { Text(t.favorites) }) }
+                    items(listOf(WifiBand.GHZ_2_4, WifiBand.GHZ_5, WifiBand.GHZ_6)) { b ->
+                        FilterChip(band == b, { state.setBand(if (band == b) null else b) }, { Text(b.label) })
+                    }
+                }
             }
-            AnimatedVisibility(shown, Modifier.animateItem(), enter = fadeIn() + slideInVertically { it / 5 }) {
-                NetworkCard(
-                    n = n,
-                    favorite = favoriteKey(n) in favs,
-                    connected = n.bssid.equals(connected, true),
-                    onClick = { open = n.bssid },
-                    onFavorite = { settings.toggleFavorite(n) },
-                    first = i == 0,
-                    last = i == list.lastIndex,
-                )
+            if (list.isEmpty()) {
+                item(key = "empty") { Text(t.noMatch, Modifier.padding(16.dp)) }
+            }
+            itemsIndexed(list, key = { _, n -> n.bssid }) { i, n ->
+                var shown by remember { mutableStateOf(false) }
+                LaunchedEffect(Unit) {
+                    delay(i.coerceAtMost(8) * 45L)
+                    shown = true
+                }
+                AnimatedVisibility(shown, Modifier.animateItem(), enter = fadeIn() + slideInVertically { it / 5 }) {
+                    NetworkCard(
+                        n = n,
+                        favorite = favoriteKey(n) in favs,
+                        connected = n.bssid.equals(connected, true),
+                        onClick = { open = n.bssid },
+                        onFavorite = { settings.toggleFavorite(n) },
+                        first = i == 0,
+                        last = i == list.lastIndex,
+                    )
+                }
             }
         }
     }
 
-    val sel = open?.let { b -> all.firstOrNull { it.bssid == b } }
-    if (sel != null) {
-        NetworkDetailSheet(
-            n = sel,
-            all = all,
-            history = history,
-            favorite = favoriteKey(sel) in favs,
-            connected = sel.bssid.equals(connected, true),
-            onFavorite = { settings.toggleFavorite(sel) },
-            onDismiss = { open = null },
-        )
+    if (wide) {
+        Row(modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+            listUi(Modifier.weight(1f).fillMaxHeight())
+            Card(
+                Modifier.weight(1f).fillMaxHeight().padding(top = 4.dp, bottom = 24.dp),
+                shape = MaterialTheme.shapes.extraLarge,
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+            ) {
+                if (sel != null) {
+                    Box(Modifier.verticalScroll(rememberScrollState()).padding(20.dp)) {
+                        NetworkDetailContent(
+                            n = sel, all = all, history = history,
+                            favorite = favoriteKey(sel) in favs,
+                            connected = sel.bssid.equals(connected, true),
+                            onFavorite = { settings.toggleFavorite(sel) },
+                        )
+                    }
+                } else {
+                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                        Text(t.selectNetwork, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                }
+            }
+        }
+    } else {
+        listUi(modifier.padding(horizontal = 16.dp))
+        if (sel != null) {
+            NetworkDetailSheet(
+                n = sel, all = all, history = history,
+                favorite = favoriteKey(sel) in favs,
+                connected = sel.bssid.equals(connected, true),
+                onFavorite = { settings.toggleFavorite(sel) },
+                onDismiss = { open = null },
+            )
+        }
     }
 }

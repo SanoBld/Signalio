@@ -48,6 +48,7 @@ import app.signalio.core.util.signal
 import app.signalio.shared.res.Res
 import app.signalio.shared.res.ic_star
 import app.signalio.shared.res.ic_star_outline
+import app.signalio.ui.i18n.LocalStrings
 import app.signalio.ui.theme.LocalUnits
 
 fun shortStandard(s: String): String = s.substringAfter("(", s).removeSuffix(")")
@@ -65,6 +66,7 @@ fun NetworkCard(
     last: Boolean = true,
 ) {
     val u = LocalUnits.current
+    val t = LocalStrings.current
     val strength = Rssi.strength(n.rssi)
     val cs = MaterialTheme.colorScheme
     val progress by animateFloatAsState(
@@ -94,13 +96,13 @@ fun NetworkCard(
                 }
                 Column(Modifier.weight(1f)) {
                     Text(
-                        n.ssid.ifBlank { "(hidden network)" },
+                        n.ssid.ifBlank { t.hiddenNetwork },
                         style = MaterialTheme.typography.titleMedium,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
                     Text(
-                        "${n.band.label} - ch ${n.channel} - ${n.width.mhz} MHz - " + u.signal(n.rssi),
+                        "${n.band.label} - ${t.channelShort} ${n.channel} - ${n.width.mhz} MHz - " + u.signal(n.rssi),
                         style = MaterialTheme.typography.bodyMedium,
                         color = cs.onSurfaceVariant,
                     )
@@ -114,8 +116,8 @@ fun NetworkCard(
             }
             LinearWavyProgressIndicator(progress = { progress }, modifier = Modifier.fillMaxWidth().padding(end = 10.dp))
             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                if (connected) Pill("Connected", container = cs.primary, content = cs.onPrimary)
-                Pill(n.security.ifBlank { "Unknown" })
+                if (connected) Pill(t.connectedPill, container = cs.primary, content = cs.onPrimary)
+                Pill(n.security.ifBlank { t.unknown })
                 if (n.standard.isNotBlank()) Pill(shortStandard(n.standard))
                 if (n.vendor.isNotBlank()) Pill(n.vendor.take(28), container = cs.surfaceContainerHighest, content = cs.onSurfaceVariant)
             }

@@ -17,10 +17,17 @@ android {
         applicationId = "app.signalio"
         minSdk = 26
         targetSdk = 37
-        versionCode = 1
+        versionCode = System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull() ?: 1
         versionName = "0.1.0"
     }
     signingConfigs {
+        getByName("debug") {
+            // Fixed key so every CI build can update the previous one without uninstalling.
+            storeFile = file("debug.keystore")
+            storePassword = "android"
+            keyAlias = "androiddebugkey"
+            keyPassword = "android"
+        }
         create("release") {
             storeFile = file(ksProps.getProperty("storeFile", "release.jks"))
             storePassword = System.getenv("KEYSTORE_PASSWORD") ?: ksProps.getProperty("storePassword")

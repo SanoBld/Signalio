@@ -77,6 +77,8 @@ class HttpSpeedTest : SpeedTest {
 
             val limitNs = durationSec.coerceIn(3, 30) * 1_000_000_000L
             val conns = ConcurrentLinkedQueue<HttpURLConnection>()
+            val dl = ArrayList<Float>()
+            val ul = ArrayList<Float>()
 
             // ---- download: 4 parallel connections ----
             val down = AtomicLong(0)
@@ -108,11 +110,13 @@ class HttpSpeedTest : SpeedTest {
                 }
                 while (System.nanoTime() < deadline && jobs.any { it.isActive }) {
                     delay(200)
-                    emit(s.copy(downMbps = mbps(down.get(), System.nanoTime() - start)))
+                    val v = mbps(down.get(), System.nanoTime() - start)
+                    dl.add(v)
+                    emit(s.copy(downMbps = v, downSamples = dl.toList()))
                 }
                 conns.forEach { runCatching { it.disconnect() } }
                 conns.clear()
-                s = s.copy(downMbps = mbps(down.get(), System.nanoTime() - start))
+                s = s.copy(downMbps = mbps(down.get(), System.nanoTime() - start), downSamples = dl.toList())
             }
             if (down.get() == 0L) throw IOException(downFail.get() ?: "No data received from the server")
 
@@ -120,7 +124,7 @@ class HttpSpeedTest : SpeedTest {
             val up = AtomicLong(0)
             var note: String? = null
             if (server.uploadUrl.isNullOrBlank()) {
-                note = "This server does not support upload tests"
+                note = "upload_unsupported"
             } else {
                 s = s.copy(phase = SpeedPhase.UPLOAD)
                 emit(s)
@@ -152,19 +156,21 @@ class HttpSpeedTest : SpeedTest {
                     }
                     while (System.nanoTime() < deadline && jobs.any { it.isActive }) {
                         delay(200)
-                        emit(s.copy(upMbps = mbps(up.get(), System.nanoTime() - start)))
+                        val v = mbps(up.get(), System.nanoTime() - start)
+                        ul.add(v)
+                        emit(s.copy(upMbps = v, upSamples = ul.toList()))
                     }
                     conns.forEach { runCatching { it.disconnect() } }
-                    s = s.copy(upMbps = mbps(up.get(), System.nanoTime() - start))
+                    s = s.copy(upMbps = mbps(up.get(), System.nanoTime() - start), upSamples = ul.toList())
                 }
                 if (up.get() == 0L) {
                     s = s.copy(upMbps = 0f)
-                    note = "Upload failed: " + (upFail.get() ?: "the server refused the data")
+                    note = "upload_failed:" + (upFail.get() ?: "refused")
                 }
             }
-            emit(s.copy(phase = SpeedPhase.DONE, note = note))
+            emit(s.copy(phase = SpeedPhase.DONE, note = note, finishedAtMs = System.currentTimeMillis()))
         } catch (e: IOException) {
-            emit(s.copy(phase = SpeedPhase.DONE, error = (e.message ?: "Network error") + ". Try another server in the settings."))
+            emit(s.copy(phase = SpeedPhase.DONE, error = e.message ?: "Network error"))
         }
     }.flowOn(Dispatchers.IO)
 }

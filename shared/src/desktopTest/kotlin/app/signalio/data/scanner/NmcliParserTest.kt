@@ -16,12 +16,20 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class NmcliParserTest {
+    private val line = "*:Home:AA\\:BB\\:CC\\:DD\\:EE\\:FF:5180 MHz:80:WPA2:540 Mbit/s"
+
     @Test
     fun parsesLine() {
-        val out = "Home:AA\\:BB\\:CC\\:DD\\:EE\\:FF:5180 MHz:80:WPA2"
-        val n = LinuxNmcliScanner.parse(out, 0).single()
-        assertEquals("AA:BB:CC:DD:EE:FF", n.bssid)
+        val n = LinuxNmcliScanner.parse(line, 0).single()
+        assertEquals("aa:bb:cc:dd:ee:ff", n.bssid)
         assertEquals(36, n.channel)
         assertEquals(-60, n.rssi)
+    }
+
+    @Test
+    fun parsesConnection() {
+        val c = LinuxNmcliScanner.parseConnection(line)
+        assertEquals("Home", c?.ssid)
+        assertEquals(540, c?.linkSpeedMbps)
     }
 }

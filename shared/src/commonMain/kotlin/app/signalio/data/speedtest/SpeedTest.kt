@@ -24,6 +24,19 @@ data class SpeedState(
     val upMbps: Float = 0f,
     val error: String? = null,
     val note: String? = null,
+    val downSamples: List<Float> = emptyList(),
+    val upSamples: List<Float> = emptyList(),
+    val finishedAtMs: Long = 0L,
+)
+
+@kotlinx.serialization.Serializable
+data class SpeedResult(
+    val ts: Long,
+    val server: String,
+    val pingMs: Int,
+    val jitterMs: Int,
+    val down: Float,
+    val up: Float,
 )
 
 data class SpeedServer(

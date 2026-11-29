@@ -16,36 +16,33 @@ import app.signalio.core.model.WifiBand
 import app.signalio.core.model.WifiNetwork
 
 enum class Severity { INFO, WARNING }
+enum class InsightKind { OPEN, WEAK_SECURITY, WEAK_CONNECTION, CROWDED, OVERLAP, HIDDEN, MULTIBAND }
 
-data class Insight(val severity: Severity, val title: String, val detail: String)
+data class Insight(val severity: Severity, val kind: InsightKind, val a: String = "", val b: String = "", val n: Int = 0)
 
 /** Simple diagnostics inspired by the issue checks of WaveScope (MIT) and WiFiAnalyzer. */
 class InsightEngine {
     fun analyze(networks: List<WifiNetwork>, connectedBssid: String?): List<Insight> {
         val out = mutableListOf<Insight>()
         networks.filter { it.security.equals("Open", true) && it.ssid.isNotBlank() }.take(3).forEach {
-            out += Insight(Severity.WARNING, "Open network: ${it.ssid}", "No encryption: traffic can be read by others.")
+            out += Insight(Severity.WARNING, InsightKind.OPEN, it.ssid)
         }
         networks.filter { it.security == "WEP" || it.security == "WPA" }.take(3).forEach {
-            out += Insight(Severity.WARNING, "Weak security: ${it.ssid.ifBlank { it.bssid }}", "Uses ${it.security}. WPA2 or WPA3 is recommended.")
+            out += Insight(Severity.WARNING, InsightKind.WEAK_SECURITY, it.ssid.ifBlank { it.bssid }, it.security)
         }
         val me = networks.firstOrNull { it.bssid.equals(connectedBssid, true) }
         if (me != null) {
-            if (me.rssi < -75) {
-                out += Insight(Severity.WARNING, "Weak connection", "Your signal is ${me.rssi} dBm. Move closer to the router.")
-            }
+            if (me.rssi < -75) out += Insight(Severity.WARNING, InsightKind.WEAK_CONNECTION, n = me.rssi)
             val sameChannel = networks.count { it.bssid != me.bssid && it.band == me.band && it.channel == me.channel }
-            if (sameChannel >= 3) {
-                out += Insight(Severity.INFO, "Crowded channel", "$sameChannel other networks use channel ${me.channel}. Try the Rating tab.")
-            }
+            if (sameChannel >= 3) out += Insight(Severity.INFO, InsightKind.CROWDED, me.channel.toString(), n = sameChannel)
             if (me.band == WifiBand.GHZ_2_4 && me.channel !in listOf(1, 6, 11)) {
-                out += Insight(Severity.INFO, "Overlapping channel", "Channel ${me.channel} overlaps its neighbours. Channels 1, 6 and 11 do not.")
+                out += Insight(Severity.INFO, InsightKind.OVERLAP, me.channel.toString())
             }
         }
         val hidden = networks.count { it.ssid.isBlank() }
-        if (hidden > 0) out += Insight(Severity.INFO, "Hidden networks", "$hidden networks do not broadcast a name.")
+        if (hidden > 0) out += Insight(Severity.INFO, InsightKind.HIDDEN, n = hidden)
         val dual = networks.filter { it.ssid.isNotBlank() }.groupBy { it.ssid }.count { e -> e.value.map { it.band }.distinct().size > 1 }
-        if (dual > 0) out += Insight(Severity.INFO, "Multi-band networks", "$dual networks are available on several bands.")
+        if (dual > 0) out += Insight(Severity.INFO, InsightKind.MULTIBAND, n = dual)
         return out
     }
 }

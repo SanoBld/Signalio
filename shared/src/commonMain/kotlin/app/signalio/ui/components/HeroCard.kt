@@ -33,6 +33,7 @@ import androidx.compose.ui.unit.dp
 import app.signalio.core.model.WifiBand
 import app.signalio.core.model.WifiNetwork
 import app.signalio.core.util.signal
+import app.signalio.ui.i18n.LocalStrings
 import app.signalio.ui.theme.LocalUnits
 import app.signalio.shared.res.Res
 import app.signalio.shared.res.ic_wifi_tethering
@@ -42,6 +43,7 @@ import app.signalio.shared.res.ic_wifi_tethering
 fun HeroCard(networks: List<WifiNetwork>, modifier: Modifier = Modifier) {
     val cs = MaterialTheme.colorScheme
     val u = LocalUnits.current
+    val t = LocalStrings.current
     val count by animateIntAsState(networks.size, tween(600), label = "count")
     val best = networks.maxByOrNull { it.rssi }
     Card(
@@ -53,11 +55,11 @@ fun HeroCard(networks: List<WifiNetwork>, modifier: Modifier = Modifier) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 SIcon(Res.drawable.ic_wifi_tethering, size = 32.dp)
                 Text("$count", style = MaterialTheme.typography.displaySmall)
-                Text("networks nearby", style = MaterialTheme.typography.titleMedium)
+                Text(t.networksNearby, style = MaterialTheme.typography.titleMedium)
             }
             if (best != null) {
                 Text(
-                    "Strongest: ${best.ssid.ifBlank { "(hidden)" }} (${u.signal(best.rssi)})",
+                    t.strongest(best.ssid.ifBlank { t.hiddenNetwork }, u.signal(best.rssi)),
                     style = MaterialTheme.typography.bodyLarge,
                 )
             }

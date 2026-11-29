@@ -12,6 +12,7 @@
  */
 package app.signalio.data.scanner
 
+import app.signalio.core.model.ConnectionInfo
 import app.signalio.core.model.ScanSnapshot
 import app.signalio.core.model.WifiNetwork
 import app.signalio.core.util.Channels
@@ -26,12 +27,46 @@ class WindowsNetshScanner : WifiScanner {
     override fun scans(intervalMs: Long): Flow<ScanSnapshot> = flow {
         while (true) {
             val out = runCommand("netsh", "wlan", "show", "networks", "mode=bssid")
-            emit(ScanSnapshot(parse(out, System.currentTimeMillis()), System.currentTimeMillis()))
+            val now = System.currentTimeMillis()
+            val conn = parseConnection(runCommand("netsh", "wlan", "show", "interfaces"))
+            emit(ScanSnapshot(parse(out, now), now, conn?.bssid?.ifBlank { null }, conn))
             delay(intervalMs)
         }
     }
 
     companion object {
+        fun parseConnection(out: String): ConnectionInfo? {
+            var ssid = ""
+            var bssid = ""
+            var standard = ""
+            var auth = ""
+            var channel: Int? = null
+            var rx: Int? = null
+            var tx: Int? = null
+            var pct: Int? = null
+            for (raw in out.lines()) {
+                val l = raw.trim()
+                val key = l.substringBefore(":").trim().lowercase()
+                val v = l.substringAfter(":", "").trim()
+                when {
+                    key == "ssid" -> ssid = v
+                    key == "bssid" -> bssid = v.lowercase()
+                    key.startsWith("radio") || key.startsWith("type de radio") -> standard = v
+                    key.startsWith("authentication") || key.startsWith("authentification") -> auth = v
+                    key == "channel" || key == "canal" -> channel = v.toIntOrNull()
+                    key.startsWith("receive") || key.startsWith("vitesse de r") -> rx = v.substringBefore(" ").toDoubleOrNull()?.toInt()
+                    key.startsWith("transmit") || key.startsWith("vitesse de t") -> tx = v.substringBefore(" ").toDoubleOrNull()?.toInt()
+                    key == "signal" -> pct = v.trimEnd('%').trim().toIntOrNull()
+                }
+            }
+            if (ssid.isBlank() && bssid.isBlank()) return null
+            val mhz = channel?.let { if (it <= 14) 2407 + it * 5 else 5000 + it * 5 }
+            return ConnectionInfo(
+                ssid = ssid, bssid = bssid, rssi = pct?.let { it / 2 - 100 }, frequencyMhz = mhz, channel = channel,
+                linkSpeedMbps = rx ?: tx, txMbps = tx, rxMbps = rx, standard = standard, security = auth, ip = localIpv4(),
+            )
+        }
+
         // Works for EN/FR output: relies on line order and numeric content rather than labels.
         fun parse(out: String, now: Long): List<WifiNetwork> {
             val res = mutableListOf<WifiNetwork>()

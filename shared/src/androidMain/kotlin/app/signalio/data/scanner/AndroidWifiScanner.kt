@@ -20,9 +20,11 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.PackageManager
 import android.net.wifi.ScanResult
+import android.net.wifi.SupplicantState
 import android.net.wifi.WifiManager
 import android.os.Build
 import androidx.core.content.ContextCompat
+import app.signalio.core.model.ConnectionInfo
 import app.signalio.core.model.ScanSnapshot
 import app.signalio.core.model.WifiNetwork
 import app.signalio.core.util.Channels
@@ -52,7 +54,12 @@ class AndroidWifiScanner(private val context: Context) : WifiScanner {
         fun publish() {
             if (!hasPermission()) return
             val now = System.currentTimeMillis()
-            trySend(ScanSnapshot(wifi.scanResults.map { it.toNetwork(now) }, now, connectedBssid()))
+            val nets = wifi.scanResults.map { it.toNetwork(now) }
+            val conn = connection()?.let { c ->
+                val m = nets.firstOrNull { it.bssid.equals(c.bssid, true) }
+                if (m == null) c else c.copy(security = m.security, channel = m.channel, standard = c.standard.ifBlank { m.standard })
+            }
+            trySend(ScanSnapshot(nets, now, conn?.bssid?.ifBlank { null }, conn))
         }
         val receiver = object : BroadcastReceiver() {
             override fun onReceive(c: Context?, i: Intent?) = publish()
@@ -106,9 +113,43 @@ class AndroidWifiScanner(private val context: Context) : WifiScanner {
         null
     }
 
+    @Suppress("DEPRECATION")
+    private fun connection(): ConnectionInfo? = try {
+        val wi = wifi.connectionInfo
+        if (wi == null || wi.supplicantState != SupplicantState.COMPLETED) {
+            null
+        } else {
+            val dhcp = wifi.dhcpInfo
+            val freq = wi.frequency.takeIf { it > 0 }
+            ConnectionInfo(
+                ssid = wi.ssid.orEmpty().trim('"').let { if (it == "<unknown ssid>") "" else it },
+                bssid = wi.bssid?.takeIf { it != "02:00:00:00:00:00" }?.lowercase().orEmpty(),
+                rssi = wi.rssi.takeIf { it > -127 },
+                frequencyMhz = freq,
+                channel = freq?.let { Channels.channelOf(it) },
+                linkSpeedMbps = wi.linkSpeed.takeIf { it > 0 },
+                txMbps = if (Build.VERSION.SDK_INT >= 29) wi.txLinkSpeedMbps.takeIf { it > 0 } else null,
+                rxMbps = if (Build.VERSION.SDK_INT >= 29) wi.rxLinkSpeedMbps.takeIf { it > 0 } else null,
+                standard = if (Build.VERSION.SDK_INT >= 30) standardLabel(wi.wifiStandard) else "",
+                ip = ipString(wi.ipAddress),
+                gateway = ipString(dhcp?.gateway ?: 0),
+                dns = ipString(dhcp?.dns1 ?: 0),
+            )
+        }
+    } catch (_: Exception) {
+        null
+    }
+
+    private fun ipString(i: Int): String =
+        if (i == 0) "" else "${i and 255}.${i shr 8 and 255}.${i shr 16 and 255}.${i shr 24 and 255}"
+
     private fun ScanResult.standardName(): String {
         if (Build.VERSION.SDK_INT < 30) return ""
-        return when (wifiStandard) {
+        return standardLabel(wifiStandard)
+    }
+
+    private fun standardLabel(code: Int): String {
+        return when (code) {
             1 -> "Legacy (802.11a/b/g)"
             4 -> "802.11n (Wi-Fi 4)"
             5 -> "802.11ac (Wi-Fi 5)"

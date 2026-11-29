@@ -65,6 +65,7 @@ import app.signalio.shared.res.Res
 import app.signalio.shared.res.ic_pause
 import app.signalio.shared.res.ic_play_arrow
 import app.signalio.ui.components.SIcon
+import app.signalio.ui.i18n.LocalStrings
 import app.signalio.ui.theme.signalColor
 import org.koin.compose.koinInject
 import kotlin.math.floor
@@ -115,6 +116,7 @@ fun HeatmapScreen(
     val active = target ?: nets.firstOrNull()?.bssid
     val measurer = rememberTextMeasurer()
     val cs = MaterialTheme.colorScheme
+    val t = LocalStrings.current
     val bounds = boundsOf(points, pos)
     val boundsNow by rememberUpdatedState(bounds)
     val pulse by rememberInfiniteTransition(label = "pulse").animateFloat(
@@ -122,10 +124,10 @@ fun HeatmapScreen(
     )
     val gpsOn = state.location.isSupported && state.location.isAvailable()
     val status = when {
-        !state.location.isSupported -> "Tap the plan to place measurements (no GPS on this device)."
-        !gpsOn -> "Location is off or not allowed. Tap the plan to place measurements manually."
-        pos == null -> "Waiting for a GPS fix. Works best outdoors or in large open spaces."
-        else -> "GPS accuracy +/- ${acc?.toInt() ?: 0} m. Press Record and walk, or tap to add points."
+        !state.location.isSupported -> t.hmNoGps
+        !gpsOn -> t.hmGpsOff
+        pos == null -> t.hmWaiting
+        else -> t.hmReady(acc?.toInt() ?: 0)
     }
     Column(modifier.fillMaxSize().padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Text(status, style = MaterialTheme.typography.bodyMedium, color = cs.onSurfaceVariant)
@@ -207,21 +209,21 @@ fun HeatmapScreen(
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             Text("-95 dBm", style = MaterialTheme.typography.labelSmall)
-            Text("${points.size} measurements", style = MaterialTheme.typography.labelLarge)
+            Text(t.measurements(points.size), style = MaterialTheme.typography.labelLarge)
             Text("-45 dBm", style = MaterialTheme.typography.labelSmall)
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
             if (gpsOn) {
                 Button({ state.toggleRecording() }, Modifier.weight(1f)) {
                     SIcon(if (recording) Res.drawable.ic_pause else Res.drawable.ic_play_arrow, size = 20.dp)
-                    Text(if (recording) "  Pause" else "  Record")
+                    Text("  " + if (recording) t.pause else t.record)
                 }
-                FilledTonalButton({ state.markHere() }, Modifier.weight(1f), enabled = pos != null) { Text("Mark here") }
+                FilledTonalButton({ state.markHere() }, Modifier.weight(1f), enabled = pos != null) { Text(t.markHere) }
             }
         }
         Row(Modifier.fillMaxWidth().padding(bottom = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            OutlinedButton({ state.undo() }, Modifier.weight(1f), enabled = points.isNotEmpty()) { Text("Undo") }
-            OutlinedButton({ state.clear() }, Modifier.weight(1f), enabled = points.isNotEmpty() || pos != null) { Text("Reset") }
+            OutlinedButton({ state.undo() }, Modifier.weight(1f), enabled = points.isNotEmpty()) { Text(t.undo) }
+            OutlinedButton({ state.clear() }, Modifier.weight(1f), enabled = points.isNotEmpty() || pos != null) { Text(t.resetAction) }
         }
     }
 }

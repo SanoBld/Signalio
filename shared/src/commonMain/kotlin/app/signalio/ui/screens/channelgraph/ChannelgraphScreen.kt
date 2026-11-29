@@ -38,6 +38,7 @@ import app.signalio.data.prefs.AppSettings
 import app.signalio.data.repository.ScanRepository
 import app.signalio.ui.components.BandFilterRow
 import app.signalio.ui.components.ChannelChart
+import app.signalio.ui.i18n.LocalStrings
 import app.signalio.ui.theme.forKey
 import app.signalio.ui.theme.rememberSeriesPalette
 import org.koin.compose.koinInject
@@ -45,6 +46,7 @@ import org.koin.compose.koinInject
 @Composable
 fun ChannelgraphScreen(modifier: Modifier = Modifier, repo: ScanRepository = koinInject()) {
     val prefs: AppSettings = koinInject()
+    val t = LocalStrings.current
     val snap by repo.latest.collectAsState()
     val palette = rememberSeriesPalette()
     var band by remember { mutableStateOf(prefs.defaultBand.value) }
@@ -53,10 +55,10 @@ fun ChannelgraphScreen(modifier: Modifier = Modifier, repo: ScanRepository = koi
     val picked = nets.firstOrNull { it.bssid == sel }
     Column(modifier.fillMaxSize().padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         BandFilterRow(band) { band = it; sel = null }
-        ChannelChart(nets, band, Modifier.fillMaxWidth().weight(1f), selected = sel, onSelect = { sel = it })
+        ChannelChart(nets, band, Modifier.fillMaxWidth().weight(1f), selected = sel, onSelect = { sel = it }, emptyText = t.noNetworksBand)
         Text(
-            picked?.let { "${it.ssid.ifBlank { "(hidden)" }} - ${it.rssi} dBm - channel ${it.channel} - ${it.width.mhz} MHz" }
-                ?: "Tap a curve or a name to highlight a network",
+            picked?.let { t.selectedInfo(it.ssid.ifBlank { t.hiddenNetwork }, it.rssi, it.channel, it.width.mhz) }
+                ?: t.hintTapCurve,
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )

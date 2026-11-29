@@ -67,6 +67,7 @@ fun ChannelChart(
     modifier: Modifier = Modifier,
     selected: String? = null,
     onSelect: (String?) -> Unit = {},
+    emptyText: String = "",
 ) {
     val measurer = rememberTextMeasurer()
     val cs = MaterialTheme.colorScheme
@@ -112,7 +113,7 @@ fun ChannelChart(
             }
         }
         if (networks.isEmpty()) {
-            val msg = measurer.measure("No networks on this band", TextStyle(fontSize = 13.sp, color = cs.onSurfaceVariant))
+            val msg = measurer.measure(emptyText, TextStyle(fontSize = 13.sp, color = cs.onSurfaceVariant))
             drawText(msg, topLeft = Offset((size.width - msg.size.width) / 2f, (top + bottom) / 2f))
             return@Canvas
         }

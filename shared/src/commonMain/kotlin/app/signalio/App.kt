@@ -22,9 +22,14 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
 import app.signalio.core.util.UnitPrefs
+import app.signalio.data.prefs.AppLanguage
 import app.signalio.data.prefs.AppSettings
 import app.signalio.data.prefs.ThemeMode
 import app.signalio.data.repository.ScanRepository
+import app.signalio.ui.i18n.EnStrings
+import app.signalio.ui.i18n.FrStrings
+import app.signalio.ui.i18n.LocalStrings
+import app.signalio.ui.i18n.systemPrefersFrench
 import app.signalio.ui.navigation.SignalioNav
 import app.signalio.ui.theme.LocalUnits
 import app.signalio.ui.theme.SignalioTheme
@@ -39,6 +44,7 @@ fun App(settings: AppSettings = koinInject(), repo: ScanRepository = koinInject(
     val accent by settings.accent.state.collectAsState()
     val style by settings.themeStyle.state.collectAsState()
     val font by settings.font.state.collectAsState()
+    val lang by settings.language.state.collectAsState()
     val sUnit by settings.signalUnit.state.collectAsState()
     val dUnit by settings.distanceUnit.state.collectAsState()
     val vUnit by settings.speedUnit.state.collectAsState()
@@ -53,7 +59,12 @@ fun App(settings: AppSettings = koinInject(), repo: ScanRepository = koinInject(
     }
     DisposableEffect(Unit) { onDispose { repo.stop() } }
     val units = remember(sUnit, dUnit, vUnit) { UnitPrefs(sUnit, dUnit, vUnit) }
-    CompositionLocalProvider(LocalUnits provides units) {
+    val strings = when (lang) {
+        AppLanguage.ENGLISH -> EnStrings
+        AppLanguage.FRENCH -> FrStrings
+        AppLanguage.SYSTEM -> if (systemPrefersFrench()) FrStrings else EnStrings
+    }
+    CompositionLocalProvider(LocalUnits provides units, LocalStrings provides strings) {
         SignalioTheme(dark, dynamic, black, Color(accent.argb), style, font) { SignalioNav() }
     }
 }

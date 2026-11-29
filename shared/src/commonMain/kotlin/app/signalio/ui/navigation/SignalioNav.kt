@@ -18,8 +18,11 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -28,22 +31,35 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffold
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import app.signalio.ui.components.SIcon
+import app.signalio.ui.i18n.LocalStrings
 import app.signalio.ui.screens.channelgraph.ChannelsHubScreen
 import app.signalio.ui.screens.heatmap.HeatmapScreen
 import app.signalio.ui.screens.networks.NetworksScreen
 import app.signalio.ui.screens.settings.SettingsScreen
 import app.signalio.ui.screens.speedtest.SpeedtestScreen
+import app.signalio.ui.theme.LocalIsWide
+
+private fun maxContentWidth(t: Tab): Dp = when (t) {
+    Tab.Networks -> 1360.dp
+    Tab.Channels, Tab.Heatmap, Tab.Speed -> 1120.dp
+    Tab.Settings -> 760.dp
+}
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SignalioNav() {
+    val strings = LocalStrings.current
     var tab by remember { mutableStateOf(Tab.Networks) }
     val scroll = TopAppBarDefaults.pinnedScrollBehavior()
     NavigationSuiteScaffold(
@@ -53,7 +69,7 @@ fun SignalioNav() {
                     selected = t == tab,
                     onClick = { tab = t },
                     icon = { SIcon(t.icon) },
-                    label = { Text(t.label) },
+                    label = { Text(strings.tab(t)) },
                 )
             }
         },
@@ -62,7 +78,7 @@ fun SignalioNav() {
             modifier = Modifier.fillMaxSize().nestedScroll(scroll.nestedScrollConnection),
             topBar = {
                 TopAppBar(
-                    title = { Text(tab.label, style = MaterialTheme.typography.titleLarge) },
+                    title = { Text(strings.tab(tab), style = MaterialTheme.typography.titleLarge) },
                     scrollBehavior = scroll,
                     colors = TopAppBarDefaults.topAppBarColors(
                         containerColor = MaterialTheme.colorScheme.surface,
@@ -71,20 +87,28 @@ fun SignalioNav() {
                 )
             },
         ) { pad ->
-            AnimatedContent(
-                targetState = tab,
-                modifier = Modifier.padding(pad),
-                transitionSpec = {
-                    (fadeIn(tween(260, delayMillis = 50)) + slideInVertically(tween(300)) { it / 18 }) togetherWith fadeOut(tween(110))
-                },
-                label = "tab",
-            ) { t ->
-                when (t) {
-                    Tab.Networks -> NetworksScreen()
-                    Tab.Channels -> ChannelsHubScreen()
-                    Tab.Heatmap -> HeatmapScreen()
-                    Tab.Speed -> SpeedtestScreen()
-                    Tab.Settings -> SettingsScreen()
+            BoxWithConstraints(Modifier.padding(pad).fillMaxSize()) {
+                val wide = maxWidth >= 840.dp
+                CompositionLocalProvider(LocalIsWide provides wide) {
+                    AnimatedContent(
+                        targetState = tab,
+                        transitionSpec = {
+                            (fadeIn(tween(260, delayMillis = 50)) + slideInVertically(tween(300)) { it / 18 }) togetherWith fadeOut(tween(110))
+                        },
+                        label = "tab",
+                    ) { t ->
+                        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+                            Box(Modifier.widthIn(max = maxContentWidth(t)).fillMaxSize()) {
+                                when (t) {
+                                    Tab.Networks -> NetworksScreen()
+                                    Tab.Channels -> ChannelsHubScreen()
+                                    Tab.Heatmap -> HeatmapScreen()
+                                    Tab.Speed -> SpeedtestScreen()
+                                    Tab.Settings -> SettingsScreen()
+                                }
+                            }
+                        }
+                    }
                 }
             }
         }

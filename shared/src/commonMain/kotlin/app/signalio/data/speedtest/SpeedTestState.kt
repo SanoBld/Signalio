@@ -44,7 +44,13 @@ class SpeedTestState(
         _state.value = SpeedState(SpeedPhase.PING)
         val server = currentServer()
         job = scope.launch {
-            engine.run(server, settings.speedDuration.value).collect { _state.value = it }
+            engine.run(server, settings.speedDuration.value).collect { st ->
+                _state.value = st
+                if (st.phase == SpeedPhase.DONE && st.error == null && st.downMbps > 0f) {
+                    val r = SpeedResult(st.finishedAtMs, server.name, st.pingMs ?: 0, st.jitterMs ?: 0, st.downMbps, st.upMbps)
+                    settings.speedHistory.value = (listOf(r) + settings.speedHistory.value).take(20)
+                }
+            }
         }
     }
 

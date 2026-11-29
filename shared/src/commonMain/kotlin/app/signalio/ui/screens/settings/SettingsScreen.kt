@@ -44,6 +44,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import app.signalio.core.model.WifiBand
 import app.signalio.data.prefs.Accent
+import app.signalio.data.prefs.AppLanguage
 import app.signalio.data.prefs.AppSettings
 import app.signalio.data.prefs.DistanceUnit
 import app.signalio.data.prefs.FontOption
@@ -71,15 +72,18 @@ import app.signalio.ui.components.ChoiceDialog
 import app.signalio.ui.components.SIcon
 import app.signalio.ui.components.SettingRow
 import app.signalio.ui.components.SettingsGroup
+import app.signalio.ui.i18n.LocalStrings
 import app.signalio.ui.screens.speedtest.SpeedServerPicker
 import org.koin.compose.koinInject
 
-private enum class Dlg { Theme, Style, Font, Signal, Distance, Speed, History, Band, Duration, Server, ClearFavorites, Reset }
+private enum class Dlg { Language, Theme, Style, Font, Signal, Distance, Speed, History, Band, Duration, Server, ClearFavorites, Reset }
 
 const val APP_VERSION = "0.1.0"
 
 @Composable
 fun SettingsScreen(modifier: Modifier = Modifier, s: AppSettings = koinInject()) {
+    val t = LocalStrings.current
+    val lang by s.language.state.collectAsState()
     val theme by s.themeMode.state.collectAsState()
     val style by s.themeStyle.state.collectAsState()
     val font by s.font.state.collectAsState()
@@ -103,109 +107,111 @@ fun SettingsScreen(modifier: Modifier = Modifier, s: AppSettings = koinInject())
         verticalArrangement = Arrangement.spacedBy(24.dp),
     ) {
         SettingsGroup(
-            "Appearance",
+            t.secAppearance,
             listOf(
-                SettingRow("Theme", "Light, dark or follow the system", Res.drawable.ic_brightness_low, theme.label, { dlg = Dlg.Theme }),
+                SettingRow(t.language, t.languageDesc, Res.drawable.ic_language, t.languageLabel(lang), { dlg = Dlg.Language }),
+                SettingRow(t.theme, t.themeDesc, Res.drawable.ic_brightness_low, t.themeModeLabel(theme), { dlg = Dlg.Theme }),
                 SettingRow(
-                    "Dynamic color", "Material You colors from your wallpaper (Android 12+)", Res.drawable.ic_color_lens,
+                    t.dynamicColor, t.dynamicColorDesc, Res.drawable.ic_color_lens,
                     onClick = { s.dynamicColor.value = !dynamic },
                     trailing = { Switch(dynamic, { s.dynamicColor.value = it }) },
                 ),
-                SettingRow("Palette style", "How colors are generated from the accent", Res.drawable.ic_color_lens, style.label, { dlg = Dlg.Style }),
+                SettingRow(t.paletteStyle, t.paletteStyleDesc, Res.drawable.ic_color_lens, t.paletteLabel(style), { dlg = Dlg.Style }),
                 SettingRow(
-                    "Accent color", "Used when dynamic color is off or unavailable", Res.drawable.ic_color_lens,
+                    t.accentColor, t.accentDesc, Res.drawable.ic_color_lens,
                     bottom = { AccentPicker(accent) { s.accent.value = it } },
                 ),
                 SettingRow(
-                    "Pure black", "True black background in dark mode", Res.drawable.ic_brightness_low,
+                    t.pureBlack, t.pureBlackDesc, Res.drawable.ic_brightness_low,
                     onClick = { s.pureBlack.value = !black },
                     trailing = { Switch(black, { s.pureBlack.value = it }) },
                 ),
-                SettingRow("Font", "Typeface used across the app", Res.drawable.ic_language, font.label, { dlg = Dlg.Font }),
+                SettingRow(t.font, t.fontDesc, Res.drawable.ic_language, t.fontLabel(font), { dlg = Dlg.Font }),
             ),
         )
         SettingsGroup(
-            "Units",
+            t.secUnits,
             listOf(
-                SettingRow("Signal strength", null, Res.drawable.ic_network_wifi, signal.label, { dlg = Dlg.Signal }),
-                SettingRow("Distance", "Estimated distance to access points", Res.drawable.ic_location_on, dist.label, { dlg = Dlg.Distance }),
-                SettingRow("Speed", null, Res.drawable.ic_fast_forward, if (speed == SpeedUnit.MBPS) "Mbps" else "MB/s", { dlg = Dlg.Speed }),
+                SettingRow(t.signalUnit, null, Res.drawable.ic_network_wifi, t.signalUnitLabel(signal), { dlg = Dlg.Signal }),
+                SettingRow(t.distanceUnit, t.distanceDesc, Res.drawable.ic_location_on, t.distanceUnitLabel(dist), { dlg = Dlg.Distance }),
+                SettingRow(t.speedUnit, null, Res.drawable.ic_fast_forward, if (speed == SpeedUnit.MBPS) "Mbps" else "MB/s", { dlg = Dlg.Speed }),
             ),
         )
         SettingsGroup(
-            "Scanning",
+            t.secScanning,
             listOf(
                 SettingRow(
-                    "Scan interval", "Android limits foreground scans (about 4 per 2 minutes)", Res.drawable.ic_reset, "$interval s",
+                    t.scanInterval, t.scanIntervalDesc, Res.drawable.ic_reset, "$interval s",
                     bottom = { Slider(interval.toFloat(), { s.scanIntervalSec.value = it.toInt() }, valueRange = 2f..30f) },
                 ),
                 SettingRow(
-                    "Show hidden networks", "Networks that do not broadcast a name", Res.drawable.ic_filter_list,
+                    t.showHidden, t.showHiddenDesc, Res.drawable.ic_filter_list,
                     onClick = { s.showHidden.value = !hidden },
                     trailing = { Switch(hidden, { s.showHidden.value = it }) },
                 ),
-                SettingRow("History length", "Samples kept for the time graph", Res.drawable.ic_show_chart, "$history", { dlg = Dlg.History }),
-                SettingRow("Default band", "Used by channel graph and rating", Res.drawable.ic_insert_chart, band.label, { dlg = Dlg.Band }),
+                SettingRow(t.historyLength, t.historyLengthDesc, Res.drawable.ic_show_chart, "$history", { dlg = Dlg.History }),
+                SettingRow(t.defaultBand, t.defaultBandDesc, Res.drawable.ic_insert_chart, band.label, { dlg = Dlg.Band }),
             ),
         )
         SettingsGroup(
-            "Speed test",
+            t.secSpeed,
             listOf(
                 SettingRow(
-                    "Test server", "Where speed is measured", Res.drawable.ic_network_wifi,
+                    t.testServer, t.testServerDesc, Res.drawable.ic_network_wifi,
                     SpeedServers.all.firstOrNull { it.id == serverId }?.name ?: "Cloudflare", { dlg = Dlg.Server },
                 ),
-                SettingRow("Test duration", "Per phase (download, upload)", Res.drawable.ic_fast_forward, "$duration s", { dlg = Dlg.Duration }),
+                SettingRow(t.testDuration, t.testDurationDesc, Res.drawable.ic_fast_forward, t.seconds(duration), { dlg = Dlg.Duration }),
             ),
         )
         SettingsGroup(
-            "Data",
+            t.secData,
             listOf(
                 SettingRow(
-                    "Favorite networks", "${favs.size} saved", Res.drawable.ic_star,
+                    t.favoriteNetworks, t.savedCount(favs.size), Res.drawable.ic_star,
                     onClick = if (favs.isEmpty()) null else ({ dlg = Dlg.ClearFavorites }),
-                    value = if (favs.isEmpty()) null else "Clear",
+                    value = if (favs.isEmpty()) null else t.clearAction,
                 ),
             ),
         )
         SettingsGroup(
-            "About",
+            t.secAbout,
             listOf(
-                SettingRow("Signalio", "Modern Wi-Fi analyzer", Res.drawable.ic_info_outline, APP_VERSION),
-                SettingRow("License", "GPL-3.0-or-later. Based on WiFiAnalyzer and Metrolist.", Res.drawable.ic_language),
-                SettingRow("Credits", "Heatmap ideas from wifi-heatmapper and WaveScope (MIT). Fonts: Inter, Maple Mono (OFL).", Res.drawable.ic_group),
-                SettingRow("Reset settings", "Restore all defaults", Res.drawable.ic_reset, onClick = { dlg = Dlg.Reset }),
+                SettingRow("Signalio", t.tagline, Res.drawable.ic_info_outline, APP_VERSION),
+                SettingRow(t.license, t.licenseDesc, Res.drawable.ic_language),
+                SettingRow(t.credits, t.creditsDesc, Res.drawable.ic_group),
+                SettingRow(t.resetSettings, t.resetSettingsDesc, Res.drawable.ic_reset, onClick = { dlg = Dlg.Reset }),
             ),
         )
     }
 
     when (dlg) {
-        Dlg.Theme -> ChoiceDialog("Theme", ThemeMode.entries, { it.label }, theme, { s.themeMode.value = it }) { dlg = null }
-        Dlg.Style -> ChoiceDialog("Palette style", ThemePaletteStyle.entries, { it.label }, style, { s.themeStyle.value = it }) { dlg = null }
-        Dlg.Font -> ChoiceDialog("Font", FontOption.entries, { it.label }, font, { s.font.value = it }) { dlg = null }
-        Dlg.Signal -> ChoiceDialog("Signal strength", SignalUnit.entries, { it.label }, signal, { s.signalUnit.value = it }) { dlg = null }
-        Dlg.Distance -> ChoiceDialog("Distance", DistanceUnit.entries, { it.label }, dist, { s.distanceUnit.value = it }) { dlg = null }
-        Dlg.Speed -> ChoiceDialog("Speed", SpeedUnit.entries, { it.label }, speed, { s.speedUnit.value = it }) { dlg = null }
-        Dlg.History -> ChoiceDialog("History length", listOf(60, 120, 300, 600), { "$it samples" }, history, { s.historySize.value = it }) { dlg = null }
-        Dlg.Duration -> ChoiceDialog("Test duration", listOf(5, 8, 15, 30), { "$it seconds" }, duration, { s.speedDuration.value = it }) { dlg = null }
+        Dlg.Language -> ChoiceDialog(t.language, AppLanguage.entries, { t.languageLabel(it) }, lang, { s.language.value = it }) { dlg = null }
+        Dlg.Theme -> ChoiceDialog(t.theme, ThemeMode.entries, { t.themeModeLabel(it) }, theme, { s.themeMode.value = it }) { dlg = null }
+        Dlg.Style -> ChoiceDialog(t.paletteStyle, ThemePaletteStyle.entries, { t.paletteLabel(it) }, style, { s.themeStyle.value = it }) { dlg = null }
+        Dlg.Font -> ChoiceDialog(t.font, FontOption.entries, { t.fontLabel(it) }, font, { s.font.value = it }) { dlg = null }
+        Dlg.Signal -> ChoiceDialog(t.signalUnit, SignalUnit.entries, { t.signalUnitLabel(it) }, signal, { s.signalUnit.value = it }) { dlg = null }
+        Dlg.Distance -> ChoiceDialog(t.distanceUnit, DistanceUnit.entries, { t.distanceUnitLabel(it) }, dist, { s.distanceUnit.value = it }) { dlg = null }
+        Dlg.Speed -> ChoiceDialog(t.speedUnit, SpeedUnit.entries, { t.speedUnitLabel(it) }, speed, { s.speedUnit.value = it }) { dlg = null }
+        Dlg.History -> ChoiceDialog(t.historyLength, listOf(60, 120, 300, 600), { t.samples(it) }, history, { s.historySize.value = it }) { dlg = null }
+        Dlg.Duration -> ChoiceDialog(t.testDuration, listOf(5, 8, 15, 30), { t.seconds(it) }, duration, { s.speedDuration.value = it }) { dlg = null }
         Dlg.Band -> ChoiceDialog(
-            "Default band", listOf(WifiBand.GHZ_2_4, WifiBand.GHZ_5, WifiBand.GHZ_6), { it.label }, band,
+            t.defaultBand, listOf(WifiBand.GHZ_2_4, WifiBand.GHZ_5, WifiBand.GHZ_6), { it.label }, band,
             { s.defaultBand.value = it },
         ) { dlg = null }
         Dlg.Server -> SpeedServerPicker(s) { dlg = null }
         Dlg.ClearFavorites -> AlertDialog(
             onDismissRequest = { dlg = null },
-            title = { Text("Clear favorites?") },
-            text = { Text("All favorite networks will be removed.") },
-            confirmButton = { TextButton({ s.favorites.value = emptySet(); dlg = null }) { Text("Clear") } },
-            dismissButton = { TextButton({ dlg = null }) { Text("Cancel") } },
+            title = { Text(t.clearFavTitle) },
+            text = { Text(t.clearFavBody) },
+            confirmButton = { TextButton({ s.favorites.value = emptySet(); dlg = null }) { Text(t.clearAction) } },
+            dismissButton = { TextButton({ dlg = null }) { Text(t.cancel) } },
         )
         Dlg.Reset -> AlertDialog(
             onDismissRequest = { dlg = null },
-            title = { Text("Reset settings?") },
-            text = { Text("All settings return to their default values.") },
-            confirmButton = { TextButton({ s.resetAll(); dlg = null }) { Text("Reset") } },
-            dismissButton = { TextButton({ dlg = null }) { Text("Cancel") } },
+            title = { Text(t.resetTitle) },
+            text = { Text(t.resetBody) },
+            confirmButton = { TextButton({ s.resetAll(); dlg = null }) { Text(t.resetAction) } },
+            dismissButton = { TextButton({ dlg = null }) { Text(t.cancel) } },
         )
         null -> Unit
     }

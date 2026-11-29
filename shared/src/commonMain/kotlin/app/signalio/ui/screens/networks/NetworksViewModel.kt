@@ -32,6 +32,9 @@ class NetworksState(private val repo: ScanRepository, scope: CoroutineScope, set
     val allNetworks: StateFlow<List<WifiNetwork>> =
         repo.latest.map { it.networks }.stateIn(scope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
+    val connection: StateFlow<app.signalio.core.model.ConnectionInfo?> =
+        repo.latest.map { it.connection }.stateIn(scope, SharingStarted.WhileSubscribed(5_000), null)
+
     val connected: StateFlow<String?> =
         repo.latest.map { it.connectedBssid }.stateIn(scope, SharingStarted.WhileSubscribed(5_000), null)
 
