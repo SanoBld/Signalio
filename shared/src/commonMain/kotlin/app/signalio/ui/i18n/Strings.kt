@@ -48,6 +48,12 @@ interface Strings {
     val statStd: String
     val statSeen: String
     val viewTable: String
+    val viewAvailable: String
+    val countryTitle: String
+    val countryDesc: String
+    val countryNote: String
+    val noChannelsAllowed: String
+    fun countryName(c: app.signalio.core.util.Country): String
     val saveJson: String
     val shareJson: String
     val bestAlternative: String
@@ -357,6 +363,12 @@ object EnStrings : Strings {
     override val statStd = "Std. deviation"
     override val statSeen = "Seen in scans"
     override val viewTable = "Table"
+    override val viewAvailable = "Region"
+    override val countryTitle = "Country / region"
+    override val countryDesc = "Sets which Wi-Fi channels are legal where you are"
+    override val countryNote = "Indicative data from WiFiAnalyzer. Rules change: check your local regulator."
+    override val noChannelsAllowed = "No channel allowed"
+    override fun countryName(c: app.signalio.core.util.Country) = c.en
     override val saveJson = "Save as JSON"
     override val shareJson = "Share as JSON"
     override val bestAlternative = "Alternative"
@@ -742,6 +754,12 @@ object FrStrings : Strings {
     override val statStd = "Écart type"
     override val statSeen = "Présence dans les scans"
     override val viewTable = "Tableau"
+    override val viewAvailable = "Pays"
+    override val countryTitle = "Pays / région"
+    override val countryDesc = "Détermine les canaux Wi-Fi autorisés là où vous êtes"
+    override val countryNote = "Données indicatives issues de WiFiAnalyzer. La réglementation évolue : vérifiez auprès de votre autorité locale."
+    override val noChannelsAllowed = "Aucun canal autorisé"
+    override fun countryName(c: app.signalio.core.util.Country) = c.fr
     override val saveJson = "Enregistrer en JSON"
     override val shareJson = "Partager en JSON"
     override val bestAlternative = "Alternative"

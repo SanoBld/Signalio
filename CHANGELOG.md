@@ -1,6 +1,7 @@
 # Changelog
 
 ## [Unreleased]
+- Canaux autorisés par pays (porté de WiFiAnalyzer) : nouvelle vue « Pays » dans Canaux (2,4 / 5 / 6 GHz par largeur de canal) et réglage du pays dans Analyse.
 - Nouveau logo dans le style Google Workspace (trois bandes bleu / vert / jaune en aplats dégradés, sans ombre) ; icônes Android, desktop (PNG, ICO, ICNS) et fastlane régénérées par `scripts/generate-icons.py`.
 - Réglages › Mon appareil : fabricant, modèle, système, processeur, carte graphique, RAM, stockage, écran, batterie, capacités Wi-Fi (Android), et toutes les cartes réseau (Ethernet, Wi-Fi…) avec état, débit de liaison, MAC, adresses IP et pilote. Boutons Actualiser et Copier/Partager.
 - Bureau : modules `java.management` et `jdk.management` ajoutés au runtime empaqueté pour la lecture de la mémoire.

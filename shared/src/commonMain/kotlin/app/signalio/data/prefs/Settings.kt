@@ -90,6 +90,7 @@ class AppSettings(val store: KeyValueStore = MemoryStore()) {
     val accent = enumPref("accent", Accent.TEAL)
     val font = enumPref("font", FontOption.SYSTEM)
     val language = enumPref("language", AppLanguage.SYSTEM)
+    val countryCode = stringPref("country_code", "FR")
     val signalUnit = enumPref("unit_signal", SignalUnit.DBM)
     val distanceUnit = enumPref("unit_distance", DistanceUnit.METERS)
     val speedUnit = enumPref("unit_speed", SpeedUnit.MBPS)
@@ -132,7 +133,7 @@ class AppSettings(val store: KeyValueStore = MemoryStore()) {
         reduceMotion.reset(); alertEnabled.reset(); alertThreshold.reset(); networkSort.reset(); compactCards.reset(); showVendor.reset(); saveSpeedHistory.reset(); mapStyle.reset()
         themeMode.reset(); language.reset(); themeStyle.reset(); dynamicColor.reset(); pureBlack.reset(); accent.reset(); font.reset()
         signalUnit.reset(); distanceUnit.reset(); speedUnit.reset()
-        scanIntervalSec.reset(); showHidden.reset(); historySize.reset(); defaultBand.reset()
+        scanIntervalSec.reset(); showHidden.reset(); historySize.reset(); defaultBand.reset(); countryCode.reset()
         speedServer.reset(); speedDuration.reset(); customDownloadUrl.reset(); customUploadUrl.reset()
     }
 }

@@ -34,6 +34,7 @@ import app.signalio.data.prefs.AppSettings
 import app.signalio.shared.res.Res
 import app.signalio.shared.res.ic_insert_chart
 import app.signalio.shared.res.ic_list
+import app.signalio.shared.res.ic_location_on
 import app.signalio.shared.res.ic_show_chart
 import app.signalio.ui.components.BandFilterRow
 import app.signalio.ui.components.ExpressiveButtonGroup
@@ -49,6 +50,7 @@ private enum class ChannelView(val icon: DrawableResource) {
     Rating(Res.drawable.ic_list),
     Time(Res.drawable.ic_show_chart),
     Table(Res.drawable.ic_description),
+    Available(Res.drawable.ic_location_on),
 }
 
 @Composable
@@ -62,7 +64,7 @@ fun ChannelsHubScreen(modifier: Modifier = Modifier, prefs: AppSettings = koinIn
             options = ChannelView.entries,
             selected = view,
             onSelect = { view = it },
-            label = { when (it) { ChannelView.Graph -> t.viewGraph; ChannelView.Rating -> t.viewRating; ChannelView.Time -> t.viewTime; ChannelView.Table -> t.viewTable } },
+            label = { when (it) { ChannelView.Graph -> t.viewGraph; ChannelView.Rating -> t.viewRating; ChannelView.Time -> t.viewTime; ChannelView.Table -> t.viewTable; ChannelView.Available -> t.viewAvailable } },
             icon = { it.icon },
             modifier = Modifier.padding(horizontal = 16.dp),
         )
@@ -78,6 +80,7 @@ fun ChannelsHubScreen(modifier: Modifier = Modifier, prefs: AppSettings = koinIn
                 ChannelView.Rating -> ChannelratingScreen(band)
                 ChannelView.Time -> TimegraphScreen()
                 ChannelView.Table -> NetworkTableScreen()
+                ChannelView.Available -> ChannelAvailableScreen()
             }
         }
     }

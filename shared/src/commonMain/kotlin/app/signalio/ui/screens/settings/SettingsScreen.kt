@@ -116,7 +116,7 @@ import org.koin.compose.koinInject
 
 const val APP_VERSION = "0.1.0"
 
-private enum class Dlg { Server, ClearFavorites, Reset }
+private enum class Dlg { Server, ClearFavorites, Reset, Country }
 
 /** Settings pages. [rank] drives the slide direction: deeper pages slide in from the right. */
 private enum class Page(val rank: Int) { Appearance(1), Units(1), Scanning(1), Speed(1), Data(1), Device(1), About(1), Licenses(2) }
@@ -153,7 +153,7 @@ fun SettingsScreen(modifier: Modifier = Modifier, s: AppSettings = koinInject())
             null -> SettingsHub(onOpen = { page = it })
             Page.Appearance -> PageScaffold(t.secAppearance, { page = null }) { AppearancePage(s) }
             Page.Units -> PageScaffold(t.secUnits, { page = null }) { UnitsPage(s) }
-            Page.Scanning -> PageScaffold(t.secScanning, { page = null }) { ScanningPage(s) }
+            Page.Scanning -> PageScaffold(t.secScanning, { page = null }) { ScanningPage(s) { dlg = Dlg.Country } }
             Page.Speed -> PageScaffold(t.secSpeed, { page = null }) { SpeedPage(s, serverId) { dlg = Dlg.Server } }
             Page.Data -> PageScaffold(t.secData, { page = null }) { DataPage(favs.size) { dlg = Dlg.ClearFavorites } }
             Page.Device -> PageScaffold(t.secDevice, { page = null }) { DevicePage() }
@@ -166,6 +166,7 @@ fun SettingsScreen(modifier: Modifier = Modifier, s: AppSettings = koinInject())
 
     when (dlg) {
         Dlg.Server -> SpeedServerPicker(s) { dlg = null }
+        Dlg.Country -> app.signalio.ui.screens.channelgraph.CountryPickerDialog(s.countryCode.value, { s.countryCode.value = it }) { dlg = null }
         Dlg.ClearFavorites -> AlertDialog(
             onDismissRequest = { dlg = null },
             title = { Text(t.clearFavTitle) },
@@ -352,7 +353,7 @@ private fun UnitsPage(s: AppSettings) {
 }
 
 @Composable
-private fun ScanningPage(s: AppSettings) {
+private fun ScanningPage(s: AppSettings, onCountry: () -> Unit) {
     val t = LocalStrings.current
     val interval by s.scanIntervalSec.state.collectAsState()
     val hidden by s.showHidden.state.collectAsState()
@@ -362,6 +363,7 @@ private fun ScanningPage(s: AppSettings) {
     val map by s.mapStyle.state.collectAsState()
     val alertOn by s.alertEnabled.state.collectAsState()
     val alertThr by s.alertThreshold.state.collectAsState()
+    val country by s.countryCode.state.collectAsState()
     SettingsGroup(
         t.secScanning,
         listOf(
@@ -391,6 +393,7 @@ private fun ScanningPage(s: AppSettings) {
             SettingRow(t.historyLength, t.historyLengthDesc, Res.drawable.ic_show_chart, bottom = {
                 ChipChoice(listOf(60, 120, 300, 600), history, { t.samples(it) }) { s.historySize.value = it }
             }),
+            SettingRow(t.countryTitle, t.countryDesc, Res.drawable.ic_location_on, country, onCountry, chevron = true),
             SettingRow(t.defaultBand, t.defaultBandDesc, Res.drawable.ic_insert_chart, bottom = {
                 ExpressiveButtonGroup(listOf(WifiBand.GHZ_2_4, WifiBand.GHZ_5, WifiBand.GHZ_6), band, { s.defaultBand.value = it }, { it.label })
             }),
