@@ -18,12 +18,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -31,6 +26,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import app.signalio.ui.components.ExpressiveButtonGroup
 import app.signalio.ui.i18n.LocalStrings
 import app.signalio.ui.screens.channelrating.ChannelratingScreen
 import app.signalio.ui.screens.timegraph.TimegraphScreen
@@ -42,23 +38,19 @@ fun ChannelsHubScreen(modifier: Modifier = Modifier) {
     var view by remember { mutableStateOf(ChannelView.Graph) }
     val t = LocalStrings.current
     Column(modifier.fillMaxSize(), verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(12.dp)) {
-        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
-            ChannelView.entries.forEachIndexed { i, v ->
-                SegmentedButton(
-                    selected = view == v,
-                    onClick = { view = v },
-                    shape = SegmentedButtonDefaults.itemShape(i, ChannelView.entries.size),
-                ) {
-                    Text(
-                        when (v) {
-                            ChannelView.Graph -> t.viewGraph
-                            ChannelView.Rating -> t.viewRating
-                            ChannelView.Time -> t.viewTime
-                        },
-                    )
+        ExpressiveButtonGroup(
+            options = ChannelView.entries,
+            selected = view,
+            onSelect = { view = it },
+            label = {
+                when (it) {
+                    ChannelView.Graph -> t.viewGraph
+                    ChannelView.Rating -> t.viewRating
+                    ChannelView.Time -> t.viewTime
                 }
-            }
-        }
+            },
+            modifier = Modifier.padding(horizontal = 16.dp),
+        )
         AnimatedContent(view, Modifier.weight(1f), transitionSpec = { fadeIn() togetherWith fadeOut() }, label = "channels") { v ->
             when (v) {
                 ChannelView.Graph -> ChannelgraphScreen()

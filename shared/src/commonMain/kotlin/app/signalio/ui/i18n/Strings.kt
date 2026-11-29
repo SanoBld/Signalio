@@ -189,6 +189,33 @@ interface Strings {
     val secSpeed: String
     val secData: String
     val secAbout: String
+    val back: String
+    val catAppearanceDesc: String
+    val catUnitsDesc: String
+    val catScanningDesc: String
+    val catSpeedDesc: String
+    val catDataDesc: String
+    val catAboutDesc: String
+    val secColors: String
+    val secLook: String
+    val reduceMotion: String
+    val reduceMotionDesc: String
+    val compactCards: String
+    val compactCardsDesc: String
+    val showVendor: String
+    val showVendorDesc: String
+    val saveSpeedHistory: String
+    val saveSpeedHistoryDesc: String
+    val defaultMap: String
+    val defaultMapDesc: String
+    val licensesTitle: String
+    val licensesDesc: String
+    val licensesIntro: String
+    val licenseNoteMetrolist: String
+    val previewTitle: String
+    val previewBody: String
+    val openSourceLibs: String
+    val dataAttribution: String
     val theme: String
     val themeDesc: String
     val dynamicColor: String
@@ -416,6 +443,33 @@ object EnStrings : Strings {
     override val secSpeed = "Speed test"
     override val secData = "Data"
     override val secAbout = "About"
+    override val back = "Back"
+    override val catAppearanceDesc = "Theme, colors, font, language, motion"
+    override val catUnitsDesc = "Signal, distance and speed units"
+    override val catScanningDesc = "Scan interval, history, default band"
+    override val catSpeedDesc = "Server, duration, history"
+    override val catDataDesc = "Favorites and saved data"
+    override val catAboutDesc = "Version, licenses, credits, reset"
+    override val secColors = "Colors"
+    override val secLook = "Look and feel"
+    override val reduceMotion = "Reduce motion"
+    override val reduceMotionDesc = "Calmer, shorter animations"
+    override val compactCards = "Compact network cards"
+    override val compactCardsDesc = "Hide the signal bar and tags on network cards"
+    override val showVendor = "Show manufacturer"
+    override val showVendorDesc = "Show the device vendor tag on network cards"
+    override val saveSpeedHistory = "Save speed test history"
+    override val saveSpeedHistoryDesc = "Keep the last results in the speed test tab"
+    override val defaultMap = "Heatmap background"
+    override val defaultMapDesc = "Map shown behind the heatmap"
+    override val licensesTitle = "Open-source licenses"
+    override val licensesDesc = "Projects, libraries, fonts and data used by Signalio"
+    override val licensesIntro = "Signalio is free software. It is built on the open-source work below; each project keeps its own license."
+    override val licenseNoteMetrolist = "Files derived from Metrolist are GPL-3.0, so Signalio as a whole is distributed under GPL-3.0."
+    override val previewTitle = "Preview"
+    override val previewBody = "Your colors, shapes and font"
+    override val openSourceLibs = "Libraries"
+    override val dataAttribution = "Map data and imagery"
     override val theme = "Theme"
     override val themeDesc = "Light, dark or follow the system"
     override val dynamicColor = "Dynamic color"
@@ -664,6 +718,33 @@ object FrStrings : Strings {
     override val secSpeed = "Test de débit"
     override val secData = "Données"
     override val secAbout = "À propos"
+    override val back = "Retour"
+    override val catAppearanceDesc = "Thème, couleurs, police, langue, animations"
+    override val catUnitsDesc = "Unités de signal, distance et débit"
+    override val catScanningDesc = "Intervalle de scan, historique, bande par défaut"
+    override val catSpeedDesc = "Serveur, durée, historique"
+    override val catDataDesc = "Favoris et données enregistrées"
+    override val catAboutDesc = "Version, licences, crédits, réinitialisation"
+    override val secColors = "Couleurs"
+    override val secLook = "Style et animations"
+    override val reduceMotion = "Réduire les animations"
+    override val reduceMotionDesc = "Animations plus calmes et plus courtes"
+    override val compactCards = "Cartes réseau compactes"
+    override val compactCardsDesc = "Masque la barre de signal et les étiquettes des cartes réseau"
+    override val showVendor = "Afficher le fabricant"
+    override val showVendorDesc = "Affiche l'étiquette du fabricant sur les cartes réseau"
+    override val saveSpeedHistory = "Enregistrer l'historique des tests"
+    override val saveSpeedHistoryDesc = "Garde les derniers résultats dans l'onglet Débit"
+    override val defaultMap = "Fond de la carte thermique"
+    override val defaultMapDesc = "Carte affichée derrière la carte thermique"
+    override val licensesTitle = "Licences open source"
+    override val licensesDesc = "Projets, bibliothèques, polices et données utilisés par Signalio"
+    override val licensesIntro = "Signalio est un logiciel libre. Il repose sur les travaux open source ci-dessous ; chaque projet garde sa propre licence."
+    override val licenseNoteMetrolist = "Les fichiers dérivés de Metrolist sont sous GPL-3.0 : Signalio est donc distribué dans son ensemble sous GPL-3.0."
+    override val previewTitle = "Aperçu"
+    override val previewBody = "Vos couleurs, formes et police"
+    override val openSourceLibs = "Bibliothèques"
+    override val dataAttribution = "Données et imagerie de carte"
     override val theme = "Thème"
     override val themeDesc = "Clair, sombre ou selon le système"
     override val dynamicColor = "Couleurs dynamiques"

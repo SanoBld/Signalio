@@ -17,6 +17,8 @@ import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -26,16 +28,18 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -64,6 +68,8 @@ fun NetworkCard(
     modifier: Modifier = Modifier,
     first: Boolean = true,
     last: Boolean = true,
+    compact: Boolean = false,
+    showVendor: Boolean = true,
 ) {
     val u = LocalUnits.current
     val t = LocalStrings.current
@@ -83,15 +89,23 @@ fun NetworkCard(
         },
         label = "badge",
     )
+    val source = remember { MutableInteractionSource() }
+    val pressed by source.collectIsPressedAsState()
+    val starScale by animateFloatAsState(
+        if (favorite) 1.2f else 1f,
+        spring(dampingRatio = 0.35f, stiffness = Spring.StiffnessMedium),
+        label = "star",
+    )
     Card(
         onClick = onClick,
-        modifier = modifier.fillMaxWidth(),
-        shape = segmentedGroupShape(first, last, false),
+        modifier = modifier.fillMaxWidth().pressScale(source, 0.98f),
+        interactionSource = source,
+        shape = segmentedGroupShape(first, last, pressed),
         colors = CardDefaults.cardColors(containerColor = cs.surfaceContainerHigh),
     ) {
         Column(Modifier.padding(start = 16.dp, top = 14.dp, end = 6.dp, bottom = 14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                Box(Modifier.size(48.dp).clip(CircleShape).background(badge), contentAlignment = Alignment.Center) {
+                Box(Modifier.size(48.dp).clip(ExpressiveShapes.cookie9).background(badge), contentAlignment = Alignment.Center) {
                     SIcon(signalIconFor(strength))
                 }
                 Column(Modifier.weight(1f)) {
@@ -107,19 +121,20 @@ fun NetworkCard(
                         color = cs.onSurfaceVariant,
                     )
                 }
-                IconButton(onFavorite) {
+                IconButton(onFavorite, shapes = IconButtonDefaults.shapes()) {
                     SIcon(
                         if (favorite) Res.drawable.ic_star else Res.drawable.ic_star_outline,
+                        modifier = Modifier.graphicsLayer { scaleX = starScale; scaleY = starScale },
                         tint = if (favorite) cs.tertiary else cs.onSurfaceVariant,
                     )
                 }
             }
-            LinearWavyProgressIndicator(progress = { progress }, modifier = Modifier.fillMaxWidth().padding(end = 10.dp))
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            if (!compact) LinearWavyProgressIndicator(progress = { progress }, modifier = Modifier.fillMaxWidth().padding(end = 10.dp))
+            if (!compact || connected) FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 if (connected) Pill(t.connectedPill, container = cs.primary, content = cs.onPrimary)
                 Pill(n.security.ifBlank { t.unknown })
-                if (n.standard.isNotBlank()) Pill(shortStandard(n.standard))
-                if (n.vendor.isNotBlank()) Pill(n.vendor.take(28), container = cs.surfaceContainerHighest, content = cs.onSurfaceVariant)
+                if (!compact && n.standard.isNotBlank()) Pill(shortStandard(n.standard))
+                if (showVendor && !compact && n.vendor.isNotBlank()) Pill(n.vendor.take(28), container = cs.surfaceContainerHighest, content = cs.onSurfaceVariant)
             }
         }
     }

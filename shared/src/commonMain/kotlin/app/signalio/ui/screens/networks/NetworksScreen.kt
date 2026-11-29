@@ -32,7 +32,6 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ContainedLoadingIndicator
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -51,6 +50,7 @@ import app.signalio.data.prefs.favoriteKey
 import app.signalio.data.repository.ScanRepository
 import app.signalio.domain.analysis.InsightEngine
 import app.signalio.domain.analysis.Severity
+import app.signalio.ui.components.ExpressiveChip
 import app.signalio.ui.components.ConnectionCard
 import app.signalio.ui.components.HeroCard
 import app.signalio.ui.components.NetworkCard
@@ -82,6 +82,8 @@ fun NetworksScreen(
     val connected by state.connected.collectAsState()
     val conn by state.connection.collectAsState()
     val history by repo.history.collectAsState()
+    val compact by settings.compactCards.state.collectAsState()
+    val showVendor by settings.showVendor.state.collectAsState()
     var open by remember { mutableStateOf<String?>(null) }
 
     if (all.isEmpty()) {
@@ -123,10 +125,10 @@ fun NetworksScreen(
             }
             item(key = "filters") {
                 LazyRow(Modifier.padding(bottom = 9.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    item { FilterChip(band == null && !favOnly, { state.setBand(null); state.setFavoritesOnly(false) }, { Text(t.all) }) }
-                    item { FilterChip(favOnly, { state.setFavoritesOnly(!favOnly) }, { Text(t.favorites) }) }
+                    item { ExpressiveChip(band == null && !favOnly, { state.setBand(null); state.setFavoritesOnly(false) }, t.all) }
+                    item { ExpressiveChip(favOnly, { state.setFavoritesOnly(!favOnly) }, t.favorites) }
                     items(listOf(WifiBand.GHZ_2_4, WifiBand.GHZ_5, WifiBand.GHZ_6)) { b ->
-                        FilterChip(band == b, { state.setBand(if (band == b) null else b) }, { Text(b.label) })
+                        ExpressiveChip(band == b, { state.setBand(if (band == b) null else b) }, b.label)
                     }
                 }
             }
@@ -148,6 +150,8 @@ fun NetworksScreen(
                         onFavorite = { settings.toggleFavorite(n) },
                         first = i == 0,
                         last = i == list.lastIndex,
+                        compact = compact,
+                        showVendor = showVendor,
                     )
                 }
             }

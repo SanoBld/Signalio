@@ -19,4 +19,4 @@ Analyseur Wi-Fi moderne en **Kotlin / Compose Multiplatform + Material 3 Express
 JDK 25 requis.
 
 ## Licence
-GPL-3.0-or-later. Voir `LICENSE` et `THIRD_PARTY_LICENSES.md`.
+GPL-3.0 (voir `LICENSE` et `THIRD_PARTY_LICENSES.md` pour le détail des projets réutilisés).

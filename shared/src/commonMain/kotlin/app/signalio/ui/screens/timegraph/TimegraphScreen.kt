@@ -26,7 +26,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -51,6 +50,7 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.signalio.data.repository.ScanRepository
+import app.signalio.ui.components.ExpressiveChip
 import app.signalio.ui.theme.forKey
 import app.signalio.ui.theme.rememberSeriesPalette
 import org.koin.compose.koinInject
@@ -121,11 +121,11 @@ fun TimegraphScreen(modifier: Modifier = Modifier, repo: ScanRepository = koinIn
         }
         LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             items(latest, key = { it.bssid }) { n ->
-                FilterChip(
+                ExpressiveChip(
                     selected = n.bssid !in hidden,
                     onClick = { hidden = if (n.bssid in hidden) hidden - n.bssid else hidden + n.bssid },
-                    label = { Text("${n.ssid.ifBlank { "?" }}  ${n.rssi} dBm") },
-                    leadingIcon = { Box(Modifier.size(10.dp).background(palette.forKey(n.bssid), CircleShape)) },
+                    label = "${n.ssid.ifBlank { "?" }}  ${n.rssi} dBm",
+                    leading = { Box(Modifier.size(10.dp).background(palette.forKey(n.bssid), CircleShape)) },
                 )
             }
         }

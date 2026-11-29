@@ -23,7 +23,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -38,6 +37,7 @@ import app.signalio.data.prefs.AppSettings
 import app.signalio.data.repository.ScanRepository
 import app.signalio.ui.components.BandFilterRow
 import app.signalio.ui.components.ChannelChart
+import app.signalio.ui.components.ExpressiveChip
 import app.signalio.ui.i18n.LocalStrings
 import app.signalio.ui.theme.forKey
 import app.signalio.ui.theme.rememberSeriesPalette
@@ -64,11 +64,11 @@ fun ChannelgraphScreen(modifier: Modifier = Modifier, repo: ScanRepository = koi
         )
         LazyRow(Modifier.padding(bottom = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             items(nets, key = { it.bssid }) { n ->
-                FilterChip(
+                ExpressiveChip(
                     selected = n.bssid == sel,
                     onClick = { sel = if (sel == n.bssid) null else n.bssid },
-                    label = { Text(n.ssid.ifBlank { "?" }) },
-                    leadingIcon = { Box(Modifier.size(10.dp).background(palette.forKey(n.bssid), CircleShape)) },
+                    label = n.ssid.ifBlank { "?" },
+                    leading = { Box(Modifier.size(10.dp).background(palette.forKey(n.bssid), CircleShape)) },
                 )
             }
         }

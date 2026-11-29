@@ -19,6 +19,13 @@ compose.resources {
 
 kotlin {
     jvmToolchain(25)
+    compilerOptions {
+        optIn.addAll(
+            "androidx.compose.material3.ExperimentalMaterial3Api",
+            "androidx.compose.material3.ExperimentalMaterial3ExpressiveApi",
+            "androidx.compose.foundation.layout.ExperimentalLayoutApi",
+        )
+    }
     android {
         namespace = "app.signalio.shared"
         compileSdk { version = release(37) { minorApiLevel = 1 } }
@@ -59,6 +66,7 @@ kotlin {
         androidMain.dependencies {
             implementation(libs.androidx.core.ktx)
             implementation(libs.androidx.work.runtime)
+            implementation(libs.androidx.activity.compose)
             implementation(libs.koin.android)
             implementation(libs.timber)
         }

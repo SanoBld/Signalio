@@ -13,6 +13,8 @@
 package app.signalio.ui.navigation
 
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -68,7 +70,7 @@ fun SignalioNav() {
                 item(
                     selected = t == tab,
                     onClick = { tab = t },
-                    icon = { SIcon(t.icon) },
+                    icon = { NavIcon(t, t == tab) },
                     label = { Text(strings.tab(t)) },
                 )
             }
@@ -113,4 +115,15 @@ fun SignalioNav() {
             }
         }
     }
+}
+
+/** Tab icon that pops with a spring when it becomes selected. */
+@Composable
+private fun NavIcon(t: Tab, selected: Boolean) {
+    val scale by animateFloatAsState(
+        if (selected) 1.18f else 1f,
+        MaterialTheme.motionScheme.fastSpatialSpec(),
+        label = "navIcon",
+    )
+    SIcon(t.icon, modifier = Modifier.graphicsLayer { scaleX = scale; scaleY = scale })
 }

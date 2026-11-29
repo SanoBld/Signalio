@@ -69,6 +69,7 @@ fun SignalioTheme(
     seed: Color = DefaultSeed,
     style: ThemePaletteStyle = ThemePaletteStyle.TONAL_SPOT,
     font: FontOption = FontOption.SYSTEM,
+    reduceMotion: Boolean = false,
     content: @Composable () -> Unit,
 ) {
     val platform = if (dynamic) platformColorScheme(darkTheme) else null
@@ -79,7 +80,7 @@ fun SignalioTheme(
     val family = appFontFamily(font)
     MaterialExpressiveTheme(
         colorScheme = scheme,
-        motionScheme = MotionScheme.expressive(),
+        motionScheme = if (reduceMotion) MotionScheme.standard() else MotionScheme.expressive(),
         shapes = SignalioShapes,
         typography = remember(family) { signalioTypography(family) },
         content = content,

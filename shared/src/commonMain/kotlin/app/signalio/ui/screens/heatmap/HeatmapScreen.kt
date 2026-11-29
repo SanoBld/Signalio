@@ -22,12 +22,6 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.drawscope.DrawScope
@@ -54,11 +48,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.Button
-import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -89,6 +79,13 @@ import app.signalio.data.repository.ScanRepository
 import app.signalio.shared.res.Res
 import app.signalio.shared.res.ic_pause
 import app.signalio.shared.res.ic_play_arrow
+import app.signalio.data.prefs.AppSettings
+import app.signalio.shared.res.ic_map
+import app.signalio.ui.components.ExpressiveButton
+import app.signalio.ui.components.ExpressiveButtonGroup
+import app.signalio.ui.components.ExpressiveChip
+import app.signalio.ui.components.ExpressiveOutlinedButton
+import app.signalio.ui.components.ExpressiveTonalButton
 import app.signalio.ui.components.SIcon
 import app.signalio.ui.i18n.LocalStrings
 import app.signalio.ui.theme.signalColor
@@ -127,6 +124,7 @@ fun HeatmapScreen(
     repo: ScanRepository = koinInject(),
     engine: HeatmapEngine = koinInject(),
     tiles: TileCache = koinInject(),
+    settings: AppSettings = koinInject(),
 ) {
     DisposableEffect(Unit) {
         state.start()
@@ -138,7 +136,7 @@ fun HeatmapScreen(
     val acc by state.accuracy.collectAsState()
     val recording by state.recording.collectAsState()
     val origin by state.origin.collectAsState()
-    var mapStyle by remember { mutableStateOf(MapStyle.OFF) }
+    val mapStyle by settings.mapStyle.state.collectAsState()
     val snap by repo.latest.collectAsState()
     val nets = snap.networks.sortedByDescending { it.rssi }.take(12)
     val active = target ?: nets.firstOrNull()?.bssid
@@ -160,23 +158,26 @@ fun HeatmapScreen(
     Column(modifier.fillMaxSize().padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Text(status, style = MaterialTheme.typography.bodyMedium, color = cs.onSurfaceVariant)
         if (state.location.isSupported) {
-            SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-                listOf(MapStyle.OFF to t.mapOff, MapStyle.PLAN to t.mapPlan, MapStyle.SATELLITE to t.mapSatellite)
-                    .forEachIndexed { i, (st, label) ->
-                        SegmentedButton(
-                            selected = mapStyle == st,
-                            onClick = { mapStyle = st },
-                            shape = SegmentedButtonDefaults.itemShape(i, 3),
-                        ) { Text(label) }
+            ExpressiveButtonGroup(
+                options = MapStyle.entries,
+                selected = mapStyle,
+                onSelect = { settings.mapStyle.value = it },
+                label = {
+                    when (it) {
+                        MapStyle.OFF -> t.mapOff
+                        MapStyle.PLAN -> t.mapPlan
+                        MapStyle.SATELLITE -> t.mapSatellite
                     }
-            }
+                },
+                icon = { if (it == MapStyle.OFF) null else Res.drawable.ic_map },
+            )
             if (mapStyle != MapStyle.OFF && origin == null) {
                 Text(t.mapWaitingFix, style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant)
             }
         }
         LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             items(nets, key = { it.bssid }) { n ->
-                FilterChip(n.bssid == active, { state.select(n.bssid) }, { Text(n.ssid.ifBlank { n.bssid }) })
+                ExpressiveChip(n.bssid == active, { state.select(n.bssid) }, n.ssid.ifBlank { n.bssid })
             }
         }
         Canvas(
@@ -267,16 +268,16 @@ fun HeatmapScreen(
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
             if (gpsOn) {
-                Button({ state.toggleRecording() }, Modifier.weight(1f)) {
+                ExpressiveButton({ state.toggleRecording() }, Modifier.weight(1f)) {
                     SIcon(if (recording) Res.drawable.ic_pause else Res.drawable.ic_play_arrow, size = 20.dp)
                     Text("  " + if (recording) t.pause else t.record)
                 }
-                FilledTonalButton({ state.markHere() }, Modifier.weight(1f), enabled = pos != null) { Text(t.markHere) }
+                ExpressiveTonalButton({ state.markHere() }, Modifier.weight(1f), enabled = pos != null) { Text(t.markHere) }
             }
         }
         Row(Modifier.fillMaxWidth().padding(bottom = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            OutlinedButton({ state.undo() }, Modifier.weight(1f), enabled = points.isNotEmpty()) { Text(t.undo) }
-            OutlinedButton({ state.clear() }, Modifier.weight(1f), enabled = points.isNotEmpty() || pos != null) { Text(t.resetAction) }
+            ExpressiveOutlinedButton({ state.undo() }, Modifier.weight(1f), enabled = points.isNotEmpty()) { Text(t.undo) }
+            ExpressiveOutlinedButton({ state.clear() }, Modifier.weight(1f), enabled = points.isNotEmpty() || pos != null) { Text(t.resetAction) }
         }
     }
 }

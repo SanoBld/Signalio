@@ -78,15 +78,10 @@ fun ConnectionCard(conn: ConnectionInfo?, network: WifiNetwork?, onClick: (() ->
         network?.vendor?.takeIf { it.isNotBlank() }?.let { t.vendor to it },
         conn.bssid.takeIf { it.isNotBlank() }?.let { t.bssid to it },
     )
-    Card(
-        onClick = onClick ?: {},
-        enabled = onClick != null,
+    ExpressiveCard(
         modifier = modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.large,
-        colors = CardDefaults.cardColors(
-            containerColor = cs.primaryContainer, contentColor = cs.onPrimaryContainer,
-            disabledContainerColor = cs.primaryContainer, disabledContentColor = cs.onPrimaryContainer,
-        ),
+        onClick = onClick,
+        colors = CardDefaults.cardColors(containerColor = cs.primaryContainer, contentColor = cs.onPrimaryContainer),
     ) {
         Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {

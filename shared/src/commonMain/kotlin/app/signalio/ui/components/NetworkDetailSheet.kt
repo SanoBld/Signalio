@@ -25,6 +25,7 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
@@ -112,7 +113,7 @@ fun NetworkDetailContent(
                 Text(n.ssid.ifBlank { t.hiddenNetwork }, style = MaterialTheme.typography.headlineSmall)
                 Text(n.bssid, style = MaterialTheme.typography.bodyMedium, color = cs.onSurfaceVariant)
             }
-            IconButton(onFavorite) {
+            IconButton(onFavorite, shapes = IconButtonDefaults.shapes()) {
                 SIcon(
                     if (favorite) Res.drawable.ic_star else Res.drawable.ic_star_outline,
                     tint = if (favorite) cs.tertiary else cs.onSurfaceVariant,

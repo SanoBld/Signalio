@@ -18,7 +18,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import app.signalio.ui.components.ExpressiveTextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -69,13 +69,13 @@ private fun CustomServerDialog(settings: AppSettings, onDismiss: () -> Unit) {
             }
         },
         confirmButton = {
-            TextButton({
+            ExpressiveTextButton({
                 settings.customDownloadUrl.value = down.trim()
                 settings.customUploadUrl.value = up.trim()
                 settings.speedServer.value = "custom"
                 onDismiss()
             }, enabled = down.trim().startsWith("http")) { Text(t.save) }
         },
-        dismissButton = { TextButton(onDismiss) { Text(t.cancel) } },
+        dismissButton = { ExpressiveTextButton(onDismiss) { Text(t.cancel) } },
     )
 }

@@ -14,6 +14,7 @@ package app.signalio.data.prefs
 
 import app.signalio.core.model.WifiBand
 import app.signalio.core.model.WifiNetwork
+import app.signalio.data.map.MapStyle
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.serialization.encodeToString
@@ -95,6 +96,11 @@ class AppSettings(val store: KeyValueStore = MemoryStore()) {
     val showHidden = boolPref("show_hidden", true)
     val historySize = intPref("history_size", 120)
     val defaultBand = enumPref("default_band", WifiBand.GHZ_2_4)
+    val reduceMotion = boolPref("reduce_motion", false)
+    val compactCards = boolPref("compact_cards", false)
+    val showVendor = boolPref("show_vendor", true)
+    val saveSpeedHistory = boolPref("save_speed_history", true)
+    val mapStyle = enumPref("map_style", MapStyle.OFF)
     val speedServer = stringPref("speed_server", "cloudflare")
     val speedDuration = intPref("speed_duration", 8)
     val customDownloadUrl = stringPref("custom_download_url", "")
@@ -119,6 +125,7 @@ class AppSettings(val store: KeyValueStore = MemoryStore()) {
     }
 
     fun resetAll() {
+        reduceMotion.reset(); compactCards.reset(); showVendor.reset(); saveSpeedHistory.reset(); mapStyle.reset()
         themeMode.reset(); language.reset(); themeStyle.reset(); dynamicColor.reset(); pureBlack.reset(); accent.reset(); font.reset()
         signalUnit.reset(); distanceUnit.reset(); speedUnit.reset()
         scanIntervalSec.reset(); showHidden.reset(); historySize.reset(); defaultBand.reset()

@@ -27,13 +27,11 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -43,6 +41,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import app.signalio.shared.res.Res
+import app.signalio.shared.res.ic_chevron_right
 import app.signalio.ui.i18n.LocalStrings
 import org.jetbrains.compose.resources.DrawableResource
 
@@ -55,6 +55,7 @@ class SettingRow(
     val trailing: (@Composable () -> Unit)? = null,
     val bottom: (@Composable () -> Unit)? = null,
     val dense: Boolean = false,
+    val chevron: Boolean = false,
 )
 
 fun ColorScheme.settingsRowContainer(pressed: Boolean): Color =
@@ -63,12 +64,14 @@ fun ColorScheme.settingsRowContainer(pressed: Boolean): Color =
 @Composable
 fun SettingsGroup(title: String, items: List<SettingRow>, modifier: Modifier = Modifier) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(3.dp)) {
-        Text(
-            title,
-            style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.padding(start = 16.dp, bottom = 6.dp),
-        )
+        if (title.isNotBlank()) {
+            Text(
+                title,
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.padding(start = 16.dp, bottom = 6.dp),
+            )
+        }
         items.forEachIndexed { i, item -> SettingsRowView(item, i == 0, i == items.lastIndex) }
     }
 }
@@ -81,7 +84,7 @@ private fun SettingsRowView(item: SettingRow, first: Boolean, last: Boolean) {
     val bg by animateColorAsState(MaterialTheme.colorScheme.settingsRowContainer(pressed), label = "rowBg")
     val cs = MaterialTheme.colorScheme
     Column(
-        Modifier.fillMaxWidth().clip(shape).background(bg)
+        Modifier.fillMaxWidth().pressScale(source, 0.985f).clip(shape).background(bg)
             .then(if (item.onClick != null) Modifier.clickable(source, ripple(), onClick = item.onClick) else Modifier),
     ) {
         Row(
@@ -89,7 +92,7 @@ private fun SettingsRowView(item: SettingRow, first: Boolean, last: Boolean) {
             verticalAlignment = Alignment.CenterVertically,
         ) {
             if (item.icon != null) {
-                Box(Modifier.size(40.dp).clip(CircleShape).background(cs.secondaryContainer), contentAlignment = Alignment.Center) {
+                Box(Modifier.size(44.dp).clip(ExpressiveShapes.cookie9).background(cs.secondaryContainer), contentAlignment = Alignment.Center) {
                     SIcon(item.icon, tint = cs.onSecondaryContainer, size = 22.dp)
                 }
                 Spacer(Modifier.width(16.dp))
@@ -107,6 +110,10 @@ private fun SettingsRowView(item: SettingRow, first: Boolean, last: Boolean) {
             if (item.trailing != null) {
                 Spacer(Modifier.width(12.dp))
                 item.trailing.invoke()
+            }
+            if (item.chevron) {
+                Spacer(Modifier.width(8.dp))
+                SIcon(Res.drawable.ic_chevron_right, tint = cs.onSurfaceVariant)
             }
         }
         if (item.bottom != null) {
@@ -142,6 +149,6 @@ fun <T> ChoiceDialog(
                 }
             }
         },
-        confirmButton = { TextButton(onDismiss) { Text(LocalStrings.current.close) } },
+        confirmButton = { ExpressiveTextButton(onDismiss) { Text(LocalStrings.current.close) } },
     )
 }

@@ -12,7 +12,24 @@
  */
 package app.signalio.ui.screens.speedtest
 
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.width
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.Canvas
@@ -29,7 +46,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -37,7 +53,6 @@ import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -65,8 +80,14 @@ import app.signalio.data.speedtest.SpeedPhase
 import app.signalio.data.speedtest.SpeedState
 import app.signalio.data.speedtest.SpeedTestState
 import app.signalio.shared.res.Res
+import app.signalio.shared.res.ic_arrow_back
 import app.signalio.shared.res.ic_check
-import app.signalio.shared.res.ic_fast_forward
+import app.signalio.shared.res.ic_close
+import app.signalio.shared.res.ic_speed
+import app.signalio.ui.components.ExpressiveButton
+import app.signalio.ui.components.ExpressiveCard
+import app.signalio.ui.components.ExpressiveShapes
+import app.signalio.ui.components.ExpressiveTextButton
 import app.signalio.ui.components.Pill
 import app.signalio.ui.components.SIcon
 import app.signalio.ui.components.SettingRow
@@ -102,20 +123,28 @@ fun SpeedtestScreen(
     val left: @Composable () -> Unit = {
         ServerCard(serverTitle, serverSub, enabled = !running) { picker = true }
         GaugeCard(s, running, u, t)
-        Button(
+        ExpressiveButton(
             onClick = { if (running) test.stop() else test.start() },
-            modifier = Modifier.fillMaxWidth().height(56.dp),
+            modifier = Modifier.fillMaxWidth().height(64.dp),
         ) {
-            SIcon(Res.drawable.ic_fast_forward, size = 22.dp)
-            Text("  " + if (running) t.stopTest else t.startTest, style = MaterialTheme.typography.titleMedium)
+            AnimatedContent(
+                targetState = running,
+                transitionSpec = { (fadeIn() + scaleIn(initialScale = 0.8f)) togetherWith (fadeOut() + scaleOut(targetScale = 0.8f)) },
+                label = "startStop",
+            ) { r ->
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    SIcon(if (r) Res.drawable.ic_close else Res.drawable.ic_speed, size = 24.dp)
+                    Text(if (r) t.stopTest else t.startTest, style = MaterialTheme.typography.titleMedium)
+                }
+            }
         }
     }
     val right: @Composable () -> Unit = {
         MessageCard(s, t)
         if (finishedOk) ResultCard(s, u, t)
-        if (!finishedOk) Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Metric(t.download, u.speed(s.downMbps), Modifier.weight(1f))
-            Metric(t.upload, u.speed(s.upMbps), Modifier.weight(1f))
+        if (!finishedOk) Row(Modifier.height(IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            SpeedMetric(t.download, u.speedNumber(s.downMbps), u.speedUnit(), s.downSamples, down = true, active = s.phase == SpeedPhase.DOWNLOAD, modifier = Modifier.weight(1f).fillMaxHeight())
+            SpeedMetric(t.upload, u.speedNumber(s.upMbps), u.speedUnit(), s.upSamples, down = false, active = s.phase == SpeedPhase.UPLOAD, modifier = Modifier.weight(1f).fillMaxHeight())
         }
         if (!finishedOk) Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Metric(t.ping, s.pingMs?.let { "$it ms" } ?: "-", Modifier.weight(1f))
@@ -149,11 +178,11 @@ fun SpeedtestScreen(
 private fun ServerCard(title: String, sub: String, enabled: Boolean, onClick: () -> Unit) {
     val t = LocalStrings.current
     val cs = MaterialTheme.colorScheme
-    Card(
+    ExpressiveCard(
+        modifier = Modifier.fillMaxWidth(),
         onClick = onClick,
         enabled = enabled,
-        modifier = Modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.large,
+        restingCorner = 24.dp,
         colors = CardDefaults.cardColors(
             containerColor = cs.surfaceContainerHigh,
             disabledContainerColor = cs.surfaceContainerHigh,
@@ -181,14 +210,17 @@ private fun GaugeCard(s: SpeedState, running: Boolean, u: UnitPrefs, t: Strings)
         SpeedPhase.DONE -> maxOf(s.downMbps, s.upMbps)
         else -> 0f
     }
-    Card(
+    ExpressiveCard(
         Modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.extraLarge,
+        restingCorner = 36.dp,
         colors = CardDefaults.cardColors(containerColor = cs.primaryContainer, contentColor = cs.onPrimaryContainer),
     ) {
         Column(Modifier.padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(14.dp)) {
             Stepper(s, t)
-            Gauge(current, u, Modifier.fillMaxWidth(0.62f).aspectRatio(1f))
+            Box(Modifier.fillMaxWidth(0.72f).aspectRatio(1f), contentAlignment = Alignment.Center) {
+                CookieHalo(running, Modifier.fillMaxSize())
+                Gauge(current, running, u, Modifier.fillMaxSize(0.92f))
+            }
             Text(
                 when (s.phase) {
                     SpeedPhase.IDLE -> t.ready
@@ -289,9 +321,9 @@ private fun MessageCard(s: SpeedState, t: Strings) {
         else -> null
     } ?: return
     val isError = s.error != null
-    Card(
+    ExpressiveCard(
         Modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.large,
+        restingCorner = 24.dp,
         colors = CardDefaults.cardColors(
             containerColor = if (isError) cs.errorContainer else cs.surfaceContainerHigh,
             contentColor = if (isError) cs.onErrorContainer else cs.onSurface,
@@ -301,9 +333,9 @@ private fun MessageCard(s: SpeedState, t: Strings) {
 
 @Composable
 private fun Metric(label: String, value: String, modifier: Modifier) {
-    Card(
+    ExpressiveCard(
         modifier,
-        shape = MaterialTheme.shapes.large,
+        restingCorner = 24.dp,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
     ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -361,16 +393,25 @@ private fun HistoryGroup(settings: AppSettings, history: List<app.signalio.data.
             )
         },
     )
-    TextButton({ settings.speedHistory.value = emptyList() }) { Text(t.clearHistory) }
+    ExpressiveTextButton({ settings.speedHistory.value = emptyList() }) { Text(t.clearHistory) }
 }
 
 @Composable
-private fun Gauge(value: Float, u: UnitPrefs, modifier: Modifier) {
+private fun Gauge(value: Float, running: Boolean, u: UnitPrefs, modifier: Modifier) {
     val max = Scale.firstOrNull { it >= value * 1.1f } ?: Scale.last()
     val frac by animateFloatAsState((value / max).coerceIn(0f, 1f), spring(dampingRatio = 0.6f, stiffness = 60f), label = "gauge")
+    val shown by animateFloatAsState(value, spring(dampingRatio = 1f, stiffness = 120f), label = "gaugeValue")
     val cs = MaterialTheme.colorScheme
     val track = cs.onPrimaryContainer.copy(alpha = 0.15f)
     val arc = cs.primary
+    val tick = cs.onPrimaryContainer
+    val glow = if (running) {
+        val t = rememberInfiniteTransition(label = "glow")
+        val a by t.animateFloat(0.15f, 0.45f, infiniteRepeatable(tween(900), RepeatMode.Reverse), label = "glowAlpha")
+        a
+    } else {
+        0.2f
+    }
     Box(modifier, contentAlignment = Alignment.Center) {
         Canvas(Modifier.fillMaxSize()) {
             val w = 26f
@@ -378,10 +419,75 @@ private fun Gauge(value: Float, u: UnitPrefs, modifier: Modifier) {
             val tl = Offset(w / 2, w / 2)
             drawArc(track, 135f, 270f, false, tl, d, style = Stroke(w, cap = StrokeCap.Round))
             drawArc(arc, 135f, 270f * frac, false, tl, d, style = Stroke(w, cap = StrokeCap.Round))
+            // tick marks just inside the arc
+            val ticks = 27
+            val r = size.minDimension / 2f - w - 10f
+            val c = Offset(size.width / 2f, size.height / 2f)
+            for (i in 0..ticks) {
+                val f = i / ticks.toFloat()
+                val ang = (135f + 270f * f) * kotlin.math.PI / 180.0
+                val long = i % 9 == 0
+                val a0 = Offset(c.x + (r * kotlin.math.cos(ang)).toFloat(), c.y + (r * kotlin.math.sin(ang)).toFloat())
+                val r2 = r - if (long) 14f else 8f
+                val a1 = Offset(c.x + (r2 * kotlin.math.cos(ang)).toFloat(), c.y + (r2 * kotlin.math.sin(ang)).toFloat())
+                drawLine(tick.copy(alpha = if (f <= frac) 0.7f else 0.22f), a0, a1, strokeWidth = if (long) 4f else 2.5f, cap = StrokeCap.Round)
+            }
+            // glowing head of the arc
+            val headAng = (135f + 270f * frac) * kotlin.math.PI / 180.0
+            val hr = (size.minDimension - w) / 2f
+            val head = Offset(c.x + (hr * kotlin.math.cos(headAng)).toFloat(), c.y + (hr * kotlin.math.sin(headAng)).toFloat())
+            drawCircle(arc.copy(alpha = glow), w * 1.1f, head)
+            drawCircle(cs.onPrimary, w * 0.28f, head)
         }
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(u.speedNumber(value), style = MaterialTheme.typography.displayMedium)
+            Text(u.speedNumber(shown), style = MaterialTheme.typography.displayMedium)
             Text(u.speedUnit(), style = MaterialTheme.typography.titleMedium)
+        }
+    }
+}
+
+/** Soft cookie-shaped backdrop behind the gauge; it slowly spins while a test is running. */
+@Composable
+private fun CookieHalo(running: Boolean, modifier: Modifier) {
+    val cs = MaterialTheme.colorScheme
+    if (running) {
+        val t = rememberInfiniteTransition(label = "halo")
+        val angle by t.animateFloat(0f, 360f, infiniteRepeatable(tween(16000, easing = LinearEasing)), label = "haloAngle")
+        Box(modifier.graphicsLayer { rotationZ = angle }.clip(ExpressiveShapes.cookie12).background(cs.onPrimaryContainer.copy(alpha = 0.07f)))
+    } else {
+        Box(modifier.clip(ExpressiveShapes.cookie12).background(cs.onPrimaryContainer.copy(alpha = 0.07f)))
+    }
+}
+
+@Composable
+private fun SpeedMetric(
+    label: String,
+    value: String,
+    unit: String,
+    samples: List<Float>,
+    down: Boolean,
+    active: Boolean,
+    modifier: Modifier,
+) {
+    val cs = MaterialTheme.colorScheme
+    val container by animateColorAsState(if (active) cs.secondaryContainer else cs.surfaceContainerHigh, label = "metricBg")
+    val content = if (active) cs.onSecondaryContainer else cs.onSurface
+    ExpressiveCard(modifier, restingCorner = 24.dp, colors = CardDefaults.cardColors(containerColor = container, contentColor = content)) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Box(Modifier.size(28.dp).clip(ExpressiveShapes.cookie6).background(if (active) cs.primary else cs.secondaryContainer), contentAlignment = Alignment.Center) {
+                    SIcon(
+                        Res.drawable.ic_arrow_back,
+                        modifier = Modifier.graphicsLayer { rotationZ = if (down) 270f else 90f },
+                        tint = if (active) cs.onPrimary else cs.onSecondaryContainer,
+                        size = 16.dp,
+                    )
+                }
+                Text(label, style = MaterialTheme.typography.labelLarge)
+            }
+            Text(value, style = MaterialTheme.typography.headlineMedium)
+            Text(unit, style = MaterialTheme.typography.labelMedium, color = content.copy(alpha = 0.7f))
+            if (samples.size > 1) SpeedChart(samples, emptyList(), cs.primary, cs.tertiary, Modifier.fillMaxWidth().height(36.dp))
         }
     }
 }
@@ -398,9 +504,9 @@ private fun BigStat(label: String, value: String, unit: String, modifier: Modifi
 @Composable
 private fun ResultCard(s: SpeedState, u: UnitPrefs, t: Strings) {
     val cs = MaterialTheme.colorScheme
-    Card(
+    ExpressiveCard(
         Modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.extraLarge,
+        restingCorner = 36.dp,
         colors = CardDefaults.cardColors(containerColor = cs.tertiaryContainer, contentColor = cs.onTertiaryContainer),
     ) {
         Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -411,6 +517,7 @@ private fun ResultCard(s: SpeedState, u: UnitPrefs, t: Strings) {
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 val bg = cs.onTertiaryContainer.copy(alpha = 0.12f)
+                Pill(rating(level(s.downMbps, 25f, 100f, 300f), t), container = cs.tertiary, content = cs.onTertiary)
                 s.pingMs?.let { Pill("${t.ping} $it ms", container = bg, content = cs.onTertiaryContainer) }
                 s.jitterMs?.let { Pill("${t.jitter} $it ms", container = bg, content = cs.onTertiaryContainer) }
             }

@@ -45,6 +45,7 @@ fun App(settings: AppSettings = koinInject(), repo: ScanRepository = koinInject(
     val style by settings.themeStyle.state.collectAsState()
     val font by settings.font.state.collectAsState()
     val lang by settings.language.state.collectAsState()
+    val reduceMotion by settings.reduceMotion.state.collectAsState()
     val sUnit by settings.signalUnit.state.collectAsState()
     val dUnit by settings.distanceUnit.state.collectAsState()
     val vUnit by settings.speedUnit.state.collectAsState()
@@ -65,6 +66,6 @@ fun App(settings: AppSettings = koinInject(), repo: ScanRepository = koinInject(
         AppLanguage.SYSTEM -> if (systemPrefersFrench()) FrStrings else EnStrings
     }
     CompositionLocalProvider(LocalUnits provides units, LocalStrings provides strings) {
-        SignalioTheme(dark, dynamic, black, Color(accent.argb), style, font) { SignalioNav() }
+        SignalioTheme(dark, dynamic, black, Color(accent.argb), style, font, reduceMotion) { SignalioNav() }
     }
 }
