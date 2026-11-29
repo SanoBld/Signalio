@@ -55,7 +55,11 @@ import app.signalio.ui.components.ExpressiveCard
 import app.signalio.ui.components.ExpressiveTextButton
 import app.signalio.ui.components.MenuAction
 import app.signalio.ui.components.SettingRow
+<<<<<<< HEAD
 import app.signalio.ui.components.CollapsibleGroup
+=======
+import app.signalio.ui.components.SettingsGroup
+>>>>>>> ddc94ff20a6885060201d3c0d33282ee5b63ea79
 import app.signalio.ui.components.ShareMenuButton
 import app.signalio.ui.i18n.Strings
 
@@ -79,7 +83,11 @@ internal fun SpeedHistory(settings: AppSettings, history: List<SpeedResult>, u: 
             ),
         )
     }
+<<<<<<< HEAD
     app.signalio.ui.components.SettingsGroup(
+=======
+    SettingsGroup(
+>>>>>>> ddc94ff20a6885060201d3c0d33282ee5b63ea79
         "",
         shown.map { r ->
             SettingRow(
@@ -166,9 +174,15 @@ private fun SpeedDetailSheet(r: SpeedResult, u: UnitPrefs, t: Strings, onDismiss
                 if (r.upBytes > 0L) add(SettingRow("${t.upload} - ${t.dataUsed}", value = t.dataSize(r.upBytes), dense = true))
                 if (r.durationMs > 0L) add(SettingRow(t.totalTime, value = "${r.durationMs / 100 / 10.0} s", dense = true))
             }
+<<<<<<< HEAD
             CollapsibleGroup(t.secSpeedDetails, rows)
             if (r.ssid.isNotBlank() || r.bssid.isNotBlank()) {
                 CollapsibleGroup(
+=======
+            SettingsGroup(t.secSpeedDetails, rows)
+            if (r.ssid.isNotBlank() || r.bssid.isNotBlank()) {
+                SettingsGroup(
+>>>>>>> ddc94ff20a6885060201d3c0d33282ee5b63ea79
                     t.connectionAtTest,
                     buildList {
                         if (r.ssid.isNotBlank()) add(SettingRow(t.networkName, value = r.ssid, dense = true))

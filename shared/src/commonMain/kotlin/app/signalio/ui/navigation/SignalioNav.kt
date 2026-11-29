@@ -12,6 +12,7 @@
  */
 package app.signalio.ui.navigation
 
+<<<<<<< HEAD
 import app.signalio.ui.components.ExpressiveShapes
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.text.font.FontWeight
@@ -22,6 +23,8 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.background
+=======
+>>>>>>> ddc94ff20a6885060201d3c0d33282ee5b63ea79
 import app.signalio.ui.theme.fastSpatial
 import app.signalio.ui.theme.LocalReduceMotion
 import androidx.compose.animation.ExitTransition
@@ -77,6 +80,10 @@ private fun maxContentWidth(t: Tab): Dp = when (t) {
 fun SignalioNav() {
     val strings = LocalStrings.current
     var tab by remember { mutableStateOf(Tab.Networks) }
+<<<<<<< HEAD
+=======
+    val scroll = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+>>>>>>> ddc94ff20a6885060201d3c0d33282ee5b63ea79
     val reduce = LocalReduceMotion.current
     NavigationSuiteScaffold(
         navigationSuiteItems = {
@@ -91,8 +98,22 @@ fun SignalioNav() {
         },
     ) {
         Scaffold(
+<<<<<<< HEAD
             modifier = Modifier.fillMaxSize(),
             topBar = { AppHeader(tab) },
+=======
+            modifier = Modifier.fillMaxSize().nestedScroll(scroll.nestedScrollConnection),
+            topBar = {
+                LargeTopAppBar(
+                    title = { Text(strings.tab(tab)) },
+                    scrollBehavior = scroll,
+                    colors = TopAppBarDefaults.topAppBarColors(
+                        containerColor = MaterialTheme.colorScheme.surface,
+                        scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainer,
+                    ),
+                )
+            },
+>>>>>>> ddc94ff20a6885060201d3c0d33282ee5b63ea79
         ) { pad ->
             BoxWithConstraints(Modifier.padding(pad).fillMaxSize()) {
                 val wide = maxWidth >= 840.dp
