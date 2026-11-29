@@ -84,6 +84,7 @@ import app.signalio.shared.res.ic_brightness_low
 import app.signalio.shared.res.ic_check
 import app.signalio.shared.res.ic_color_lens
 import app.signalio.shared.res.ic_description
+import app.signalio.shared.res.ic_devices
 import app.signalio.shared.res.ic_fast_forward
 import app.signalio.shared.res.ic_filter_list
 import app.signalio.shared.res.ic_group
@@ -118,7 +119,7 @@ const val APP_VERSION = "0.1.0"
 private enum class Dlg { Server, ClearFavorites, Reset }
 
 /** Settings pages. [rank] drives the slide direction: deeper pages slide in from the right. */
-private enum class Page(val rank: Int) { Appearance(1), Units(1), Scanning(1), Speed(1), Data(1), About(1), Licenses(2) }
+private enum class Page(val rank: Int) { Appearance(1), Units(1), Scanning(1), Speed(1), Data(1), Device(1), About(1), Licenses(2) }
 
 @Composable
 fun SettingsScreen(modifier: Modifier = Modifier, s: AppSettings = koinInject()) {
@@ -155,6 +156,7 @@ fun SettingsScreen(modifier: Modifier = Modifier, s: AppSettings = koinInject())
             Page.Scanning -> PageScaffold(t.secScanning, { page = null }) { ScanningPage(s) }
             Page.Speed -> PageScaffold(t.secSpeed, { page = null }) { SpeedPage(s, serverId) { dlg = Dlg.Server } }
             Page.Data -> PageScaffold(t.secData, { page = null }) { DataPage(favs.size) { dlg = Dlg.ClearFavorites } }
+            Page.Device -> PageScaffold(t.secDevice, { page = null }) { DevicePage() }
             Page.About -> PageScaffold(t.secAbout, { page = null }) {
                 AboutPage(onLicenses = { page = Page.Licenses }, onReset = { dlg = Dlg.Reset })
             }
@@ -235,6 +237,7 @@ private fun SettingsHub(onOpen: (Page) -> Unit) {
                 SettingRow(t.secScanning, t.catScanningDesc, Res.drawable.ic_network_wifi, onClick = { onOpen(Page.Scanning) }, chevron = true),
                 SettingRow(t.secSpeed, t.catSpeedDesc, Res.drawable.ic_speed, onClick = { onOpen(Page.Speed) }, chevron = true),
                 SettingRow(t.secData, t.catDataDesc, Res.drawable.ic_star, onClick = { onOpen(Page.Data) }, chevron = true),
+                SettingRow(t.secDevice, t.catDeviceDesc, Res.drawable.ic_devices, onClick = { onOpen(Page.Device) }, chevron = true),
                 SettingRow(t.secAbout, t.catAboutDesc, Res.drawable.ic_info_outline, onClick = { onOpen(Page.About) }, chevron = true),
             ),
         )

@@ -39,7 +39,7 @@ compose.desktop {
             description = "Modern Wi-Fi analyzer"
             vendor = "Signalio"
             licenseFile.set(rootProject.file("LICENSE"))
-            modules("java.sql", "jdk.unsupported", "java.prefs")
+            modules("java.sql", "jdk.unsupported", "java.prefs", "java.management", "jdk.management")
             windows {
                 iconFile.set(project.file("src/jvmMain/resources/icons/signalio.ico"))
                 menuGroup = "Signalio"

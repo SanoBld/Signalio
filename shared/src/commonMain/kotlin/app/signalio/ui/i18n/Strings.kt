@@ -14,6 +14,9 @@ package app.signalio.ui.i18n
 
 import androidx.compose.runtime.staticCompositionLocalOf
 import app.signalio.data.prefs.AppLanguage
+import app.signalio.data.device.AdapterType
+import app.signalio.data.device.DeviceField
+import app.signalio.data.device.DeviceSectionKind
 import app.signalio.data.prefs.DistanceUnit
 import app.signalio.data.prefs.FontOption
 import app.signalio.data.prefs.SignalUnit
@@ -73,6 +76,20 @@ interface Strings {
     val noSearchResult: String
     val copied: String
     val exportMenu: String
+    // device
+    val secDevice: String
+    val catDeviceDesc: String
+    val deviceLoading: String
+    val deviceUnavailable: String
+    val deviceShare: String
+    val deviceRefresh: String
+    val networkAdapters: String
+    val noEthernet: String
+    val adapterConnected: String
+    val adapterDisconnected: String
+    fun deviceSection(k: DeviceSectionKind): String
+    fun deviceField(f: DeviceField): String
+    fun adapterType(a: AdapterType): String
     // general
     val tagline: String
     val close: String
@@ -364,6 +381,64 @@ object EnStrings : Strings {
     override val noSearchResult = "No network matches your search"
     override val copied = "Copied"
     override val exportMenu = "Share and export"
+    override val secDevice = "My device"
+    override val catDeviceDesc = "Hardware, system and network cards of this device"
+    override val deviceLoading = "Reading hardware…"
+    override val deviceUnavailable = "Hardware information is not available on this device."
+    override val deviceShare = "Copy or share"
+    override val deviceRefresh = "Refresh"
+    override val networkAdapters = "Network cards"
+    override val noEthernet = "No Ethernet card detected"
+    override val adapterConnected = "Connected"
+    override val adapterDisconnected = "Not connected"
+    override fun deviceSection(k: DeviceSectionKind) = when (k) {
+        DeviceSectionKind.SYSTEM -> "System"
+        DeviceSectionKind.PROCESSOR -> "Processor"
+        DeviceSectionKind.GRAPHICS -> "Graphics"
+        DeviceSectionKind.MEMORY -> "Memory"
+        DeviceSectionKind.STORAGE -> "Storage"
+        DeviceSectionKind.DISPLAY -> "Display"
+        DeviceSectionKind.BATTERY -> "Battery"
+        DeviceSectionKind.NETWORK -> "Wi-Fi capabilities"
+    }
+    override fun deviceField(f: DeviceField) = when (f) {
+        DeviceField.DEVICE -> "Device"
+        DeviceField.MANUFACTURER -> "Manufacturer"
+        DeviceField.MODEL -> "Model"
+        DeviceField.OS -> "Operating system"
+        DeviceField.OS_VERSION -> "Version"
+        DeviceField.ARCHITECTURE -> "Architecture"
+        DeviceField.KERNEL -> "Kernel"
+        DeviceField.HOSTNAME -> "Computer name"
+        DeviceField.SECURITY_PATCH -> "Security patch"
+        DeviceField.BOARD -> "Motherboard"
+        DeviceField.BIOS -> "BIOS / firmware"
+        DeviceField.CPU -> "Processor"
+        DeviceField.CORES -> "Cores"
+        DeviceField.THREADS -> "Threads"
+        DeviceField.MAX_FREQ -> "Max frequency"
+        DeviceField.SOC -> "Chipset"
+        DeviceField.GPU -> "Graphics card"
+        DeviceField.DRIVER -> "Driver"
+        DeviceField.RAM_TOTAL -> "Total RAM"
+        DeviceField.RAM_FREE -> "Available RAM"
+        DeviceField.RESOLUTION -> "Resolution"
+        DeviceField.REFRESH_RATE -> "Refresh rate"
+        DeviceField.DENSITY -> "Density"
+        DeviceField.BATTERY_LEVEL -> "Level"
+        DeviceField.BATTERY_STATE -> "State"
+        DeviceField.BATTERY_TEMP -> "Temperature"
+        DeviceField.BATTERY_TECH -> "Technology"
+        DeviceField.WIFI_STANDARDS -> "Supported standards"
+        DeviceField.WIFI_BANDS -> "Supported bands"
+    }
+    override fun adapterType(a: AdapterType) = when (a) {
+        AdapterType.ETHERNET -> "Ethernet"
+        AdapterType.WIFI -> "Wi-Fi"
+        AdapterType.CELLULAR -> "Cellular"
+        AdapterType.BLUETOOTH -> "Bluetooth"
+        AdapterType.OTHER -> "Other"
+    }
     override val tagline = "Modern Wi-Fi analyzer"
     override val close = "Close"
     override val cancel = "Cancel"
@@ -680,6 +755,64 @@ object FrStrings : Strings {
     override val noSearchResult = "Aucun réseau ne correspond à votre recherche"
     override val copied = "Copié"
     override val exportMenu = "Partager et exporter"
+    override val secDevice = "Mon appareil"
+    override val catDeviceDesc = "Composants, système et cartes réseau de cet appareil"
+    override val deviceLoading = "Lecture du matériel…"
+    override val deviceUnavailable = "Les informations matérielles ne sont pas disponibles sur cet appareil."
+    override val deviceShare = "Copier ou partager"
+    override val deviceRefresh = "Actualiser"
+    override val networkAdapters = "Cartes réseau"
+    override val noEthernet = "Aucune carte Ethernet détectée"
+    override val adapterConnected = "Connectée"
+    override val adapterDisconnected = "Non connectée"
+    override fun deviceSection(k: DeviceSectionKind) = when (k) {
+        DeviceSectionKind.SYSTEM -> "Système"
+        DeviceSectionKind.PROCESSOR -> "Processeur"
+        DeviceSectionKind.GRAPHICS -> "Graphismes"
+        DeviceSectionKind.MEMORY -> "Mémoire"
+        DeviceSectionKind.STORAGE -> "Stockage"
+        DeviceSectionKind.DISPLAY -> "Écran"
+        DeviceSectionKind.BATTERY -> "Batterie"
+        DeviceSectionKind.NETWORK -> "Capacités Wi-Fi"
+    }
+    override fun deviceField(f: DeviceField) = when (f) {
+        DeviceField.DEVICE -> "Appareil"
+        DeviceField.MANUFACTURER -> "Fabricant"
+        DeviceField.MODEL -> "Modèle"
+        DeviceField.OS -> "Système d'exploitation"
+        DeviceField.OS_VERSION -> "Version"
+        DeviceField.ARCHITECTURE -> "Architecture"
+        DeviceField.KERNEL -> "Noyau"
+        DeviceField.HOSTNAME -> "Nom de l'ordinateur"
+        DeviceField.SECURITY_PATCH -> "Correctif de sécurité"
+        DeviceField.BOARD -> "Carte mère"
+        DeviceField.BIOS -> "BIOS / firmware"
+        DeviceField.CPU -> "Processeur"
+        DeviceField.CORES -> "Cœurs"
+        DeviceField.THREADS -> "Threads"
+        DeviceField.MAX_FREQ -> "Fréquence max."
+        DeviceField.SOC -> "Puce"
+        DeviceField.GPU -> "Carte graphique"
+        DeviceField.DRIVER -> "Pilote"
+        DeviceField.RAM_TOTAL -> "RAM totale"
+        DeviceField.RAM_FREE -> "RAM disponible"
+        DeviceField.RESOLUTION -> "Résolution"
+        DeviceField.REFRESH_RATE -> "Fréquence d'affichage"
+        DeviceField.DENSITY -> "Densité"
+        DeviceField.BATTERY_LEVEL -> "Niveau"
+        DeviceField.BATTERY_STATE -> "État"
+        DeviceField.BATTERY_TEMP -> "Température"
+        DeviceField.BATTERY_TECH -> "Technologie"
+        DeviceField.WIFI_STANDARDS -> "Normes prises en charge"
+        DeviceField.WIFI_BANDS -> "Bandes prises en charge"
+    }
+    override fun adapterType(a: AdapterType) = when (a) {
+        AdapterType.ETHERNET -> "Ethernet"
+        AdapterType.WIFI -> "Wi-Fi"
+        AdapterType.CELLULAR -> "Cellulaire"
+        AdapterType.BLUETOOTH -> "Bluetooth"
+        AdapterType.OTHER -> "Autre"
+    }
     override val tagline = "Analyseur Wi-Fi moderne"
     override val close = "Fermer"
     override val cancel = "Annuler"

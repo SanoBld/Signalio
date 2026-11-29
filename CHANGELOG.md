@@ -1,6 +1,9 @@
 # Changelog
 
 ## [Unreleased]
+- Nouveau logo dans le style Google Workspace (trois bandes bleu / vert / jaune en aplats dégradés, sans ombre) ; icônes Android, desktop (PNG, ICO, ICNS) et fastlane régénérées par `scripts/generate-icons.py`.
+- Réglages › Mon appareil : fabricant, modèle, système, processeur, carte graphique, RAM, stockage, écran, batterie, capacités Wi-Fi (Android), et toutes les cartes réseau (Ethernet, Wi-Fi…) avec état, débit de liaison, MAC, adresses IP et pilote. Boutons Actualiser et Copier/Partager.
+- Bureau : modules `java.management` et `jdk.management` ajoutés au runtime empaqueté pour la lecture de la mémoire.
 - Design Material 3 Expressive : boutons et cartes qui se déforment à l'appui, sélecteurs en groupes de boutons connectés (Canaux, fond de carte, unités), chips en boutons à bascule, formes « cookie » sur les icônes.
 - Nouvelles icônes d'onglets : carte (Carte thermique) et compteur de vitesse (Débit).
 - Réglages refondus : accueil par catégories, page Apparence dédiée, pages Unités, Analyse, Débit, Données, À propos, page des licences open source.
