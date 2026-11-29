@@ -67,6 +67,7 @@ fun ChannelsHubScreen(modifier: Modifier = Modifier, prefs: AppSettings = koinIn
             label = { when (it) { ChannelView.Graph -> t.viewGraph; ChannelView.Rating -> t.viewRating; ChannelView.Time -> t.viewTime; ChannelView.Table -> t.viewTable; ChannelView.Available -> t.viewAvailable } },
             icon = { it.icon },
             modifier = Modifier.padding(horizontal = 16.dp),
+            scrollable = !app.signalio.ui.theme.LocalIsWide.current,
         )
         if (view == ChannelView.Graph || view == ChannelView.Rating) BandFilterRow(band, Modifier.padding(horizontal = 16.dp)) { band = it }
         AnimatedContent(

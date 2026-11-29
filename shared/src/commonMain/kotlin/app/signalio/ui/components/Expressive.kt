@@ -26,6 +26,8 @@ import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.foundation.interaction.InteractionSource
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
@@ -156,9 +158,11 @@ fun <T> ExpressiveButtonGroup(
     label: (T) -> String,
     modifier: Modifier = Modifier,
     icon: ((T) -> DrawableResource?)? = null,
+    /** Petits écrans : boutons à largeur naturelle dans une rangée que l'on fait glisser. */
+    scrollable: Boolean = false,
 ) {
     Row(
-        modifier.fillMaxWidth(),
+        if (scrollable) modifier.horizontalScroll(rememberScrollState()) else modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
     ) {
         options.forEachIndexed { i, o ->
@@ -172,7 +176,7 @@ fun <T> ExpressiveButtonGroup(
             ToggleButton(
                 checked = isSelected,
                 onCheckedChange = { onSelect(o) },
-                modifier = Modifier.weight(1f).semantics { role = Role.RadioButton },
+                modifier = (if (scrollable) Modifier else Modifier.weight(1f)).semantics { role = Role.RadioButton },
                 shapes = shapes,
                 contentPadding = ButtonDefaults.ExtraSmallContentPadding,
             ) {
