@@ -41,7 +41,7 @@ class HeatmapState(
     val accuracy = MutableStateFlow<Float?>(null)
     val recording = MutableStateFlow(false)
 
-    private var origin: GeoFix? = null
+    val origin = MutableStateFlow<GeoFix?>(null)
     private var job: Job? = null
 
     fun start() {
@@ -56,7 +56,7 @@ class HeatmapState(
     }
 
     private fun onFix(f: GeoFix) {
-        val o = origin ?: f.also { origin = it }
+        val o = origin.value ?: f.also { origin.value = it }
         val lat0 = o.latitude * PI / 180.0
         val x = ((f.longitude - o.longitude) * 111_320.0 * cos(lat0)).toFloat()
         val y = ((f.latitude - o.latitude) * 110_540.0).toFloat()
@@ -94,7 +94,7 @@ class HeatmapState(
 
     fun clear() {
         points.value = emptyList()
-        origin = null
+        origin.value = null
         position.value = null
         accuracy.value = null
     }

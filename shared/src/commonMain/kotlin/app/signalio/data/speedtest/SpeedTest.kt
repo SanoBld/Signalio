@@ -27,6 +27,17 @@ data class SpeedState(
     val downSamples: List<Float> = emptyList(),
     val upSamples: List<Float> = emptyList(),
     val finishedAtMs: Long = 0L,
+    val pingMinMs: Int? = null,
+    val pingMaxMs: Int? = null,
+    val pingAvgMs: Int? = null,
+    val downPeak: Float = 0f,
+    val upPeak: Float = 0f,
+    val downBytes: Long = 0L,
+    val upBytes: Long = 0L,
+    val durationMs: Long = 0L,
+    val serverHost: String = "",
+    val publicIp: String = "",
+    val serverColo: String = "",
 )
 
 @kotlinx.serialization.Serializable

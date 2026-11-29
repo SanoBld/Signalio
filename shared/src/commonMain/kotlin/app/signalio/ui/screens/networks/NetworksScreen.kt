@@ -169,6 +169,7 @@ fun NetworksScreen(
                             favorite = favoriteKey(sel) in favs,
                             connected = sel.bssid.equals(connected, true),
                             onFavorite = { settings.toggleFavorite(sel) },
+                            onSelectAp = { open = it.bssid },
                         )
                     }
                 } else {
@@ -187,6 +188,7 @@ fun NetworksScreen(
                 connected = sel.bssid.equals(connected, true),
                 onFavorite = { settings.toggleFavorite(sel) },
                 onDismiss = { open = null },
+                onSelectAp = { open = it.bssid },
             )
         }
     }

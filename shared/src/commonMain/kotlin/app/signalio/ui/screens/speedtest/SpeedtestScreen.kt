@@ -67,6 +67,7 @@ import app.signalio.data.speedtest.SpeedTestState
 import app.signalio.shared.res.Res
 import app.signalio.shared.res.ic_check
 import app.signalio.shared.res.ic_fast_forward
+import app.signalio.ui.components.Pill
 import app.signalio.ui.components.SIcon
 import app.signalio.ui.components.SettingRow
 import app.signalio.ui.components.SettingsGroup
@@ -111,15 +112,19 @@ fun SpeedtestScreen(
     }
     val right: @Composable () -> Unit = {
         MessageCard(s, t)
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        if (finishedOk) ResultCard(s, u, t)
+        if (!finishedOk) Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Metric(t.download, u.speed(s.downMbps), Modifier.weight(1f))
             Metric(t.upload, u.speed(s.upMbps), Modifier.weight(1f))
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        if (!finishedOk) Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Metric(t.ping, s.pingMs?.let { "$it ms" } ?: "-", Modifier.weight(1f))
             Metric(t.jitter, s.jitterMs?.let { "$it ms" } ?: "-", Modifier.weight(1f))
         }
-        if (finishedOk) UsageGroup(s, t)
+        if (finishedOk) {
+            DetailsGroup(s, u, t)
+            UsageGroup(s, t)
+        }
         HistoryGroup(settings, history.map { it }, u, t)
     }
 
@@ -379,4 +384,58 @@ private fun Gauge(value: Float, u: UnitPrefs, modifier: Modifier) {
             Text(u.speedUnit(), style = MaterialTheme.typography.titleMedium)
         }
     }
+}
+
+@Composable
+private fun BigStat(label: String, value: String, unit: String, modifier: Modifier) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Text(label, style = MaterialTheme.typography.labelLarge)
+        Text(value, style = MaterialTheme.typography.displaySmall)
+        Text(unit, style = MaterialTheme.typography.titleSmall)
+    }
+}
+
+@Composable
+private fun ResultCard(s: SpeedState, u: UnitPrefs, t: Strings) {
+    val cs = MaterialTheme.colorScheme
+    Card(
+        Modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.extraLarge,
+        colors = CardDefaults.cardColors(containerColor = cs.tertiaryContainer, contentColor = cs.onTertiaryContainer),
+    ) {
+        Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            Text(t.resultTitle, style = MaterialTheme.typography.labelLarge)
+            Row(Modifier.fillMaxWidth()) {
+                BigStat(t.download, u.speedNumber(s.downMbps), u.speedUnit(), Modifier.weight(1f))
+                BigStat(t.upload, if (s.upMbps > 0f) u.speedNumber(s.upMbps) else "-", u.speedUnit(), Modifier.weight(1f))
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                val bg = cs.onTertiaryContainer.copy(alpha = 0.12f)
+                s.pingMs?.let { Pill("${t.ping} $it ms", container = bg, content = cs.onTertiaryContainer) }
+                s.jitterMs?.let { Pill("${t.jitter} $it ms", container = bg, content = cs.onTertiaryContainer) }
+            }
+        }
+    }
+}
+
+@Composable
+private fun DetailsGroup(s: SpeedState, u: UnitPrefs, t: Strings) {
+    val rows = buildList {
+        if (s.serverHost.isNotBlank()) add(SettingRow(t.serverHost, value = s.serverHost, dense = true))
+        if (s.serverColo.isNotBlank()) add(SettingRow(t.serverLocation, value = s.serverColo, dense = true))
+        if (s.publicIp.isNotBlank()) add(SettingRow(t.publicIp, value = s.publicIp, dense = true))
+        s.pingMinMs?.let { add(SettingRow(t.pingMin, value = "$it ms", dense = true)) }
+        s.pingAvgMs?.let { add(SettingRow(t.pingAvg, value = "$it ms", dense = true)) }
+        s.pingMaxMs?.let { add(SettingRow(t.pingMax, value = "$it ms", dense = true)) }
+        add(SettingRow("${t.download} - ${t.avgSpeed}", value = u.speed(s.downMbps), dense = true))
+        add(SettingRow("${t.download} - ${t.peakSpeed}", value = u.speed(s.downPeak), dense = true))
+        add(SettingRow("${t.download} - ${t.dataUsed}", value = t.dataSize(s.downBytes), dense = true))
+        if (s.upBytes > 0L) {
+            add(SettingRow("${t.upload} - ${t.avgSpeed}", value = u.speed(s.upMbps), dense = true))
+            add(SettingRow("${t.upload} - ${t.peakSpeed}", value = u.speed(s.upPeak), dense = true))
+            add(SettingRow("${t.upload} - ${t.dataUsed}", value = t.dataSize(s.upBytes), dense = true))
+        }
+        if (s.durationMs > 0L) add(SettingRow(t.totalTime, value = "${s.durationMs / 100 / 10.0} s", dense = true))
+    }
+    SettingsGroup(t.secSpeedDetails, rows)
 }

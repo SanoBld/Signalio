@@ -53,6 +53,17 @@ class HttpSpeedTest : SpeedTest {
         if (code !in 200..299) throw IOException("The server answered HTTP $code")
     }
 
+    private fun hostOf(url: String): String = runCatching { URL(url).host }.getOrDefault("")
+
+    private fun trace(): Pair<String, String> {
+        val c = open("https://speed.cloudflare.com/cdn-cgi/trace")
+        val text = c.inputStream.bufferedReader().use { it.readText() }
+        c.disconnect()
+        fun field(k: String) = text.lineSequence().firstOrNull { it.startsWith("$k=") }?.substringAfter("=")?.trim().orEmpty()
+        val place = listOf(field("colo"), field("loc")).filter { it.isNotBlank() }.joinToString(", ")
+        return field("ip") to place
+    }
+
     private fun mbps(bytes: Long, ns: Long): Float = (bytes * 8.0 / 1e6 / (ns.coerceAtLeast(1L) / 1e9)).toFloat()
 
     private fun pingOnce(server: SpeedServer): Int {
@@ -65,14 +76,21 @@ class HttpSpeedTest : SpeedTest {
     }
 
     override fun run(server: SpeedServer, durationSec: Int): Flow<SpeedState> = flow {
-        var s = SpeedState(SpeedPhase.PING)
+        val t0 = System.nanoTime()
+        var s = SpeedState(SpeedPhase.PING, serverHost = hostOf(server.downloadUrl))
         emit(s)
         try {
             if (server.downloadUrl.isBlank()) throw IOException("No download URL configured for this server")
             val samples = (1..6).map { pingOnce(server) }.drop(1)
             val sorted = samples.sorted()
             val jitter = if (samples.size > 1) samples.zipWithNext { a, b -> kotlin.math.abs(a - b) }.average().toInt() else 0
-            s = s.copy(phase = SpeedPhase.DOWNLOAD, pingMs = sorted[sorted.size / 2], jitterMs = jitter)
+            s = s.copy(
+                phase = SpeedPhase.DOWNLOAD, pingMs = sorted[sorted.size / 2], jitterMs = jitter,
+                pingMinMs = sorted.first(), pingMaxMs = sorted.last(), pingAvgMs = samples.average().toInt(),
+            )
+            if (s.serverHost.endsWith("cloudflare.com")) {
+                runCatching { trace() }.getOrNull()?.let { (ip, place) -> s = s.copy(publicIp = ip, serverColo = place) }
+            }
             emit(s)
 
             val limitNs = durationSec.coerceIn(3, 30) * 1_000_000_000L
@@ -116,7 +134,7 @@ class HttpSpeedTest : SpeedTest {
                 }
                 conns.forEach { runCatching { it.disconnect() } }
                 conns.clear()
-                s = s.copy(downMbps = mbps(down.get(), System.nanoTime() - start), downSamples = dl.toList())
+                s = s.copy(downMbps = mbps(down.get(), System.nanoTime() - start), downSamples = dl.toList(), downPeak = dl.maxOrNull() ?: 0f, downBytes = down.get())
             }
             if (down.get() == 0L) throw IOException(downFail.get() ?: "No data received from the server")
 
@@ -161,14 +179,14 @@ class HttpSpeedTest : SpeedTest {
                         emit(s.copy(upMbps = v, upSamples = ul.toList()))
                     }
                     conns.forEach { runCatching { it.disconnect() } }
-                    s = s.copy(upMbps = mbps(up.get(), System.nanoTime() - start), upSamples = ul.toList())
+                    s = s.copy(upMbps = mbps(up.get(), System.nanoTime() - start), upSamples = ul.toList(), upPeak = ul.maxOrNull() ?: 0f, upBytes = up.get())
                 }
                 if (up.get() == 0L) {
                     s = s.copy(upMbps = 0f)
                     note = "upload_failed:" + (upFail.get() ?: "refused")
                 }
             }
-            emit(s.copy(phase = SpeedPhase.DONE, note = note, finishedAtMs = System.currentTimeMillis()))
+            emit(s.copy(phase = SpeedPhase.DONE, note = note, finishedAtMs = System.currentTimeMillis(), durationMs = (System.nanoTime() - t0) / 1_000_000L))
         } catch (e: IOException) {
             emit(s.copy(phase = SpeedPhase.DONE, error = e.message ?: "Network error"))
         }

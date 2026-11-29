@@ -21,6 +21,31 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.clipRect
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
+import app.signalio.data.location.GeoFix
+import app.signalio.data.map.MapStyle
+import app.signalio.data.map.TileCache
+import app.signalio.data.map.mapAttribution
+import app.signalio.data.map.tileUrl
+import kotlin.math.PI
+import kotlin.math.atan
+import kotlin.math.cos
+import kotlin.math.ln
+import kotlin.math.roundToInt
+import kotlin.math.sinh
+import kotlin.math.tan
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -101,6 +126,7 @@ fun HeatmapScreen(
     state: HeatmapState = koinInject(),
     repo: ScanRepository = koinInject(),
     engine: HeatmapEngine = koinInject(),
+    tiles: TileCache = koinInject(),
 ) {
     DisposableEffect(Unit) {
         state.start()
@@ -111,6 +137,8 @@ fun HeatmapScreen(
     val pos by state.position.collectAsState()
     val acc by state.accuracy.collectAsState()
     val recording by state.recording.collectAsState()
+    val origin by state.origin.collectAsState()
+    var mapStyle by remember { mutableStateOf(MapStyle.OFF) }
     val snap by repo.latest.collectAsState()
     val nets = snap.networks.sortedByDescending { it.rssi }.take(12)
     val active = target ?: nets.firstOrNull()?.bssid
@@ -131,13 +159,28 @@ fun HeatmapScreen(
     }
     Column(modifier.fillMaxSize().padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Text(status, style = MaterialTheme.typography.bodyMedium, color = cs.onSurfaceVariant)
+        if (state.location.isSupported) {
+            SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+                listOf(MapStyle.OFF to t.mapOff, MapStyle.PLAN to t.mapPlan, MapStyle.SATELLITE to t.mapSatellite)
+                    .forEachIndexed { i, (st, label) ->
+                        SegmentedButton(
+                            selected = mapStyle == st,
+                            onClick = { mapStyle = st },
+                            shape = SegmentedButtonDefaults.itemShape(i, 3),
+                        ) { Text(label) }
+                    }
+            }
+            if (mapStyle != MapStyle.OFF && origin == null) {
+                Text(t.mapWaitingFix, style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant)
+            }
+        }
         LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             items(nets, key = { it.bssid }) { n ->
                 FilterChip(n.bssid == active, { state.select(n.bssid) }, { Text(n.ssid.ifBlank { n.bssid }) })
             }
         }
         Canvas(
-            Modifier.fillMaxWidth().weight(1f).pointerInput(Unit) {
+            Modifier.fillMaxWidth().weight(1f).clip(RoundedCornerShape(28.dp)).pointerInput(Unit) {
                 detectTapGestures { p ->
                     val m = Mapper(boundsNow, size.width.toFloat(), size.height.toFloat())
                     state.addAt(m.mx(p.x), m.my(p.y))
@@ -146,6 +189,9 @@ fun HeatmapScreen(
         ) {
             val m = Mapper(bounds, size.width, size.height)
             drawRoundRect(cs.surfaceContainerLow, size = size, cornerRadius = CornerRadius(28f))
+            val mapOrigin = origin
+            val mapOn = mapStyle != MapStyle.OFF && mapOrigin != null
+            if (mapOn && mapOrigin != null) drawMap(mapStyle, tiles, mapOrigin, m)
             // metric grid
             val steps = listOf(1f, 2f, 5f, 10f, 20f, 50f, 100f)
             val step = steps.firstOrNull { it * m.scale >= 48f } ?: 100f
@@ -173,9 +219,16 @@ fun HeatmapScreen(
                     for (c in 0 until cols) {
                         val i = r * cols + c
                         val fade = (1f - grid.nearest[i] / radius).coerceIn(0.1f, 1f)
-                        drawRect(signalColor(grid.dbm[i]).copy(alpha = 0.8f * fade), Offset(x0 + c * cw, y0 + r * ch), Size(cw + 1f, ch + 1f))
+                        drawRect(signalColor(grid.dbm[i]).copy(alpha = (if (mapOn) 0.6f else 0.8f) * fade), Offset(x0 + c * cw, y0 + r * ch), Size(cw + 1f, ch + 1f))
                     }
                 }
+            }
+            if (mapOn) {
+                val at = measurer.measure(mapAttribution(mapStyle), TextStyle(fontSize = 9.sp, color = Color.Black))
+                val aw = at.size.width.toFloat()
+                val ah = at.size.height.toFloat()
+                drawRect(Color.White.copy(alpha = 0.75f), Offset(size.width - aw - 14f, size.height - ah - 10f), Size(aw + 8f, ah + 4f))
+                drawText(at, topLeft = Offset(size.width - aw - 10f, size.height - ah - 8f))
             }
             // scale bar
             val barPx = step * m.scale
@@ -224,6 +277,51 @@ fun HeatmapScreen(
         Row(Modifier.fillMaxWidth().padding(bottom = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             OutlinedButton({ state.undo() }, Modifier.weight(1f), enabled = points.isNotEmpty()) { Text(t.undo) }
             OutlinedButton({ state.clear() }, Modifier.weight(1f), enabled = points.isNotEmpty() || pos != null) { Text(t.resetAction) }
+        }
+    }
+}
+
+private fun tileLat(y: Int, n: Int): Double = atan(sinh(PI * (1.0 - 2.0 * y / n))) * 180.0 / PI
+
+/** Draws slippy-map tiles behind the heatmap, aligned on the local metric plan around [origin]. */
+private fun DrawScope.drawMap(style: MapStyle, cache: TileCache, origin: GeoFix, m: Mapper) {
+    val latRad = origin.latitude * PI / 180.0
+    val mPerLat = 110_540.0
+    val mPerLon = 111_320.0 * cos(latRad)
+    val z = (ln(156_543.03392 * cos(latRad) * m.scale.toDouble()) / ln(2.0)).roundToInt().coerceIn(3, 19)
+    val n = 1 shl z
+    fun tx(lon: Double) = kotlin.math.floor((lon + 180.0) / 360.0 * n).toInt()
+    fun ty(lat: Double): Int {
+        val r = lat * PI / 180.0
+        return kotlin.math.floor((1.0 - ln(tan(r) + 1.0 / cos(r)) / PI) / 2.0 * n).toInt()
+    }
+    val west = origin.longitude + m.mx(0f) / mPerLon
+    val east = origin.longitude + m.mx(size.width) / mPerLon
+    val north = origin.latitude + m.my(0f) / mPerLat
+    val south = origin.latitude + m.my(size.height) / mPerLat
+    val x0 = tx(west).coerceIn(0, n - 1)
+    val x1 = tx(east).coerceIn(0, n - 1)
+    val y0 = ty(north).coerceIn(0, n - 1)
+    val y1 = ty(south).coerceIn(0, n - 1)
+    if ((x1 - x0 + 1) * (y1 - y0 + 1) > 48) return
+    clipRect(0f, 0f, size.width, size.height) {
+        for (x in x0..x1) {
+            for (y in y0..y1) {
+                val img = cache.get(tileUrl(style, z, x, y)) ?: continue
+                val lonL = x.toDouble() / n * 360.0 - 180.0
+                val lonR = (x + 1).toDouble() / n * 360.0 - 180.0
+                val left = m.px(((lonL - origin.longitude) * mPerLon).toFloat())
+                val right = m.px(((lonR - origin.longitude) * mPerLon).toFloat())
+                val top = m.py(((tileLat(y, n) - origin.latitude) * mPerLat).toFloat())
+                val bottom = m.py(((tileLat(y + 1, n) - origin.latitude) * mPerLat).toFloat())
+                drawImage(
+                    img,
+                    srcOffset = IntOffset.Zero,
+                    srcSize = IntSize(img.width, img.height),
+                    dstOffset = IntOffset(left.roundToInt(), top.roundToInt()),
+                    dstSize = IntSize((right - left).roundToInt() + 1, (bottom - top).roundToInt() + 1),
+                )
+            }
         }
     }
 }

@@ -149,6 +149,37 @@ interface Strings {
     val uploadUrlLabel: String
     fun country(s: String): String
 
+    // detail+
+    val secBands: String
+    val secAccessPoints: String
+    val secSecurityDetails: String
+    val protocol: String
+    val authentication: String
+    val encryption: String
+    val wps: String
+    val yes: String
+    val no: String
+    val thisAp: String
+    val bandsUsed: String
+    // speed+
+    val secSpeedDetails: String
+    val serverHost: String
+    val publicIp: String
+    val serverLocation: String
+    val pingMin: String
+    val pingAvg: String
+    val pingMax: String
+    val avgSpeed: String
+    val peakSpeed: String
+    val dataUsed: String
+    val totalTime: String
+    fun dataSize(bytes: Long): String
+    // heatmap+
+    val mapOff: String
+    val mapPlan: String
+    val mapSatellite: String
+    val mapWaitingFix: String
+
     // settings
     val language: String
     val languageDesc: String
@@ -350,6 +381,33 @@ object EnStrings : Strings {
     override val uploadUrlLabel = "Upload URL (optional)"
     override fun country(s: String) = s
 
+    override val secBands = "Bands used"
+    override val secAccessPoints = "Access points"
+    override val secSecurityDetails = "Security details"
+    override val protocol = "Protocol"
+    override val authentication = "Authentication"
+    override val encryption = "Encryption"
+    override val wps = "WPS"
+    override val yes = "Yes"
+    override val no = "No"
+    override val thisAp = "This access point"
+    override val bandsUsed = "Bands used"
+    override val secSpeedDetails = "Details"
+    override val serverHost = "Server host"
+    override val publicIp = "Your public IP"
+    override val serverLocation = "Server location"
+    override val pingMin = "Ping - minimum"
+    override val pingAvg = "Ping - average"
+    override val pingMax = "Ping - maximum"
+    override val avgSpeed = "average"
+    override val peakSpeed = "peak"
+    override val dataUsed = "data used"
+    override val totalTime = "Total time"
+    override fun dataSize(bytes: Long) = if (bytes >= 1_000_000_000L) "${(bytes / 1e8).toFloat().div(10f).r1()} GB" else "${(bytes / 1e6).toFloat().r1()} MB"
+    override val mapOff = "No map"
+    override val mapPlan = "Plan"
+    override val mapSatellite = "Satellite"
+    override val mapWaitingFix = "The map appears once a GPS position is available."
     override val language = "Language"
     override val languageDesc = "Language of the app"
     override val secAppearance = "Appearance"
@@ -571,6 +629,33 @@ object FrStrings : Strings {
         else -> s
     }
 
+    override val secBands = "Bandes utilisées"
+    override val secAccessPoints = "Points d'accès"
+    override val secSecurityDetails = "Détails de sécurité"
+    override val protocol = "Protocole"
+    override val authentication = "Authentification"
+    override val encryption = "Chiffrement"
+    override val wps = "WPS"
+    override val yes = "Oui"
+    override val no = "Non"
+    override val thisAp = "Ce point d'accès"
+    override val bandsUsed = "Bandes utilisées"
+    override val secSpeedDetails = "Détails"
+    override val serverHost = "Hôte du serveur"
+    override val publicIp = "Votre IP publique"
+    override val serverLocation = "Emplacement du serveur"
+    override val pingMin = "Ping - minimum"
+    override val pingAvg = "Ping - moyen"
+    override val pingMax = "Ping - maximum"
+    override val avgSpeed = "moyenne"
+    override val peakSpeed = "pic"
+    override val dataUsed = "données utilisées"
+    override val totalTime = "Durée totale"
+    override fun dataSize(bytes: Long) = if (bytes >= 1_000_000_000L) "${(bytes / 1e8).toFloat().div(10f).r1().replace('.', ',')} Go" else "${(bytes / 1e6).toFloat().r1().replace('.', ',')} Mo"
+    override val mapOff = "Sans carte"
+    override val mapPlan = "Plan"
+    override val mapSatellite = "Satellite"
+    override val mapWaitingFix = "La carte s'affiche dès qu'une position GPS est disponible."
     override val language = "Langue"
     override val languageDesc = "Langue de l'application"
     override val secAppearance = "Apparence"

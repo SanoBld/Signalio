@@ -28,7 +28,7 @@ import app.signalio.data.prefs.ThemePaletteStyle
 import com.materialkolor.PaletteStyle
 import com.materialkolor.material3.dynamicColorScheme
 
-private val DefaultSeed = Color(0xFF4FD1C5)
+private val DefaultSeed = Color(0xFF14B8A6)
 
 private val SignalioShapes = Shapes(
     extraSmall = RoundedCornerShape(8.dp),
@@ -38,7 +38,7 @@ private val SignalioShapes = Shapes(
     extraLarge = RoundedCornerShape(36.dp),
 )
 
-private fun ThemePaletteStyle.toKolor(): PaletteStyle = when (this) {
+internal fun ThemePaletteStyle.toKolor(): PaletteStyle = when (this) {
     ThemePaletteStyle.TONAL_SPOT -> PaletteStyle.TonalSpot
     ThemePaletteStyle.VIBRANT -> PaletteStyle.Vibrant
     ThemePaletteStyle.EXPRESSIVE -> PaletteStyle.Expressive

@@ -37,16 +37,18 @@ enum class DistanceUnit(val label: String) { METERS("Meters"), FEET("Feet") }
 enum class SpeedUnit(val label: String) { MBPS("Megabits per second (Mbps)"), MBYTES("Megabytes per second (MB/s)") }
 
 enum class Accent(val label: String, val argb: Long) {
-    TEAL("Teal", 0xFF4FD1C5),
-    BLUE("Blue", 0xFF4C8DF6),
-    INDIGO("Indigo", 0xFF5C6BC0),
-    PURPLE("Purple", 0xFF9C6BFF),
-    PINK("Pink", 0xFFFF6FA5),
-    RED("Red", 0xFFEF5350),
-    ORANGE("Orange", 0xFFFF9A3D),
-    YELLOW("Yellow", 0xFFFFCA28),
-    GREEN("Green", 0xFF7BD66B),
-    GRAY("Gray", 0xFF90A4AE),
+    TEAL("Teal", 0xFF14B8A6),
+    OCEAN("Ocean", 0xFF2D7FF9),
+    INDIGO("Indigo", 0xFF5A64E8),
+    VIOLET("Violet", 0xFF8B5CF6),
+    ROSE("Rose", 0xFFEC4899),
+    CORAL("Coral", 0xFFFF6B5E),
+    ORANGE("Orange", 0xFFFF8A1F),
+    SUN("Sun", 0xFFF5B800),
+    LIME("Lime", 0xFF84CC16),
+    FOREST("Forest", 0xFF2E9E5B),
+    MINT("Mint", 0xFF34D3A0),
+    SLATE("Slate", 0xFF64748B),
 }
 
 /** A persisted setting exposed as a StateFlow. */

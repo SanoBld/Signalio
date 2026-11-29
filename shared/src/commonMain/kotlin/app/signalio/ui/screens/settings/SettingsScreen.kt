@@ -12,7 +12,14 @@
  */
 package app.signalio.ui.screens.settings
 
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.luminance
+import app.signalio.ui.theme.toKolor
+import com.materialkolor.material3.dynamicColorScheme
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -119,7 +126,7 @@ fun SettingsScreen(modifier: Modifier = Modifier, s: AppSettings = koinInject())
                 SettingRow(t.paletteStyle, t.paletteStyleDesc, Res.drawable.ic_color_lens, t.paletteLabel(style), { dlg = Dlg.Style }),
                 SettingRow(
                     t.accentColor, t.accentDesc, Res.drawable.ic_color_lens,
-                    bottom = { AccentPicker(accent) { s.accent.value = it } },
+                    bottom = { AccentPicker(accent, style) { s.accent.value = it } },
                 ),
                 SettingRow(
                     t.pureBlack, t.pureBlackDesc, Res.drawable.ic_brightness_low,
@@ -218,17 +225,24 @@ fun SettingsScreen(modifier: Modifier = Modifier, s: AppSettings = koinInject())
 }
 
 @Composable
-private fun AccentPicker(selected: Accent, onSelect: (Accent) -> Unit) {
-    LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+private fun AccentPicker(selected: Accent, style: ThemePaletteStyle, onSelect: (Accent) -> Unit) {
+    val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
+    LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         items(Accent.entries) { a ->
             val on = a == selected
+            val scheme = remember(a, style, dark) { dynamicColorScheme(seedColor = Color(a.argb), isDark = dark, style = style.toKolor()) }
             Box(
-                Modifier.size(40.dp).clip(CircleShape).background(Color(a.argb))
+                Modifier.size(48.dp).clip(CircleShape)
                     .then(if (on) Modifier.border(3.dp, MaterialTheme.colorScheme.onSurface, CircleShape) else Modifier)
                     .clickable { onSelect(a) },
                 contentAlignment = Alignment.Center,
             ) {
-                if (on) SIcon(Res.drawable.ic_check, tint = Color.White, size = 20.dp)
+                Canvas(Modifier.fillMaxSize().padding(if (on) 4.dp else 0.dp).clip(CircleShape)) {
+                    drawRect(scheme.primary, Offset.Zero, Size(size.width / 2f, size.height))
+                    drawRect(scheme.tertiary, Offset(size.width / 2f, 0f), Size(size.width / 2f, size.height / 2f))
+                    drawRect(scheme.secondary, Offset(size.width / 2f, size.height / 2f), Size(size.width / 2f, size.height / 2f))
+                }
+                if (on) SIcon(Res.drawable.ic_check, tint = scheme.onPrimary, size = 20.dp)
             }
         }
     }

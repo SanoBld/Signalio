@@ -20,6 +20,8 @@ import androidx.compose.ui.window.rememberWindowState
 import app.signalio.App
 import app.signalio.core.di.appModule
 import app.signalio.data.location.LocationProvider
+import app.signalio.data.map.HttpTileFetcher
+import app.signalio.data.map.TileFetcher
 import app.signalio.data.location.NoLocationProvider
 import app.signalio.data.prefs.KeyValueStore
 import app.signalio.data.prefs.PreferencesStore
@@ -39,6 +41,7 @@ fun main() {
                 single<SpeedTest> { HttpSpeedTest() }
                 single<KeyValueStore> { PreferencesStore() }
                 single<LocationProvider> { NoLocationProvider() }
+                single<TileFetcher> { HttpTileFetcher() }
             },
         )
     }

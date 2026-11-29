@@ -38,6 +38,7 @@ import app.signalio.core.model.SignalStrength
 import app.signalio.core.model.WifiBand
 import app.signalio.core.model.WifiNetwork
 import app.signalio.core.util.Rssi
+import app.signalio.core.util.parseCapabilities
 import app.signalio.core.util.distance
 import app.signalio.core.util.estimateDistanceMeters
 import app.signalio.core.util.formatClock
@@ -69,10 +70,11 @@ fun NetworkDetailSheet(
     connected: Boolean,
     onFavorite: () -> Unit,
     onDismiss: () -> Unit,
+    onSelectAp: (WifiNetwork) -> Unit = {},
 ) {
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
         Box(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 16.dp).padding(bottom = 32.dp)) {
-            NetworkDetailContent(n, all, history, favorite, connected, onFavorite)
+            NetworkDetailContent(n, all, history, favorite, connected, onFavorite, onSelectAp = onSelectAp)
         }
     }
 }
@@ -86,6 +88,7 @@ fun NetworkDetailContent(
     connected: Boolean,
     onFavorite: () -> Unit,
     modifier: Modifier = Modifier,
+    onSelectAp: (WifiNetwork) -> Unit = {},
 ) {
     val u = LocalUnits.current
     val t = LocalStrings.current
@@ -98,6 +101,9 @@ fun NetworkDetailContent(
     val reach = if (n.band == WifiBand.GHZ_2_4) 4 else 0
     val overlapping = all.count { it.bssid != n.bssid && it.band == n.band && abs(it.channel - n.channel) <= reach }
     val sameName = if (n.ssid.isBlank()) 0 else all.count { it.ssid == n.ssid }
+    val sameNet = if (n.ssid.isBlank()) listOf(n) else all.filter { it.ssid == n.ssid }.ifEmpty { listOf(n) }
+    val byBand = sameNet.groupBy { it.band }.toList().sortedBy { it.first.ordinal }
+    val sec = parseCapabilities(n.capabilities)
     val series = history.map { snap -> snap.networks.firstOrNull { it.bssid == n.bssid }?.rssi }
 
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(20.dp)) {
@@ -119,6 +125,22 @@ fun NetworkDetailContent(
             Pill(qualityLabel(strength, t))
             Pill(n.band.label)
         }
+        SettingsGroup(
+            t.secBands,
+            byBand.map { (b, list) ->
+                val best = list.maxByOrNull { it.rssi } ?: n
+                SettingRow(
+                    title = b.label,
+                    description = listOf(
+                        "${t.channelShort} ${best.channel}",
+                        "${best.width.mhz} MHz",
+                        shortStandard(best.standard),
+                        t.apCount(list.size),
+                    ).filter { it.isNotBlank() }.joinToString(" - "),
+                    value = "${best.rssi} dBm",
+                )
+            },
+        )
         Card(
             Modifier.fillMaxWidth(),
             shape = MaterialTheme.shapes.large,
@@ -147,6 +169,17 @@ fun NetworkDetailContent(
                 SettingRow(t.apsSameName, value = "$sameName", dense = true),
             ),
         )
+        if (n.capabilities.isNotBlank()) {
+            SettingsGroup(
+                t.secSecurityDetails,
+                listOf(
+                    SettingRow(t.protocol, value = sec.protocols.joinToString(", ").ifBlank { n.security }, dense = true),
+                    SettingRow(t.authentication, value = sec.auth.joinToString(", ").ifBlank { "-" }, dense = true),
+                    SettingRow(t.encryption, value = sec.ciphers.joinToString(", ").ifBlank { "-" }, dense = true),
+                    SettingRow(t.wps, value = if (sec.wps) t.yes else t.no, dense = true),
+                ),
+            )
+        }
         SettingsGroup(
             t.secChannel,
             listOf(
@@ -160,5 +193,20 @@ fun NetworkDetailContent(
                 SettingRow(t.overlapping, value = "$overlapping", dense = true),
             ),
         )
+        if (sameNet.size > 1) {
+            SettingsGroup(
+                t.secAccessPoints,
+                sameNet.sortedByDescending { it.rssi }.map { ap ->
+                    val me = ap.bssid == n.bssid
+                    SettingRow(
+                        title = ap.bssid + if (me) "  (${t.thisAp})" else "",
+                        description = listOf(ap.band.label, "${t.channelShort} ${ap.channel}", "${ap.width.mhz} MHz", ap.vendor)
+                            .filter { it.isNotBlank() }.joinToString(" - "),
+                        value = "${ap.rssi} dBm",
+                        onClick = if (me) null else ({ onSelectAp(ap) }),
+                    )
+                },
+            )
+        }
     }
 }
