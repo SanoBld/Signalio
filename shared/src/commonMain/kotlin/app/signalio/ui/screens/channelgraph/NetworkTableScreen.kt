@@ -48,10 +48,10 @@ fun NetworkTableScreen(modifier: Modifier = Modifier, repo: ScanRepository = koi
     val nets = snap.networks.sortedByDescending { it.rssi }
     val total = Widths.sum().dp
     val header = listOf(t.networkName, "BSSID", t.band, t.channelShort, "MHz", t.width, "dBm", t.security, "Wi-Fi", t.vendor)
-    Column(modifier.fillMaxSize().padding(horizontal = 16.dp).padding(bottom = 12.dp).clip(MaterialTheme.shapes.large).background(cs.surfaceContainerLow)) {
+    Column(modifier.fillMaxSize().padding(horizontal = 16.dp).padding(bottom = 12.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(10.dp)).background(cs.surfaceContainerLow)) {
         Column(Modifier.horizontalScroll(rememberScrollState())) {
             Row(Modifier.width(total).background(cs.secondaryContainer)) {
-                header.forEachIndexed { i, h -> Cell(h, Widths[i], bold = true, color = cs.onSecondaryContainer) }
+                header.forEachIndexed { i, h -> Cell(h, Widths[i], bold = true, color = cs.onSecondaryContainer, first = i == 0, last = i == Widths.lastIndex) }
             }
             LazyColumn(Modifier.width(total)) {
                 itemsIndexed(nets, key = { _, n -> n.bssid }) { idx, n ->
@@ -60,7 +60,7 @@ fun NetworkTableScreen(modifier: Modifier = Modifier, repo: ScanRepository = koi
                         "${n.width.mhz}", "${n.rssi}", n.security.ifBlank { "-" }, shortStandard(n.standard).ifBlank { "-" }, n.vendor.ifBlank { "-" },
                     )
                     Row(Modifier.width(total).background(if (idx % 2 == 0) cs.surfaceContainerLow else cs.surfaceContainer)) {
-                        cells.forEachIndexed { i, c -> Cell(c, Widths[i], color = cs.onSurface) }
+                        cells.forEachIndexed { i, c -> Cell(c, Widths[i], color = cs.onSurface, first = i == 0, last = i == Widths.lastIndex) }
                     }
                 }
             }
@@ -69,10 +69,11 @@ fun NetworkTableScreen(modifier: Modifier = Modifier, repo: ScanRepository = koi
 }
 
 @Composable
-private fun Cell(text: String, w: Int, bold: Boolean = false, color: androidx.compose.ui.graphics.Color) {
+private fun Cell(text: String, w: Int, bold: Boolean = false, color: androidx.compose.ui.graphics.Color, first: Boolean = false, last: Boolean = false) {
     Text(
         text,
-        Modifier.width(w.dp).padding(horizontal = 8.dp, vertical = 9.dp),
+        Modifier.width((w + (if (first) 8 else 0) + (if (last) 8 else 0)).dp)
+            .padding(start = if (first) 16.dp else 8.dp, end = if (last) 16.dp else 8.dp, top = 9.dp, bottom = 9.dp),
         style = MaterialTheme.typography.labelMedium,
         fontWeight = if (bold) FontWeight.Bold else null,
         color = color,

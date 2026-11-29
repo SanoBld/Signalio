@@ -26,6 +26,13 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.Icon
+import app.signalio.core.util.PlatformKind
+import app.signalio.core.util.currentPlatform
+import app.signalio.shared.res.ic_info_outline
+import org.jetbrains.compose.resources.painterResource
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -64,6 +71,13 @@ internal fun DevicePage() {
     var info by remember { mutableStateOf<DeviceInfo?>(null) }
     var reload by remember { mutableStateOf(0) }
     val share = rememberShareActions()
+    var macInfo by remember { mutableStateOf(false) }
+    if (macInfo) AlertDialog(
+        onDismissRequest = { macInfo = false },
+        title = { Text(t.macInfoTitle) },
+        text = { Text(t.macInfoBody) },
+        confirmButton = { ExpressiveTextButton({ macInfo = false }) { Text(t.close) } },
+    )
 
     LaunchedEffect(reload) {
         info = null
@@ -102,7 +116,7 @@ internal fun DevicePage() {
         ExpressiveTextButton({
             share.shareText(
                 t.secDevice,
-                data.toPlainText({ t.deviceSection(it.kind) }, { it.name ?: it.field?.let(t::deviceField).orEmpty() }, t::adapterType) { if (it) t.adapterConnected else t.adapterDisconnected },
+                data.toPlainText({ t.deviceSection(it.kind) }, { (it.name ?: it.field?.let(t::deviceField).orEmpty()) }, t::adapterType) { if (it) t.adapterConnected else t.adapterDisconnected },
             )
         }) { SIcon(Res.drawable.ic_share, size = 18.dp); Text(t.deviceShare, Modifier.padding(start = 8.dp)) }
     }
@@ -111,15 +125,15 @@ internal fun DevicePage() {
     SettingsGroup(
         t.networkAdapters,
         if (data.adapters.isEmpty()) listOf(SettingRow(t.noEthernet, icon = Res.drawable.ic_devices, dense = true))
-        else data.adapters.map { adapterRow(it) } + if (data.adapters.none { it.type == AdapterType.ETHERNET }) {
+        else data.adapters.map { adapterRow(it) { macInfo = true } } + if (data.adapters.none { it.type == AdapterType.ETHERNET }) {
             listOf(SettingRow(t.noEthernet, icon = Res.drawable.ic_devices, dense = true))
         } else emptyList(),
     )
 
-    data.sections.filter { it.items.isNotEmpty() }.forEach { sec ->
+    data.sections.filter { it.items.isNotEmpty() }.sortedBy { if (it.kind == DeviceSectionKind.NETWORK) 0 else 1 }.forEach { sec ->
         SettingsGroup(
             t.deviceSection(sec.kind),
-            sec.items.map { SettingRow(it.name ?: it.field?.let(t::deviceField).orEmpty(), it.value, sectionIcon(sec.kind)) },
+            sec.items.map { SettingRow(it.name ?: it.field?.let(t::deviceField).orEmpty(), t.deviceValue(it.value), sectionIcon(sec.kind)) },
         )
     }
 }
@@ -127,13 +141,13 @@ internal fun DevicePage() {
 private fun sectionIcon(k: DeviceSectionKind) = if (k == DeviceSectionKind.NETWORK) Res.drawable.ic_network_wifi else Res.drawable.ic_devices
 
 @Composable
-private fun adapterRow(a: NetworkAdapter): SettingRow {
+private fun adapterRow(a: NetworkAdapter, onMacInfo: () -> Unit): SettingRow {
     val t = LocalStrings.current
     val state = if (a.connected) t.adapterConnected else t.adapterDisconnected
     val lines = buildList {
         if (a.description.isNotBlank() && a.description != a.name) add(a.description)
         if (a.speed.isNotBlank()) add(a.speed)
-        if (a.mac.isNotBlank()) add("MAC ${a.mac}")
+        if (a.mac.isNotBlank()) add("MAC ${a.mac}") else if (currentPlatform == PlatformKind.ANDROID) add(t.macUnavailable)
         if (a.addresses.isNotEmpty()) add(a.addresses.joinToString("  ·  "))
         if (a.driver.isNotBlank()) add("${t.deviceField(DeviceField.DRIVER)} ${a.driver}")
         addAll(a.extra)
@@ -143,5 +157,8 @@ private fun adapterRow(a: NetworkAdapter): SettingRow {
         description = lines.joinToString("\n").ifBlank { null },
         icon = if (a.type == AdapterType.WIFI) Res.drawable.ic_network_wifi else Res.drawable.ic_devices,
         value = "${t.adapterType(a.type)} · $state",
+        trailing = if (a.mac.isBlank() && currentPlatform == PlatformKind.ANDROID) ({
+            IconButton(onMacInfo) { Icon(painterResource(Res.drawable.ic_info_outline), contentDescription = t.macInfoTitle) }
+        }) else null,
     )
 }

@@ -87,6 +87,10 @@ interface Strings {
     val noEthernet: String
     val adapterConnected: String
     val adapterDisconnected: String
+    val macUnavailable: String
+    val macInfoTitle: String
+    val macInfoBody: String
+    fun deviceValue(v: String): String
     fun deviceSection(k: DeviceSectionKind): String
     fun deviceField(f: DeviceField): String
     fun adapterType(a: AdapterType): String
@@ -391,6 +395,13 @@ object EnStrings : Strings {
     override val noEthernet = "No Ethernet card detected"
     override val adapterConnected = "Connected"
     override val adapterDisconnected = "Not connected"
+    override val macUnavailable = "MAC address hidden by Android"
+    override val macInfoTitle = "Why is the MAC address hidden?"
+    override val macInfoBody = "Since Android 10, the system hides the hardware MAC address from apps, and no permission can unlock it. Android also uses a different, private MAC address for each Wi-Fi network. You can see the one used for a network in Settings › Wi-Fi › your network › Advanced › Privacy / MAC address type."
+    override fun deviceValue(v: String) = when (v) {
+        "Charging" -> "Charging"; "Discharging" -> "Discharging"; "Full" -> "Full"; "Not charging" -> "Not charging"
+        "Supported" -> "Supported"; "Not supported" -> "Not supported"; else -> v
+    }
     override fun deviceSection(k: DeviceSectionKind) = when (k) {
         DeviceSectionKind.SYSTEM -> "System"
         DeviceSectionKind.PROCESSOR -> "Processor"
@@ -431,6 +442,10 @@ object EnStrings : Strings {
         DeviceField.BATTERY_TECH -> "Technology"
         DeviceField.WIFI_STANDARDS -> "Supported standards"
         DeviceField.WIFI_BANDS -> "Supported bands"
+        DeviceField.WIFI_CURRENT -> "Current connection"
+        DeviceField.WIFI_LINK -> "Link speed"
+        DeviceField.WIFI_FEATURES -> "Wi-Fi features"
+        DeviceField.CELLULAR -> "Cellular (4G/5G)"
     }
     override fun adapterType(a: AdapterType) = when (a) {
         AdapterType.ETHERNET -> "Ethernet"
@@ -765,6 +780,13 @@ object FrStrings : Strings {
     override val noEthernet = "Aucune carte Ethernet détectée"
     override val adapterConnected = "Connectée"
     override val adapterDisconnected = "Non connectée"
+    override val macUnavailable = "Adresse MAC masquée par Android"
+    override val macInfoTitle = "Pourquoi l'adresse MAC est-elle masquée ?"
+    override val macInfoBody = "Depuis Android 10, le système cache l'adresse MAC matérielle aux applications, et aucune autorisation ne permet de la débloquer. Android utilise aussi une adresse MAC privée différente pour chaque réseau Wi-Fi. Vous pouvez voir celle d'un réseau dans Réglages › Wi-Fi › votre réseau › Avancé › Confidentialité / type d'adresse MAC."
+    override fun deviceValue(v: String) = when (v) {
+        "Charging" -> "En charge"; "Discharging" -> "Sur batterie"; "Full" -> "Pleine"; "Not charging" -> "Ne charge pas"
+        "Supported" -> "Pris en charge"; "Not supported" -> "Non pris en charge"; else -> v
+    }
     override fun deviceSection(k: DeviceSectionKind) = when (k) {
         DeviceSectionKind.SYSTEM -> "Système"
         DeviceSectionKind.PROCESSOR -> "Processeur"
@@ -805,6 +827,10 @@ object FrStrings : Strings {
         DeviceField.BATTERY_TECH -> "Technologie"
         DeviceField.WIFI_STANDARDS -> "Normes prises en charge"
         DeviceField.WIFI_BANDS -> "Bandes prises en charge"
+        DeviceField.WIFI_CURRENT -> "Connexion actuelle"
+        DeviceField.WIFI_LINK -> "Débit de liaison"
+        DeviceField.WIFI_FEATURES -> "Fonctions Wi-Fi"
+        DeviceField.CELLULAR -> "Cellulaire (4G/5G)"
     }
     override fun adapterType(a: AdapterType) = when (a) {
         AdapterType.ETHERNET -> "Ethernet"

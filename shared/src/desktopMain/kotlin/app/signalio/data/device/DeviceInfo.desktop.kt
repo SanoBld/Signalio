@@ -27,6 +27,7 @@ private val isMac = "mac" in os || "darwin" in os
 actual fun collectDeviceInfo(): DeviceInfo {
     val sections = mutableListOf<DeviceSection>()
     val adapters = safe(emptyList()) { collectAdapters() }
+    sections += safe(DeviceSection(DeviceSectionKind.NETWORK, emptyList())) { wifiCaps() }
     sections += safe(DeviceSection(DeviceSectionKind.SYSTEM, emptyList())) { system() }
     sections += safe(DeviceSection(DeviceSectionKind.PROCESSOR, emptyList())) { processor() }
     sections += safe(DeviceSection(DeviceSectionKind.GRAPHICS, emptyList())) { graphics() }
@@ -289,4 +290,24 @@ private fun pciName(iface: String): String = safe("") {
     if (!dev.exists()) return@safe ""
     val slot = File(dev.path + "/uevent").readLines().firstOrNull { it.startsWith("PCI_SLOT_NAME=") }?.substringAfter('=') ?: return@safe ""
     runCommand("lspci", "-s", slot).substringAfter(": ", "").trim()
+}
+
+/** Normes et bandes de la carte Wi-Fi (Windows : netsh ; ailleurs : non disponible sans outil dédié). */
+private fun wifiCaps(): DeviceSection {
+    if (!isWin) return DeviceSection(DeviceSectionKind.NETWORK, emptyList())
+    val tok = Regex("802\\.11[a-z]{1,2}")
+    val drivers = runCommand("netsh", "wlan", "show", "drivers")
+    val std = drivers.lines().filter { tok.containsMatchIn(it) }.flatMap { l -> tok.findAll(l).map { it.value } }
+        .mapNotNull { wifiStandardName(it) }.distinct()
+    val bands = Regex("(2\\.4|5|6) ?GHz").findAll(drivers).map { "${it.groupValues[1]} GHz" }.distinct().toList()
+    val cur = runCommand("netsh", "wlan", "show", "interfaces").lines()
+        .firstNotNullOfOrNull { l -> tok.find(l)?.value?.let { wifiStandardName(it) } }
+    return DeviceSection(
+        DeviceSectionKind.NETWORK,
+        listOfNotNull(
+            if (std.isNotEmpty()) DeviceItem(DeviceField.WIFI_STANDARDS, value = std.joinToString(", ")) else null,
+            if (bands.isNotEmpty()) DeviceItem(DeviceField.WIFI_BANDS, value = bands.joinToString(", ")) else null,
+            cur?.let { DeviceItem(DeviceField.WIFI_CURRENT, value = it) },
+        ),
+    )
 }

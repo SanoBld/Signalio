@@ -23,7 +23,7 @@ enum class DeviceField {
     RAM_TOTAL, RAM_FREE,
     RESOLUTION, REFRESH_RATE, DENSITY,
     BATTERY_LEVEL, BATTERY_STATE, BATTERY_TEMP, BATTERY_TECH,
-    WIFI_STANDARDS, WIFI_BANDS,
+    WIFI_STANDARDS, WIFI_BANDS, WIFI_CURRENT, WIFI_LINK, WIFI_FEATURES, CELLULAR,
 }
 
 data class DeviceItem(val field: DeviceField? = null, val name: String? = null, val value: String)
@@ -84,3 +84,14 @@ internal fun fmt1(v: Double): String {
 
 internal fun formatMbps(mbps: Long): String =
     if (mbps <= 0) "" else if (mbps >= 1000 && mbps % 1000 == 0L) "${mbps / 1000} Gbps" else if (mbps >= 1000) "${fmt1(mbps / 1000.0)} Gbps" else "$mbps Mbps"
+
+/** Nom commercial d'une norme 802.11 (ex. « ax » -> « Wi-Fi 6 (ax) »). */
+internal fun wifiStandardName(tok: String): String? = when (tok.lowercase().removePrefix("802.11")) {
+    "a", "b", "g" -> "802.11${tok.lowercase().removePrefix("802.11")}"
+    "n" -> "Wi-Fi 4 (n)"
+    "ac" -> "Wi-Fi 5 (ac)"
+    "ax" -> "Wi-Fi 6 (ax)"
+    "be" -> "Wi-Fi 7 (be)"
+    "ad" -> "WiGig (ad)"
+    else -> null
+}

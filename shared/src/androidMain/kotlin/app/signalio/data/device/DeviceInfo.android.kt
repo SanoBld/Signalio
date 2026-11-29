@@ -119,32 +119,51 @@ private fun battery(ctx: Context): DeviceSection = DeviceSection(
     },
 )
 
-/** Normes et bandes Wi-Fi que la puce de l'appareil sait gérer (API 30+). */
+/** Normes, bandes, fonctions Wi-Fi et cellulaire (support matériel + connexion en cours). */
+@Suppress("DEPRECATION")
 private fun wifiCaps(ctx: Context): DeviceSection = DeviceSection(
     DeviceSectionKind.NETWORK,
-    safe(emptyList()) {
-        if (Build.VERSION.SDK_INT < 30) return@safe emptyList()
-        val wm = ctx.applicationContext.getSystemService(Context.WIFI_SERVICE) as WifiManager
-        val std = buildList {
-            if (wm.isWifiStandardSupported(ScanResultStd.LEGACY)) add("802.11a/b/g")
-            if (wm.isWifiStandardSupported(ScanResultStd.N)) add("Wi-Fi 4 (n)")
-            if (wm.isWifiStandardSupported(ScanResultStd.AC)) add("Wi-Fi 5 (ac)")
-            if (wm.isWifiStandardSupported(ScanResultStd.AX)) add("Wi-Fi 6 (ax)")
-            if (Build.VERSION.SDK_INT >= 33 && wm.isWifiStandardSupported(ScanResultStd.BE)) add("Wi-Fi 7 (be)")
-        }
-        val bands = buildList {
-            add("2.4 GHz")
-            if (wm.is5GHzBandSupported) add("5 GHz")
-            if (wm.is6GHzBandSupported) add("6 GHz")
-        }
-        buildList {
+    buildList {
+        val wm = safe(null) { ctx.applicationContext.getSystemService(Context.WIFI_SERVICE) as WifiManager }
+        val pm = ctx.packageManager
+        if (wm != null && Build.VERSION.SDK_INT >= 30) safe(Unit) {
+            val std = buildList {
+                if (wm.isWifiStandardSupported(ScanResultStd.LEGACY)) add("802.11a/b/g")
+                if (wm.isWifiStandardSupported(ScanResultStd.N)) add("Wi-Fi 4 (n)")
+                if (wm.isWifiStandardSupported(ScanResultStd.AC)) add("Wi-Fi 5 (ac)")
+                if (wm.isWifiStandardSupported(ScanResultStd.AX)) add(if (wm.is6GHzBandSupported) "Wi-Fi 6/6E (ax)" else "Wi-Fi 6 (ax)")
+                if (Build.VERSION.SDK_INT >= 33 && wm.isWifiStandardSupported(ScanResultStd.BE)) add("Wi-Fi 7 (be)")
+            }
             if (std.isNotEmpty()) add(DeviceItem(DeviceField.WIFI_STANDARDS, value = std.joinToString(", ")))
+            val bands = buildList { add("2.4 GHz"); if (wm.is5GHzBandSupported) add("5 GHz"); if (wm.is6GHzBandSupported) add("6 GHz") }
             add(DeviceItem(DeviceField.WIFI_BANDS, value = bands.joinToString(", ")))
         }
+        // connexion Wi-Fi en cours (norme réellement négociée, débit)
+        if (wm != null) safe(Unit) {
+            val ci = wm.connectionInfo
+            if (ci != null && ci.networkId != -1) {
+                val std = if (Build.VERSION.SDK_INT >= 30) when (ci.wifiStandard) {
+                    4 -> "Wi-Fi 4 (n)"; 5 -> "Wi-Fi 5 (ac)"; 6 -> "Wi-Fi 6 (ax)"; 7 -> "WiGig (ad)"; 8 -> "Wi-Fi 7 (be)"; else -> ""
+                } else ""
+                val band = when { ci.frequency in 2400..2500 -> "2.4 GHz"; ci.frequency in 4900..5900 -> "5 GHz"; ci.frequency >= 5925 -> "6 GHz"; else -> "" }
+                val cur = listOf(std, band).filter { it.isNotBlank() }.joinToString(" · ")
+                if (cur.isNotBlank()) add(DeviceItem(DeviceField.WIFI_CURRENT, value = cur))
+                val rx = if (Build.VERSION.SDK_INT >= 29) ci.rxLinkSpeedMbps else -1
+                val tx = ci.linkSpeed
+                if (tx > 0) add(DeviceItem(DeviceField.WIFI_LINK, value = if (rx > 0) "↓ $rx Mbps  ↑ $tx Mbps" else "$tx Mbps"))
+            }
+        }
+        val feats = buildList {
+            if (pm.hasSystemFeature("android.hardware.wifi.direct")) add("Wi-Fi Direct")
+            if (pm.hasSystemFeature("android.hardware.wifi.aware")) add("Wi-Fi Aware")
+            if (pm.hasSystemFeature("android.hardware.wifi.rtt")) add("Wi-Fi RTT")
+        }
+        if (feats.isNotEmpty()) add(DeviceItem(DeviceField.WIFI_FEATURES, value = feats.joinToString(", ")))
+        add(DeviceItem(DeviceField.CELLULAR, value = if (pm.hasSystemFeature("android.hardware.telephony")) "Supported" else "Not supported"))
     },
 )
 
-// Constantes ScanResult.WIFI_STANDARD_* (évite d'importer android.net.wifi.ScanResult partout).
+// Constantes ScanResult.WIFI_STANDARD_*
 private object ScanResultStd {
     const val LEGACY = 1; const val N = 4; const val AC = 5; const val AX = 6; const val BE = 8
 }
