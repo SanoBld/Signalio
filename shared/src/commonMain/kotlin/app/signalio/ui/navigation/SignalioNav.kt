@@ -96,7 +96,9 @@ fun SignalioNav() {
             if (useRail) {
                 NavigationRail(containerColor = MaterialTheme.colorScheme.surface) {
                     // Tab buttons are centered vertically; they scroll if the window is very short.
-                    Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
+                    // Never use fillMaxWidth here: the rail has unbounded max width inside a Row,
+                    // so it would take the whole window and push the content off-screen.
+                    Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
                         Column(
                             Modifier.verticalScroll(rememberScrollState()),
                             verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -143,6 +145,8 @@ fun SignalioNav() {
                                 else (fadeIn(tween(260, delayMillis = 50)) + slideInVertically(tween(300)) { it / 18 }) togetherWith fadeOut(tween(110))
                             },
                             label = "tab",
+                            // Avoid animating the container size while screens swap.
+                            contentAlignment = Alignment.TopCenter,
                         ) { t ->
                             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
                                 Box(Modifier.widthIn(max = maxContentWidth(t)).fillMaxSize()) {

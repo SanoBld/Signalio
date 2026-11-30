@@ -151,7 +151,7 @@ fun ChannelChart(
             )
             val w = layout.size.width.toFloat()
             val h = layout.size.height.toFloat()
-            val px = (x(n.frequencyMhz.toFloat()) - w / 2f).coerceIn(LEFT, size.width - RIGHT - w)
+            val px = (x(n.frequencyMhz.toFloat()) - w / 2f).coerceIn(LEFT, maxOf(LEFT, size.width - RIGHT - w))
             var py = (peak - h - 6f).coerceAtLeast(top)
             var rect = Rect(Offset(px, py), Size(w, h))
             var tries = 0

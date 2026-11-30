@@ -112,7 +112,7 @@ fun TimegraphScreen(modifier: Modifier = Modifier, repo: ScanRepository = koinIn
             listOf(0f, 0.25f, 0.5f, 0.75f, 1f).forEach { f ->
                 val txt = if (f == 1f) "0s" else timeLabel(f)
                 val w = measurer.measure(txt, labelStyle).size.width
-                val x = (left + f * (size.width - left - 10f) - w / 2f).coerceIn(left - w / 2f, size.width - w.toFloat())
+                val x = (left + f * (size.width - left - 10f) - w / 2f).coerceIn(left - w / 2f, maxOf(left - w / 2f, size.width - w.toFloat()))
                 drawText(measurer, txt, Offset(x, bottom + 6.dp.toPx()), labelStyle)
             }
             clipRect(0f, 0f, size.width * reveal.value, size.height) {
