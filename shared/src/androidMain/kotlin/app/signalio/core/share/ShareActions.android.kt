@@ -37,7 +37,6 @@ actual fun rememberShareActions(): ShareActions {
         val text = uri?.let { runCatching { ctx.contentResolver.openInputStream(it)?.use { s -> s.readBytes().toString(Charsets.UTF_8) } }.getOrNull() }
         onPicked.value(text)
     }
-<<<<<<< HEAD
     val onImage = remember { mutableStateOf<(Pair<String, ByteArray>?) -> Unit>({}) }
     val imagePicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         val res = uri?.let {
@@ -50,9 +49,6 @@ actual fun rememberShareActions(): ShareActions {
         onImage.value(res)
     }
     return remember(ctx, launcher, picker, imagePicker) {
-=======
-    return remember(ctx, launcher, picker) {
->>>>>>> 4f3dc5619da3ddf05f1d323d222f3533bac49126
         object : ShareActions {
             override fun shareText(title: String, text: String) {
                 val send = Intent(Intent.ACTION_SEND).apply {
@@ -63,14 +59,11 @@ actual fun rememberShareActions(): ShareActions {
                 ctx.startActivity(Intent.createChooser(send, title).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
             }
 
-<<<<<<< HEAD
             override fun pickImage(onResult: (Pair<String, ByteArray>?) -> Unit) {
                 onImage.value = onResult
                 imagePicker.launch(arrayOf("image/png", "image/jpeg", "image/*"))
             }
 
-=======
->>>>>>> 4f3dc5619da3ddf05f1d323d222f3533bac49126
             override fun pickFile(onResult: (String?) -> Unit) {
                 onPicked.value = onResult
                 picker.launch(arrayOf("application/json", "text/*", "*/*"))
