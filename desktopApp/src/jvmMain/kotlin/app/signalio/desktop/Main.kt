@@ -22,7 +22,7 @@ import app.signalio.core.di.appModule
 import app.signalio.data.location.LocationProvider
 import app.signalio.data.map.HttpTileFetcher
 import app.signalio.data.map.TileFetcher
-import app.signalio.data.location.NoLocationProvider
+import app.signalio.data.location.IpLocationProvider
 import app.signalio.data.prefs.KeyValueStore
 import app.signalio.data.prefs.PreferencesStore
 import app.signalio.data.scanner.WifiScanner
@@ -40,7 +40,7 @@ fun main() {
                 single<WifiScanner> { createDesktopScanner() }
                 single<SpeedTest> { HttpSpeedTest() }
                 single<KeyValueStore> { PreferencesStore() }
-                single<LocationProvider> { NoLocationProvider() }
+                single<LocationProvider> { IpLocationProvider() }
                 single<TileFetcher> { HttpTileFetcher() }
             },
         )

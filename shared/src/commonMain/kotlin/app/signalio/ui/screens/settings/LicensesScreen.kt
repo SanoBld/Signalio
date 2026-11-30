@@ -26,13 +26,13 @@ import app.signalio.ui.components.SettingRow
 import app.signalio.ui.components.SettingsGroup
 import app.signalio.ui.i18n.LocalStrings
 
-private class Credit(val name: String, val holder: String, val license: String)
+private class Credit(val name: String, val holder: String, val license: String, val url: String? = null)
 
 private val projects = listOf(
-    Credit("WiFiAnalyzer", "VREM Software Development", "GPL-3.0-or-later"),
-    Credit("Metrolist", "Metrolist contributors", "GPL-3.0"),
-    Credit("WaveScope", "WaveScope Contributors", "MIT"),
-    Credit("wifi-heatmapper", "Daniel Hnyk", "MIT"),
+    Credit("WiFiAnalyzer", "VREM Software Development", "GPL-3.0-or-later", "https://github.com/VREMSoftwareDevelopment/WiFiAnalyzer"),
+    Credit("Metrolist", "Metrolist contributors", "GPL-3.0", "https://github.com/MetrolistGroup/Metrolist"),
+    Credit("WaveScope", "WaveScope Contributors", "MIT", "https://github.com/yurividal/WaveScope"),
+    Credit("wifi-heatmapper", "Daniel Hnyk", "MIT", "https://github.com/hnykda/wifi-heatmapper"),
     Credit("Material Symbols / Material Design Icons", "Google", "Apache-2.0"),
 )
 
@@ -61,7 +61,17 @@ private val data = listOf(
     Credit("IEEE OUI registry (via WiFiAnalyzer)", "IEEE", "GPL-3.0-or-later"),
 )
 
-private fun List<Credit>.rows() = map { SettingRow(it.name, it.holder, value = it.license, dense = true) }
+@Composable
+private fun List<Credit>.rows(): List<SettingRow> {
+    val uri = androidx.compose.ui.platform.LocalUriHandler.current
+    return map { c ->
+        SettingRow(
+            c.name, if (c.url != null) c.holder + " · " + c.url.removePrefix("https://") else c.holder,
+            value = c.license, dense = true,
+            onClick = c.url?.let { u -> { runCatching { uri.openUri(u) } } },
+        )
+    }
+}
 
 @Composable
 fun ColumnScope.LicensesContent() {

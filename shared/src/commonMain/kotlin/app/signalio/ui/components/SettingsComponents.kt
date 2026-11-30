@@ -176,6 +176,14 @@ fun CollapsibleGroup(title: String, items: List<SettingRow>, modifier: Modifier 
             Text(title, style = MaterialTheme.typography.labelLarge, color = cs.primary, modifier = Modifier.weight(1f))
             SIcon(if (open) Res.drawable.ic_expand_less else Res.drawable.ic_expand_more, tint = cs.onSurfaceVariant)
         }
-        if (open) items.forEachIndexed { i, item -> SettingsRowView(item, i == 0, i == items.lastIndex) }
+        androidx.compose.animation.AnimatedVisibility(
+            visible = open,
+            enter = androidx.compose.animation.expandVertically(androidx.compose.animation.core.tween(260)) + androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(200)),
+            exit = androidx.compose.animation.shrinkVertically(androidx.compose.animation.core.tween(220)) + androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(140)),
+        ) {
+            Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                items.forEachIndexed { i, item -> SettingsRowView(item, i == 0, i == items.lastIndex) }
+            }
+        }
     }
 }

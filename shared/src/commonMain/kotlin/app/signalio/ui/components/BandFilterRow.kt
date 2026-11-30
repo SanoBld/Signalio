@@ -13,12 +13,14 @@
 package app.signalio.ui.components
 
 import androidx.compose.runtime.Composable
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import app.signalio.core.model.WifiBand
 
 private val Bands = listOf(WifiBand.GHZ_2_4, WifiBand.GHZ_5, WifiBand.GHZ_6)
 
 @Composable
 fun BandFilterRow(selected: WifiBand, modifier: Modifier = Modifier, onSelect: (WifiBand) -> Unit) {
-    ExpressiveButtonGroup(Bands, selected, onSelect, label = { it.label }, modifier = modifier)
+    ExpressiveButtonGroup(Bands, selected, onSelect, label = { it.label }, modifier = modifier.heightIn(min = 48.dp))
 }

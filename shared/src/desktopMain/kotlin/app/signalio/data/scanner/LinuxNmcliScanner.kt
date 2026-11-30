@@ -22,7 +22,7 @@ import kotlinx.coroutines.flow.flow
 
 class LinuxNmcliScanner : WifiScanner {
     override val isSupported = true
-    override suspend fun requestPermissions() = true
+    override suspend fun requestPermissions() = runCommand("nmcli", "-v").isNotBlank()
 
     override fun scans(intervalMs: Long): Flow<ScanSnapshot> = flow {
         while (true) {

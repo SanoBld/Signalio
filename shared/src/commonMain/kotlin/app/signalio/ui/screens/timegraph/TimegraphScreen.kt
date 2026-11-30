@@ -61,6 +61,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.ui.unit.sp
 import app.signalio.data.repository.ScanRepository
 import app.signalio.ui.components.ExpressiveChip
@@ -82,6 +83,7 @@ private fun smooth(pts: List<Offset>): Path = Path().apply {
 @Composable
 fun TimegraphScreen(modifier: Modifier = Modifier, repo: ScanRepository = koinInject()) {
     val history by repo.history.collectAsState()
+    val intervalSec = koinInject<app.signalio.data.prefs.AppSettings>().scanIntervalSec.state.collectAsState().value
     val latest = history.lastOrNull()?.networks.orEmpty().sortedByDescending { it.rssi }.take(6)
     var hidden by remember { mutableStateOf(setOf<String>()) }
     val measurer = rememberTextMeasurer()
@@ -94,17 +96,26 @@ fun TimegraphScreen(modifier: Modifier = Modifier, repo: ScanRepository = koinIn
     LaunchedEffect(reduce) { if (!reduce) reveal.animateTo(1f, tween(900)) }
     Column(modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         SessionBar(repo)
-        Canvas(Modifier.fillMaxWidth().weight(1f).padding(horizontal = 16.dp)) {
-            val left = 34f
-            val top = 12f
-            val bottom = size.height - 12f
+        Canvas(Modifier.fillMaxWidth().weight(1f).heightIn(min = 220.dp).padding(horizontal = 16.dp)) {
+            val left = 48.dp.toPx()
+            val top = 14.dp.toPx()
+            val bottom = size.height - 28.dp.toPx()
             fun y(dbm: Int) = bottom - ((dbm.coerceIn(-100, -30) + 100) / 70f) * (bottom - top)
             drawRoundRect(surface, size = size, cornerRadius = CornerRadius(28.dp.toPx()))
-            listOf(-90, -70, -50, -30).forEach { d ->
+            val labelStyle = TextStyle(fontSize = 11.sp, color = axis)
+            listOf(-90, -80, -70, -60, -50, -40, -30).forEach { d ->
                 drawLine(grid.copy(alpha = 0.7f), Offset(left, y(d)), Offset(size.width - 10f, y(d)), strokeWidth = 1f, pathEffect = PathEffect.dashPathEffect(floatArrayOf(10f, 10f)))
-                drawText(measurer, "$d", Offset(4f, y(d) - 12f), TextStyle(fontSize = 9.sp, color = axis))
+                drawText(measurer, "$d", Offset(8.dp.toPx(), y(d) - 8.dp.toPx()), labelStyle)
             }
             val span = (history.size - 1).coerceAtLeast(1)
+            val secs = (history.size - 1) * intervalSec
+            fun timeLabel(frac: Float): String = "-${(secs * (1f - frac)).toInt()}s"
+            listOf(0f, 0.25f, 0.5f, 0.75f, 1f).forEach { f ->
+                val txt = if (f == 1f) "0s" else timeLabel(f)
+                val w = measurer.measure(txt, labelStyle).size.width
+                val x = (left + f * (size.width - left - 10f) - w / 2f).coerceIn(left - w / 2f, size.width - w.toFloat())
+                drawText(measurer, txt, Offset(x, bottom + 6.dp.toPx()), labelStyle)
+            }
             clipRect(0f, 0f, size.width * reveal.value, size.height) {
                 latest.filter { it.bssid !in hidden }.forEach { n ->
                     val c = palette.forKey(n.bssid)

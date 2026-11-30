@@ -97,7 +97,7 @@ fun ChannelChart(
         fun y(dbm: Int) = bottom - ((dbm.coerceIn(-100, -30) + 100) / 70f) * (bottom - top)
 
         drawRoundRect(cs.surfaceContainerLow, size = size, cornerRadius = CornerRadius(28.dp.toPx()))
-        listOf(-90, -70, -50, -30).forEach { d ->
+        listOf(-90, -80, -70, -60, -50, -40, -30).forEach { d ->
             drawLine(cs.outlineVariant.copy(alpha = 0.7f), Offset(LEFT, y(d)), Offset(size.width - RIGHT, y(d)), strokeWidth = 1f, pathEffect = PathEffect.dashPathEffect(floatArrayOf(10f, 10f)))
             drawText(measurer, "$d", Offset(10f, y(d) - 13f), axisStyle)
         }

@@ -22,7 +22,7 @@ import kotlinx.coroutines.flow.flow
 
 class WindowsNetshScanner : WifiScanner {
     override val isSupported = true
-    override suspend fun requestPermissions() = true
+    override suspend fun requestPermissions() = runCommand("netsh", "wlan", "show", "drivers").isNotBlank()
 
     override fun scans(intervalMs: Long): Flow<ScanSnapshot> = flow {
         while (true) {

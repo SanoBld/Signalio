@@ -17,6 +17,7 @@ import app.signalio.ui.theme.LocalReduceMotion
 import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.expandHorizontally
@@ -93,7 +94,7 @@ fun ExpressiveCard(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     if (onClick == null) {
-        Card(modifier, shape = RoundedCornerShape(restingCorner), colors = colors, content = content)
+        Card(modifier.animateContentSize(), shape = RoundedCornerShape(restingCorner), colors = colors, content = content)
         return
     }
     val source = remember { MutableInteractionSource() }
@@ -105,7 +106,7 @@ fun ExpressiveCard(
     )
     Card(
         onClick = onClick,
-        modifier = modifier.pressScale(source, 0.975f),
+        modifier = modifier.pressScale(source, 0.975f).animateContentSize(),
         enabled = enabled,
         shape = RoundedCornerShape(corner),
         colors = colors,

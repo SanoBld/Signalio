@@ -502,17 +502,8 @@ fun HeatmapScreen(
         )
     }
 
-    if (wide) {
-        Row(modifier.fillMaxSize().padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-            Column(Modifier.width(340.dp).verticalScroll(rememberScrollState()).padding(bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                header(); planBar(); apChips(); statsCard(); legend(); actions()
-                Text(t.hmHint, style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant)
-            }
-            canvas(Modifier.weight(1f).fillMaxHeight().padding(bottom = 12.dp))
-        }
-    } else {
-        Column(modifier.fillMaxSize().padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            header()
+    val mapStyleBar: @Composable () -> Unit = {
+        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
             if (state.location.isSupported && plan == null) {
                 ExpressiveButtonGroup(
                     options = MapStyle.entries, selected = mapStyle, onSelect = { settings.mapStyle.value = it },
@@ -521,8 +512,23 @@ fun HeatmapScreen(
                 )
                 if (mapStyle != MapStyle.OFF && origin == null) Text(t.mapWaitingFix, style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant)
             }
+        }
+    }
+
+    if (wide) {
+        Row(modifier.fillMaxSize().padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+            Column(Modifier.width(340.dp).verticalScroll(rememberScrollState()).padding(bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                header(); mapStyleBar(); planBar(); apChips(); statsCard(); legend(); actions()
+                Text(t.hmHint, style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant)
+            }
+            canvas(Modifier.weight(1f).fillMaxHeight().padding(bottom = 12.dp))
+        }
+    } else {
+        Column(modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            header()
+            mapStyleBar()
             apChips()
-            canvas(Modifier.fillMaxWidth().weight(1f))
+            canvas(Modifier.fillMaxWidth().height(420.dp))
             legend()
             statsCard()
             planBar()
