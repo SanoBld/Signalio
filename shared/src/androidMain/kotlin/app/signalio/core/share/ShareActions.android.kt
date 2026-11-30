@@ -32,7 +32,23 @@ actual fun rememberShareActions(): ShareActions {
             }
         }
     }
-    return remember(ctx, launcher) {
+    val onPicked = remember { mutableStateOf<(String?) -> Unit>({}) }
+    val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        val text = uri?.let { runCatching { ctx.contentResolver.openInputStream(it)?.use { s -> s.readBytes().toString(Charsets.UTF_8) } }.getOrNull() }
+        onPicked.value(text)
+    }
+    val onImage = remember { mutableStateOf<(Pair<String, ByteArray>?) -> Unit>({}) }
+    val imagePicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        val res = uri?.let {
+            runCatching {
+                val bytes = ctx.contentResolver.openInputStream(it)?.use { s -> s.readBytes() }
+                val name = it.lastPathSegment?.substringAfterLast('/') ?: "plan"
+                bytes?.let { b -> name to b }
+            }.getOrNull()
+        }
+        onImage.value(res)
+    }
+    return remember(ctx, launcher, picker, imagePicker) {
         object : ShareActions {
             override fun shareText(title: String, text: String) {
                 val send = Intent(Intent.ACTION_SEND).apply {
@@ -43,8 +59,19 @@ actual fun rememberShareActions(): ShareActions {
                 ctx.startActivity(Intent.createChooser(send, title).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
             }
 
+            override fun pickImage(onResult: (Pair<String, ByteArray>?) -> Unit) {
+                onImage.value = onResult
+                imagePicker.launch(arrayOf("image/png", "image/jpeg", "image/*"))
+            }
+
+            override fun pickFile(onResult: (String?) -> Unit) {
+                onPicked.value = onResult
+                picker.launch(arrayOf("application/json", "text/*", "*/*"))
+            }
+
             override fun saveFile(fileName: String, mime: String, content: String) {
-                pending.value = content
+                // UTF-8 BOM so Excel opens accents in CSV correctly.
+                pending.value = if (mime == "text/csv" && !content.startsWith("\uFEFF")) "\uFEFF$content" else content
                 launcher.launch(fileName)
             }
         }

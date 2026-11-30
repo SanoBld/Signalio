@@ -12,6 +12,7 @@
  */
 package app.signalio.core.export
 
+import app.signalio.core.util.isoUtc
 import app.signalio.core.model.ConnectionInfo
 import app.signalio.core.model.WifiBand
 import app.signalio.core.model.WifiNetwork
@@ -87,7 +88,16 @@ fun sessionCsv(list: List<app.signalio.core.model.ScanSnapshot>): String = build
     }
 }
 
-fun heatmapCsv(points: List<app.signalio.core.model.HeatmapPoint>, network: String): String = buildString {
-    appendLine("Network,Point,X (m),Y (m),Signal (dBm)")
-    points.forEachIndexed { i, p -> appendLine("\"${network.replace("\"", "\"\"")}\",${i + 1},${p.x},${p.y},${p.rssi}") }
+/** One row per measurement, one column per access point heard (dBm), plus the strongest AP at that spot. */
+fun heatmapCsv(points: List<app.signalio.core.model.HeatmapPoint>, names: Map<String, String>): String = buildString {
+    val aps = points.flatMap { it.readings.keys }.distinct().sortedBy { names[it].orEmpty() + it }
+    fun q(v: String) = "\"" + v.replace("\"", "\"\"") + "\""
+    appendLine((listOf("Point", "X (m)", "Y (m)", "Time (UTC)", "Epoch (ms)", "Best AP", "Best (dBm)") + aps.map { q((names[it].orEmpty().ifBlank { "<hidden>" }) + " [" + it + "]") }).joinToString(","))
+    points.forEachIndexed { i, p ->
+        val best = p.readings.maxByOrNull { it.value }
+        appendLine(
+            (listOf(i + 1, p.x, p.y, isoUtc(p.ts), p.ts, best?.key.orEmpty(), best?.value ?: p.rssi) + aps.map { p.readings[it] ?: "" })
+                .joinToString(",") { it.toString() },
+        )
+    }
 }

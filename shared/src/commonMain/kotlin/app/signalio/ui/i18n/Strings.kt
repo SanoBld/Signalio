@@ -185,6 +185,32 @@ interface Strings {
     val record: String
     val pause: String
     val markHere: String
+    val hmPlan: String
+    val hmChangePlan: String
+    val hmRemovePlan: String
+    val hmPlanWidth: String
+    val hmPlanWidthDesc: String
+    val hmViewSignal: String
+    val hmViewCoverage: String
+    val hmTapToMeasure: String
+    val hmExportSvg: String
+    val hmExportProject: String
+    val hmOpenProject: String
+    val hmShareSummary: String
+    val hmExportCsvAll: String
+    val hmZoomReset: String
+    val hmAps: String
+    val hmThreshold: String
+    val hmOpacity: String
+    val hmNoReadings: String
+    val hmProjectInvalid: String
+    val hmPlanInvalid: String
+    val hmHint: String
+    val hmMetricAvg: String
+    val hmMetricMin: String
+    val hmMetricMax: String
+    val hmMetricCov: String
+    val hmBestAp: String
     fun measurements(n: Int): String
 
     // speed
@@ -332,6 +358,22 @@ interface Strings {
     val resetBody: String
     val clearFavTitle: String
     val clearFavBody: String
+    val backupTitle: String
+    val backupDesc: String
+    val exportBackup: String
+    val exportBackupDesc: String
+    val importBackup: String
+    val importBackupDesc: String
+    val includeHistory: String
+    val includeHistoryDesc: String
+    val clearSpeedHistory: String
+    val clearSpeedHistoryDesc: String
+    val clearSpeedTitle: String
+    val clearSpeedBody: String
+    val importDoneTitle: String
+    val importFailTitle: String
+    val importFailBody: String
+    fun importDoneBody(n: Int): String
     fun themeModeLabel(m: ThemeMode): String
     fun paletteLabel(p: ThemePaletteStyle): String
     fun fontLabel(f: FontOption): String
@@ -567,6 +609,32 @@ object EnStrings : Strings {
     override val record = "Record"
     override val pause = "Pause"
     override val markHere = "Mark here"
+    override val hmPlan = "Floor plan"
+    override val hmChangePlan = "Change plan"
+    override val hmRemovePlan = "Remove plan"
+    override val hmPlanWidth = "Plan width"
+    override val hmPlanWidthDesc = "Real width of the plan in metres, so distances and the scale are exact."
+    override val hmViewSignal = "Signal"
+    override val hmViewCoverage = "Coverage"
+    override val hmTapToMeasure = "Tap the plan where you stand to measure. Long-press a point to delete it."
+    override val hmExportSvg = "Export heatmap (SVG)"
+    override val hmExportProject = "Save project (JSON)"
+    override val hmOpenProject = "Open project"
+    override val hmShareSummary = "Share summary"
+    override val hmExportCsvAll = "Export measurements (CSV, all APs)"
+    override val hmZoomReset = "Reset view"
+    override val hmAps = "Access points"
+    override val hmThreshold = "Coverage threshold"
+    override val hmOpacity = "Opacity"
+    override val hmNoReadings = "No access point heard yet."
+    override val hmProjectInvalid = "This file is not a valid Signalio heatmap project."
+    override val hmPlanInvalid = "This image could not be read."
+    override val hmHint = "Pinch or scroll to zoom, drag to move."
+    override val hmMetricAvg = "Average"
+    override val hmMetricMin = "Weakest"
+    override val hmMetricMax = "Strongest"
+    override val hmMetricCov = "Covered"
+    override val hmBestAp = "Best AP"
     override fun measurements(n: Int) = "$n measurements"
 
     override val server = "Server"
@@ -708,6 +776,22 @@ object EnStrings : Strings {
     override val resetBody = "All settings return to their default values."
     override val clearFavTitle = "Clear favorites?"
     override val clearFavBody = "All favorite networks will be removed."
+    override val backupTitle = "Backup"
+    override val backupDesc = ""
+    override val exportBackup = "Export settings"
+    override val exportBackupDesc = "Save your settings and favorites to a file"
+    override val importBackup = "Import settings"
+    override val importBackupDesc = "Restore from a Signalio backup file"
+    override val includeHistory = "Include speed history"
+    override val includeHistoryDesc = "Add past speed tests to the backup"
+    override val clearSpeedHistory = "Speed test history"
+    override val clearSpeedHistoryDesc = "Delete all saved speed test results"
+    override val clearSpeedTitle = "Clear speed history?"
+    override val clearSpeedBody = "All saved speed test results will be deleted."
+    override val importDoneTitle = "Settings restored"
+    override val importFailTitle = "Import failed"
+    override val importFailBody = "This file is not a valid Signalio backup."
+    override fun importDoneBody(n: Int) = "$n values restored."
     override fun themeModeLabel(m: ThemeMode) = when (m) {
         ThemeMode.SYSTEM -> "System default"
         ThemeMode.LIGHT -> "Light"
@@ -958,6 +1042,32 @@ object FrStrings : Strings {
     override val record = "Enregistrer"
     override val pause = "Pause"
     override val markHere = "Marquer ici"
+    override val hmPlan = "Plan d'étage"
+    override val hmChangePlan = "Changer de plan"
+    override val hmRemovePlan = "Retirer le plan"
+    override val hmPlanWidth = "Largeur du plan"
+    override val hmPlanWidthDesc = "Largeur réelle du plan en mètres, pour des distances et une échelle exactes."
+    override val hmViewSignal = "Signal"
+    override val hmViewCoverage = "Couverture"
+    override val hmTapToMeasure = "Touchez le plan à l'endroit où vous êtes pour mesurer. Appui long sur un point pour le supprimer."
+    override val hmExportSvg = "Exporter la carte (SVG)"
+    override val hmExportProject = "Enregistrer le projet (JSON)"
+    override val hmOpenProject = "Ouvrir un projet"
+    override val hmShareSummary = "Partager le résumé"
+    override val hmExportCsvAll = "Exporter les mesures (CSV, tous les AP)"
+    override val hmZoomReset = "Recentrer la vue"
+    override val hmAps = "Points d'accès"
+    override val hmThreshold = "Seuil de couverture"
+    override val hmOpacity = "Opacité"
+    override val hmNoReadings = "Aucun point d'accès détecté pour l'instant."
+    override val hmProjectInvalid = "Ce fichier n'est pas un projet de heatmap Signalio valide."
+    override val hmPlanInvalid = "Cette image n'a pas pu être lue."
+    override val hmHint = "Pincez ou faites défiler pour zoomer, glissez pour déplacer."
+    override val hmMetricAvg = "Moyenne"
+    override val hmMetricMin = "Plus faible"
+    override val hmMetricMax = "Plus fort"
+    override val hmMetricCov = "Couvert"
+    override val hmBestAp = "Meilleur AP"
     override fun measurements(n: Int) = if (n <= 1) "$n mesure" else "$n mesures"
 
     override val server = "Serveur"
@@ -1105,6 +1215,22 @@ object FrStrings : Strings {
     override val resetBody = "Tous les réglages reviennent à leurs valeurs par défaut."
     override val clearFavTitle = "Effacer les favoris ?"
     override val clearFavBody = "Tous les réseaux favoris seront supprimés."
+    override val backupTitle = "Sauvegarde"
+    override val backupDesc = ""
+    override val exportBackup = "Exporter les réglages"
+    override val exportBackupDesc = "Enregistrer réglages et favoris dans un fichier"
+    override val importBackup = "Importer les réglages"
+    override val importBackupDesc = "Restaurer depuis une sauvegarde Signalio"
+    override val includeHistory = "Inclure l'historique des tests"
+    override val includeHistoryDesc = "Ajouter les tests de débit passés à la sauvegarde"
+    override val clearSpeedHistory = "Historique des tests de débit"
+    override val clearSpeedHistoryDesc = "Supprimer tous les résultats enregistrés"
+    override val clearSpeedTitle = "Effacer l'historique ?"
+    override val clearSpeedBody = "Tous les résultats de tests de débit seront supprimés."
+    override val importDoneTitle = "Réglages restaurés"
+    override val importFailTitle = "Échec de l'import"
+    override val importFailBody = "Ce fichier n'est pas une sauvegarde Signalio valide."
+    override fun importDoneBody(n: Int) = "$n valeurs restaurées."
     override fun themeModeLabel(m: ThemeMode) = when (m) {
         ThemeMode.SYSTEM -> "Selon le système"
         ThemeMode.LIGHT -> "Clair"

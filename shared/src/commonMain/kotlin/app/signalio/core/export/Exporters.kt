@@ -12,6 +12,8 @@
  */
 package app.signalio.core.export
 
+import app.signalio.core.util.fixed
+import app.signalio.core.util.isoUtc
 import app.signalio.core.model.WifiBand
 import app.signalio.core.model.WifiNetwork
 import app.signalio.core.util.Rssi
@@ -33,9 +35,10 @@ private fun cell(v: Any?): String {
 private fun row(vararg c: Any?): String = c.joinToString(",") { cell(it) }
 
 fun networksCsv(list: List<WifiNetwork>): String = buildString {
-    appendLine(row("SSID", "BSSID", "Band", "Channel", "Frequency (MHz)", "Width (MHz)", "Signal (dBm)", "Signal (%)", "Security", "Standard", "Vendor", "Capabilities", "Seen at"))
+    appendLine(row("SSID", "Hidden", "BSSID", "Band", "Channel", "Frequency (MHz)", "Center freq (MHz)", "Width (MHz)", "Signal (dBm)", "Signal (%)", "Est. distance (m)", "Security", "Standard", "Vendor", "Capabilities", "Seen at (local)", "Seen at (UTC)", "Epoch (ms)"))
     list.forEach { n ->
-        appendLine(row(n.ssid, n.bssid, n.band.label, n.channel, n.frequencyMhz, n.width.mhz, n.rssi, Rssi.percent(n.rssi), n.security, n.standard, n.vendor, n.capabilities, formatFullDateTime(n.timestampMs)))
+        val center = if (n.centerFreq0 > 0) n.centerFreq0 else n.frequencyMhz
+        appendLine(row(n.ssid, n.ssid.isBlank(), n.bssid, n.band.label, n.channel, n.frequencyMhz, center, n.width.mhz, n.rssi, Rssi.percent(n.rssi), fixed(estimateDistanceMeters(n.rssi, n.frequencyMhz).toFloat()), n.security, n.standard, n.vendor, n.capabilities, formatFullDateTime(n.timestampMs), isoUtc(n.timestampMs), n.timestampMs))
     }
 }
 
@@ -120,11 +123,14 @@ fun speedHistoryText(list: List<SpeedResult>, u: UnitPrefs, t: Strings): String 
     list.joinToString("\n\n") { speedResultText(it, u, t) }
 
 fun speedHistoryCsv(list: List<SpeedResult>): String = buildString {
-    appendLine(row("Date", "Server", "Server host", "Server location", "Public IP", "Download (Mbps)", "Upload (Mbps)", "Download peak", "Upload peak", "Download bytes", "Upload bytes", "Ping (ms)", "Jitter (ms)", "Ping min", "Ping avg", "Ping max", "Duration (ms)", "Network", "BSSID", "Band", "Channel", "Signal (dBm)", "Link (Mbps)", "Standard"))
+    appendLine(row("Date (local)", "Date (UTC)", "Epoch (ms)", "Server", "Server host", "Server location", "Public IP", "Download (Mbps)", "Upload (Mbps)", "Download peak", "Upload peak", "Download bytes", "Upload bytes", "Ping (ms)", "Jitter (ms)", "Ping min", "Ping avg", "Ping max", "Duration (ms)", "Network", "BSSID", "Band", "Channel", "Signal (dBm)", "Link (Mbps)", "Standard"))
     list.forEach { r ->
-        appendLine(row(formatFullDateTime(r.ts), r.server, r.serverHost, r.serverColo, r.publicIp, r.down, r.up, r.downPeak, r.upPeak, r.downBytes, r.upBytes, r.pingMs, r.jitterMs, r.pingMin, r.pingAvg, r.pingMax, r.durationMs, r.ssid, r.bssid, r.band, r.channel, r.rssi, r.linkMbps, r.standard))
+        appendLine(row(formatFullDateTime(r.ts), isoUtc(r.ts), r.ts, r.server, r.serverHost, r.serverColo, r.publicIp, r.down, r.up, r.downPeak, r.upPeak, r.downBytes, r.upBytes, r.pingMs, r.jitterMs, r.pingMin, r.pingAvg, r.pingMax, r.durationMs, r.ssid, r.bssid, r.band, r.channel, r.rssi, r.linkMbps, r.standard))
     }
 }
+
+fun speedHistoryJson(list: List<SpeedResult>): String =
+    prettyJson.encodeToString(kotlinx.serialization.builtins.ListSerializer(SpeedResult.serializer()), list)
 
 private val prettyJson = kotlinx.serialization.json.Json { prettyPrint = true; encodeDefaults = true }
 

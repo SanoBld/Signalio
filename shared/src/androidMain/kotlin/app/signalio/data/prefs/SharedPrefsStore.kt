@@ -19,4 +19,5 @@ class SharedPrefsStore(context: Context) : KeyValueStore {
     override fun get(key: String): String? = sp.getString(key, null)
     override fun put(key: String, value: String) = sp.edit().putString(key, value).apply()
     override fun clear() = sp.edit().clear().apply()
+    override fun all(): Map<String, String> = sp.all.mapNotNull { (k, v) -> (v as? String)?.let { k to it } }.toMap()
 }

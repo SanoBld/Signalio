@@ -54,7 +54,7 @@ class AndroidWifiScanner(private val context: Context) : WifiScanner {
         fun publish() {
             if (!hasPermission()) return
             val now = System.currentTimeMillis()
-            val nets = wifi.scanResults.map { it.toNetwork(now) }
+            val nets = try { wifi.scanResults.map { it.toNetwork(now) } } catch (_: SecurityException) { return }
             val conn = connection()?.let { c ->
                 val m = nets.firstOrNull { it.bssid.equals(c.bssid, true) }
                 if (m == null) c else c.copy(security = m.security, channel = m.channel, standard = c.standard.ifBlank { m.standard })

@@ -47,3 +47,12 @@ fun estimateDistanceMeters(rssi: Int, freqMhz: Int): Double {
     val exp = (27.55 - 20.0 * log10(freqMhz.toDouble()) + abs(rssi)) / 20.0
     return 10.0.pow(exp)
 }
+
+/** Locale-independent fixed decimals (String.format is not available in common code). */
+fun fixed(v: Float, decimals: Int = 1): String {
+    var p = 1
+    repeat(decimals) { p *= 10 }
+    val r = kotlin.math.round(kotlin.math.abs(v) * p).toLong()
+    val sign = if (v < 0f && r != 0L) "-" else ""
+    return if (decimals == 0) "$sign$r" else "$sign${r / p}.${(r % p).toString().padStart(decimals, '0')}"
+}

@@ -16,6 +16,7 @@ interface KeyValueStore {
     fun get(key: String): String?
     fun put(key: String, value: String)
     fun clear()
+    fun all(): Map<String, String>
 }
 
 class MemoryStore : KeyValueStore {
@@ -23,4 +24,5 @@ class MemoryStore : KeyValueStore {
     override fun get(key: String) = map[key]
     override fun put(key: String, value: String) { map[key] = value }
     override fun clear() = map.clear()
+    override fun all(): Map<String, String> = map.toMap()
 }

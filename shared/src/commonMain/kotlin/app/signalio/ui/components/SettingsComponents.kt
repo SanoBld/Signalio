@@ -28,6 +28,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
@@ -110,11 +111,15 @@ private fun SettingsRowView(item: SettingRow, first: Boolean, last: Boolean) {
             }
             if (item.value != null) {
                 Spacer(Modifier.width(12.dp))
-                Text(item.value, style = MaterialTheme.typography.labelLarge, color = cs.primary)
+                Text(
+                    item.value, style = MaterialTheme.typography.labelLarge, color = cs.primary,
+                    maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                    modifier = Modifier.widthIn(max = 110.dp),
+                )
             }
             if (item.trailing != null) {
-                Spacer(Modifier.width(12.dp))
-                item.trailing.invoke()
+                Spacer(Modifier.width(8.dp))
+                Box(Modifier.heightIn(max = 48.dp), contentAlignment = Alignment.Center) { item.trailing.invoke() }
             }
             if (item.chevron) {
                 Spacer(Modifier.width(8.dp))

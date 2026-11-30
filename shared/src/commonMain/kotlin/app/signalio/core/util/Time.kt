@@ -18,6 +18,9 @@ import kotlinx.datetime.toLocalDateTime
 
 private fun Int.p2() = toString().padStart(2, '0')
 
+/** Precise ISO-8601 UTC timestamp, e.g. 2026-11-30T05:11:00.123Z (empty when unknown). */
+fun isoUtc(ms: Long): String = if (ms <= 0L) "" else Instant.fromEpochMilliseconds(ms).toString()
+
 fun formatClock(ms: Long): String {
     if (ms <= 0L) return "-"
     val t = Instant.fromEpochMilliseconds(ms).toLocalDateTime(TimeZone.currentSystemDefault())

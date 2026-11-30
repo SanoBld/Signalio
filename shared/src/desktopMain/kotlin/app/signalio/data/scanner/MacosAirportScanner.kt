@@ -28,12 +28,45 @@ class MacosAirportScanner : WifiScanner {
     override fun scans(intervalMs: Long): Flow<ScanSnapshot> = flow {
         while (true) {
             val now = System.currentTimeMillis()
-            emit(ScanSnapshot(parse(runCommand(airport, "-s"), now), now))
+            var nets = if (java.io.File(airport).exists()) parse(runCommand(airport, "-s"), now) else emptyList()
+            if (nets.isEmpty()) nets = parseProfiler(runCommand("/usr/sbin/system_profiler", "SPAirPortDataType", "-json"), now)
+            emit(ScanSnapshot(nets, now))
             delay(intervalMs)
         }
     }
 
     companion object {
+        /**
+         * macOS 14.4+ removed `airport`; `system_profiler` still lists nearby networks (no BSSID, so a stable
+         * pseudo-id is derived from name + channel; names may read "<redacted>" without Location permission).
+         */
+        fun parseProfiler(json: String, now: Long): List<WifiNetwork> = runCatching {
+            val root = kotlinx.serialization.json.Json.parseToJsonElement(json) as kotlinx.serialization.json.JsonObject
+            val ifaces = (root["SPAirPortDataType"] as kotlinx.serialization.json.JsonArray).flatMap {
+                ((it as kotlinx.serialization.json.JsonObject)["spairport_airport_interfaces"] as? kotlinx.serialization.json.JsonArray).orEmpty()
+            }
+            ifaces.flatMap { itf ->
+                val o = itf as kotlinx.serialization.json.JsonObject
+                val cur = (o["spairport_current_network_information"] as? kotlinx.serialization.json.JsonObject)?.let { listOf(it) }.orEmpty()
+                val others = (o["spairport_airport_other_local_wireless_networks"] as? kotlinx.serialization.json.JsonArray).orEmpty()
+                    .mapNotNull { it as? kotlinx.serialization.json.JsonObject }
+                (cur + others).mapNotNull { n -> profilerNetwork(n, now) }
+            }.distinctBy { it.bssid }
+        }.getOrDefault(emptyList())
+
+        private fun profilerNetwork(n: kotlinx.serialization.json.JsonObject, now: Long): WifiNetwork? {
+            fun str(k: String) = (n[k] as? kotlinx.serialization.json.JsonPrimitive)?.content.orEmpty()
+            val name = str("_name")
+            val ch = Regex("^(\\d+)").find(str("spairport_network_channel"))?.groupValues?.get(1)?.toIntOrNull() ?: return null
+            val rssi = Regex("(-\\d+)").find(str("spairport_signal_noise"))?.groupValues?.get(1)?.toIntOrNull() ?: return null
+            val ghz = str("spairport_network_channel").let { if ("6GHz" in it) 6 else if ("5GHz" in it) 5 else 2 }
+            val mhz = when (ghz) { 6 -> 5950 + ch * 5; 5 -> 5000 + ch * 5; else -> if (ch == 14) 2484 else 2407 + ch * 5 }
+            val h = (name + ch).hashCode().toUInt().toString(16).padStart(8, '0')
+            val pseudo = "02:00:" + h.chunked(2).joinToString(":") + ":" + ch.toString(16).padStart(2, '0')
+            val sec = str("spairport_security_mode").removePrefix("spairport_security_mode_").replace('_', ' ')
+            return WifiNetwork(name.takeIf { !it.startsWith("<") }.orEmpty(), pseudo, rssi, mhz, ch, Channels.bandOf(mhz), timestampMs = now, security = sec)
+        }
+
         fun parse(out: String, now: Long): List<WifiNetwork> = out.lineSequence().drop(1).mapNotNull { line ->
             val m = Regex("^\\s*(.+?)\\s+((?:[0-9a-f]{1,2}:){5}[0-9a-f]{1,2})\\s+(-\\d+)\\s+(\\d+)").find(line) ?: return@mapNotNull null
             val ch = m.groupValues[4].toInt()

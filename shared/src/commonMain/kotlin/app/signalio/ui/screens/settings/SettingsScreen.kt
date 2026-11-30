@@ -85,6 +85,9 @@ import app.signalio.shared.res.ic_check
 import app.signalio.shared.res.ic_color_lens
 import app.signalio.shared.res.ic_description
 import app.signalio.shared.res.ic_devices
+import app.signalio.shared.res.ic_download
+import app.signalio.shared.res.ic_history
+import app.signalio.shared.res.ic_upload
 import app.signalio.shared.res.ic_fast_forward
 import app.signalio.shared.res.ic_filter_list
 import app.signalio.shared.res.ic_group
@@ -116,7 +119,7 @@ import org.koin.compose.koinInject
 
 const val APP_VERSION = "0.1.0"
 
-private enum class Dlg { Server, ClearFavorites, Reset, Country }
+private enum class Dlg { Server, ClearFavorites, ClearSpeed, Reset, Country, ImportOk, ImportFail }
 
 /** Settings pages. [rank] drives the slide direction: deeper pages slide in from the right. */
 private enum class Page(val rank: Int) { Appearance(1), Units(1), Scanning(1), Speed(1), Data(1), Device(1), About(1), Licenses(2) }
@@ -128,6 +131,8 @@ fun SettingsScreen(modifier: Modifier = Modifier, s: AppSettings = koinInject())
     var dlg by remember { mutableStateOf<Dlg?>(null) }
     val favs by s.favorites.state.collectAsState()
     val serverId by s.speedServer.state.collectAsState()
+    val speedHist by s.speedHistory.state.collectAsState()
+    var importedCount by remember { mutableStateOf(0) }
 
     PlatformBackHandler(enabled = page != null) { page = if (page == Page.Licenses) Page.About else null }
 
@@ -155,7 +160,12 @@ fun SettingsScreen(modifier: Modifier = Modifier, s: AppSettings = koinInject())
             Page.Units -> PageScaffold(t.secUnits, { page = null }) { UnitsPage(s) }
             Page.Scanning -> PageScaffold(t.secScanning, { page = null }) { ScanningPage(s) { dlg = Dlg.Country } }
             Page.Speed -> PageScaffold(t.secSpeed, { page = null }) { SpeedPage(s, serverId) { dlg = Dlg.Server } }
-            Page.Data -> PageScaffold(t.secData, { page = null }) { DataPage(favs.size) { dlg = Dlg.ClearFavorites } }
+            Page.Data -> PageScaffold(t.secData, { page = null }) { DataPage(
+                s, favs.size, speedHist.size,
+                onClearFavs = { dlg = Dlg.ClearFavorites },
+                onClearSpeed = { dlg = Dlg.ClearSpeed },
+                onImported = { n -> importedCount = n; dlg = if (n >= 0) Dlg.ImportOk else Dlg.ImportFail },
+            ) }
             Page.Device -> PageScaffold(t.secDevice, { page = null }) { DevicePage() }
             Page.About -> PageScaffold(t.secAbout, { page = null }) {
                 AboutPage(onLicenses = { page = Page.Licenses }, onReset = { dlg = Dlg.Reset })
@@ -173,6 +183,25 @@ fun SettingsScreen(modifier: Modifier = Modifier, s: AppSettings = koinInject())
             text = { Text(t.clearFavBody) },
             confirmButton = { ExpressiveTextButton({ s.favorites.value = emptySet(); dlg = null }) { Text(t.clearAction) } },
             dismissButton = { ExpressiveTextButton({ dlg = null }) { Text(t.cancel) } },
+        )
+        Dlg.ClearSpeed -> AlertDialog(
+            onDismissRequest = { dlg = null },
+            title = { Text(t.clearSpeedTitle) },
+            text = { Text(t.clearSpeedBody) },
+            confirmButton = { ExpressiveTextButton({ s.speedHistory.value = emptyList(); dlg = null }) { Text(t.clearAction) } },
+            dismissButton = { ExpressiveTextButton({ dlg = null }) { Text(t.cancel) } },
+        )
+        Dlg.ImportOk -> AlertDialog(
+            onDismissRequest = { dlg = null },
+            title = { Text(t.importDoneTitle) },
+            text = { Text(t.importDoneBody(importedCount)) },
+            confirmButton = { ExpressiveTextButton({ dlg = null }) { Text(t.close) } },
+        )
+        Dlg.ImportFail -> AlertDialog(
+            onDismissRequest = { dlg = null },
+            title = { Text(t.importFailTitle) },
+            text = { Text(t.importFailBody) },
+            confirmButton = { ExpressiveTextButton({ dlg = null }) { Text(t.close) } },
         )
         Dlg.Reset -> AlertDialog(
             onDismissRequest = { dlg = null },
@@ -432,15 +461,43 @@ private fun SpeedPage(s: AppSettings, serverId: String, onServer: () -> Unit) {
 }
 
 @Composable
-private fun DataPage(favCount: Int, onClear: () -> Unit) {
+private fun DataPage(
+    s: AppSettings, favCount: Int, speedCount: Int,
+    onClearFavs: () -> Unit, onClearSpeed: () -> Unit, onImported: (Int) -> Unit,
+) {
     val t = LocalStrings.current
+    val share = app.signalio.core.share.rememberShareActions()
+    var withHistory by remember { mutableStateOf(true) }
+    SettingsGroup(
+        t.backupTitle,
+        listOf(
+            SettingRow(
+                t.exportBackup, t.exportBackupDesc, Res.drawable.ic_download,
+                onClick = { share.saveFile("signalio-backup.json", "application/json", s.exportBackup(withHistory)) },
+            ),
+            SettingRow(
+                t.importBackup, t.importBackupDesc, Res.drawable.ic_upload,
+                onClick = { share.pickFile { txt -> if (txt != null) onImported(s.importBackup(txt)) } },
+            ),
+            SettingRow(
+                t.includeHistory, t.includeHistoryDesc, Res.drawable.ic_history,
+                onClick = { withHistory = !withHistory },
+                trailing = { Switch(withHistory, { withHistory = it }) },
+            ),
+        ),
+    )
     SettingsGroup(
         t.secData,
         listOf(
             SettingRow(
                 t.favoriteNetworks, t.savedCount(favCount), Res.drawable.ic_star,
-                onClick = if (favCount == 0) null else onClear,
+                onClick = if (favCount == 0) null else onClearFavs,
                 value = if (favCount == 0) null else t.clearAction,
+            ),
+            SettingRow(
+                t.clearSpeedHistory, t.savedCount(speedCount), Res.drawable.ic_speed,
+                onClick = if (speedCount == 0) null else onClearSpeed,
+                value = if (speedCount == 0) null else t.clearAction,
             ),
         ),
     )

@@ -1,3 +1,11 @@
+## Unreleased
+
+- Settings: backup / restore (JSON), clear speed history.
+- Heatmap: floor plan import with real-scale calibration, zoom/pan, per-AP view from one survey, coverage view with threshold, stats, SVG / CSV (all APs) / project export.
+- Exports: UTC + epoch timestamps, UTF-8 BOM for CSV, speed history JSON, PDF no longer truncates lines and has page numbers.
+- Device page: adapter rows no longer squeezed by the info button.
+- macOS 14.4+: Wi-Fi scan fallback via `system_profiler` (the `airport` tool was removed by Apple).
+
 # Changelog
 
 ## [Unreleased]

@@ -145,6 +145,7 @@ private fun adapterRow(a: NetworkAdapter, onMacInfo: () -> Unit): SettingRow {
     val t = LocalStrings.current
     val state = if (a.connected) t.adapterConnected else t.adapterDisconnected
     val lines = buildList {
+        add("${t.adapterType(a.type)} · $state")
         if (a.description.isNotBlank() && a.description != a.name) add(a.description)
         if (a.speed.isNotBlank()) add(a.speed)
         if (a.mac.isNotBlank()) add("MAC ${a.mac}") else if (currentPlatform == PlatformKind.ANDROID) add(t.macUnavailable)
@@ -156,9 +157,10 @@ private fun adapterRow(a: NetworkAdapter, onMacInfo: () -> Unit): SettingRow {
         title = a.name,
         description = lines.joinToString("\n").ifBlank { null },
         icon = if (a.type == AdapterType.WIFI) Res.drawable.ic_network_wifi else Res.drawable.ic_devices,
-        value = "${t.adapterType(a.type)} · $state",
         trailing = if (a.mac.isBlank() && currentPlatform == PlatformKind.ANDROID) ({
-            IconButton(onMacInfo) { Icon(painterResource(Res.drawable.ic_info_outline), contentDescription = t.macInfoTitle) }
+            IconButton(onMacInfo, Modifier.size(40.dp)) {
+                Icon(painterResource(Res.drawable.ic_info_outline), contentDescription = t.macInfoTitle, modifier = Modifier.size(22.dp))
+            }
         }) else null,
     )
 }

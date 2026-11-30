@@ -15,7 +15,7 @@ package app.signalio.core.export
 private fun ascii(s: String): String {
     val map = mapOf('é' to 'e', 'è' to 'e', 'ê' to 'e', 'ë' to 'e', 'à' to 'a', 'â' to 'a', 'ä' to 'a', 'î' to 'i', 'ï' to 'i',
         'ô' to 'o', 'ö' to 'o', 'ù' to 'u', 'û' to 'u', 'ü' to 'u', 'ç' to 'c', 'É' to 'E', 'È' to 'E', 'À' to 'A', 'Ç' to 'C',
-        '\u2265' to '>', '\u2264' to '<', '\u00a0' to ' ', '\u2019' to '\'')
+        '\u2265' to '>', '\u00b7' to '-', '\u2013' to '-', '\u2014' to '-', '\u2026' to '.', '\u00e6' to 'a', '\u0153' to 'o', 'Ê' to 'E', 'Ô' to 'O', 'Î' to 'I', 'Ù' to 'U', 'Â' to 'A',  '\u2264' to '<', '\u00a0' to ' ', '\u2019' to '\'')
     return buildString {
         for (c in s) {
             val m = map[c] ?: c
@@ -26,8 +26,13 @@ private fun ascii(s: String): String {
 
 /** Minimal dependency-free PDF writer: monospaced text on A4 pages. Output is pure ASCII so it can be saved as text bytes. */
 fun buildPdf(lines: List<String>): String {
-    val perPage = 58
-    val pages = lines.chunked(perPage).ifEmpty { listOf(listOf("")) }
+    val perPage = 56
+    val width = 94
+    // Wrap instead of truncating so no value is ever cut off.
+    val wrapped = lines.flatMap { l ->
+        if (l.length <= width) listOf(l) else listOf(l.take(width)) + l.drop(width).chunked(width - 4).map { "    $it" }
+    }
+    val pages = wrapped.chunked(perPage).ifEmpty { listOf(listOf("")) }
     val sb = StringBuilder("%PDF-1.4\n")
     val offs = mutableListOf<Int>()
     fun obj(body: String) { offs += sb.length; sb.append("${offs.size} 0 obj\n$body\nendobj\n") }
@@ -38,8 +43,8 @@ fun buildPdf(lines: List<String>): String {
         obj("<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R >> >> /Contents ${5 + 2 * i} 0 R >>")
         val stream = buildString {
             append("BT /F1 8.5 Tf 12 TL 40 800 Td\n")
-            pg.forEach { append("(").append(ascii(it.take(94))).append(") Tj T*\n") }
-            append("ET")
+            pg.forEach { append("(").append(ascii(it)).append(") Tj T*\n") }
+            append("ET\nBT /F1 8 Tf 40 28 Td (Signalio - page ${i + 1}/${pages.size}) Tj ET")
         }
         obj("<< /Length ${stream.length} >>\nstream\n$stream\nendstream")
     }

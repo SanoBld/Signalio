@@ -76,6 +76,7 @@ internal fun SpeedHistory(settings: AppSettings, history: List<SpeedResult>, u: 
                 MenuAction(t.shareText, Res.drawable.ic_share) { share.shareText("Signalio", speedHistoryText(history, u, t)) },
                 MenuAction(t.shareCsv, Res.drawable.ic_share) { share.shareText("Signalio CSV", speedHistoryCsv(history)) },
                 MenuAction(t.saveCsv, Res.drawable.ic_download) { share.saveFile("signalio-speed-history.csv", "text/csv", speedHistoryCsv(history)) },
+                MenuAction(t.saveJson, Res.drawable.ic_download) { share.saveFile("signalio-speed-history.json", "application/json", app.signalio.core.export.speedHistoryJson(history)) },
             ),
         )
     }
