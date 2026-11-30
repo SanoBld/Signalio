@@ -23,9 +23,12 @@ import java.io.File
 @Composable
 actual fun rememberShareActions(): ShareActions = remember {
     object : ShareActions {
-        // On desktop "share" copies the text to the clipboard.
+        // Desktop has no share sheet: copy to the clipboard, then offer to save the content as a file.
         override fun shareText(title: String, text: String) {
-            Toolkit.getDefaultToolkit().systemClipboard.setContents(StringSelection(text), null)
+            runCatching { Toolkit.getDefaultToolkit().systemClipboard.setContents(StringSelection(text), null) }
+            val isCsv = title.contains("CSV", ignoreCase = true)
+            val base = title.replace(Regex("[^A-Za-z0-9_-]"), "_").trim('_').ifBlank { "signalio" }
+            saveFile("$base" + if (isCsv) ".csv" else ".txt", if (isCsv) "text/csv" else "text/plain", text)
         }
 
         override fun pickImage(onResult: (Pair<String, ByteArray>?) -> Unit) {
@@ -42,7 +45,7 @@ actual fun rememberShareActions(): ShareActions = remember {
             val dlg = FileDialog(null as Frame?, "Signalio", FileDialog.LOAD).apply { isVisible = true }
             val dir = dlg.directory
             val name = dlg.file
-            onResult(if (dir == null || name == null) null else runCatching { File(dir, name).readText() }.getOrNull())
+            onResult(if (dir == null || name == null) null else runCatching { File(dir, name).readText(Charsets.UTF_8) }.getOrNull())
         }
 
         override fun saveFile(fileName: String, mime: String, content: String) {

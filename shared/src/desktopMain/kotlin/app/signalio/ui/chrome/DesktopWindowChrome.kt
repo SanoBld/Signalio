@@ -12,6 +12,8 @@
  */
 package app.signalio.ui.chrome
 
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -64,6 +66,7 @@ import java.awt.Point
 import java.awt.Rectangle
 import java.awt.Toolkit
 import java.awt.Window
+import javax.swing.Timer
 
 private val MinWindow = Dimension(760, 560)
 private val TitleBarHeight = 40.dp
@@ -87,19 +90,42 @@ fun WindowScope.DesktopWindowChrome(
 
     LaunchedEffect(awt) { awt.minimumSize = MinWindow }
 
+    // Animate window bounds with an ease-out curve (~180 ms) instead of jumping.
+    var anim by remember { mutableStateOf<Timer?>(null) }
+    fun animateTo(target: Rectangle) {
+        anim?.stop()
+        val from = awt.bounds
+        val start = System.nanoTime()
+        val total = 180_000_000f
+        val t = Timer(8, null)
+        t.addActionListener {
+            val k = ((System.nanoTime() - start) / total).coerceIn(0f, 1f)
+            val e = 1f - (1f - k) * (1f - k) * (1f - k)
+            fun lerp(a: Int, b: Int) = (a + (b - a) * e).toInt()
+            awt.setBounds(lerp(from.x, target.x), lerp(from.y, target.y), lerp(from.width, target.width), lerp(from.height, target.height))
+            if (k >= 1f) { awt.bounds = target; t.stop() }
+        }
+        anim = t
+        t.start()
+    }
+
+    fun maximizedBounds(): Rectangle {
+        // Usable screen area (excludes the taskbar / dock): native maximize of an undecorated window covers it.
+        val gc = awt.graphicsConfiguration
+        val b = gc.bounds
+        val ins = Toolkit.getDefaultToolkit().getScreenInsets(gc)
+        return Rectangle(b.x + ins.left, b.y + ins.top, b.width - ins.left - ins.right, b.height - ins.top - ins.bottom)
+    }
+
     fun toggleMaximize() {
         if (maximized) {
-            restoreBounds?.let { awt.bounds = it }
+            val r = restoreBounds ?: Rectangle(awt.x + 80, awt.y + 60, 1100, 780)
             maximized = false
+            animateTo(r)
         } else {
             restoreBounds = awt.bounds
-            // Use the usable screen area (excludes the taskbar / dock): the native maximize of an
-            // undecorated window would cover the taskbar.
-            val gc = awt.graphicsConfiguration
-            val b = gc.bounds
-            val ins = Toolkit.getDefaultToolkit().getScreenInsets(gc)
-            awt.bounds = Rectangle(b.x + ins.left, b.y + ins.top, b.width - ins.left - ins.right, b.height - ins.top - ins.bottom)
             maximized = true
+            animateTo(maximizedBounds())
         }
     }
 
@@ -195,11 +221,12 @@ private fun CaptionButton(
 ) {
     val source = remember { MutableInteractionSource() }
     val hovered by source.collectIsHoveredAsState()
-    val tint = if (hovered) hoverContentColor else contentColor
+    val tint by animateColorAsState(if (hovered) hoverContentColor else contentColor, tween(120))
+    val bg by animateColorAsState(if (hovered) hoverColor else Color.Transparent, tween(120))
     Box(
         Modifier.width(46.dp).fillMaxHeight()
             .hoverable(source)
-            .background(if (hovered) hoverColor else Color.Transparent)
+            .background(bg)
             .pointerInput(Unit) { detectTapGestures(onTap = { onClick() }) },
         contentAlignment = Alignment.Center,
     ) {

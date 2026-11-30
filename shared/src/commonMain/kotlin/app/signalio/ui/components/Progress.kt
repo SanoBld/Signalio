@@ -23,14 +23,14 @@ import androidx.compose.ui.unit.dp
 import app.signalio.ui.theme.LocalReduceMotion
 
 /**
- * Determinate bar: wavy normally, flat when motion is reduced. The wave itself is static (waveSpeed = 0):
- * a travelling wave would force a redraw on every frame for every card on screen, a big battery cost.
+ * Determinate bar: wavy normally, flat when motion is reduced. The wave travels slowly:
+ * the travelling wave is kept slow; reduce-motion switches to the flat bar.
  */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun ProgressBar(progress: () -> Float, modifier: Modifier = Modifier) {
     if (LocalReduceMotion.current) LinearProgressIndicator(progress = progress, modifier = modifier)
-    else LinearWavyProgressIndicator(progress = progress, modifier = modifier, waveSpeed = 0.dp)
+    else LinearWavyProgressIndicator(progress = progress, modifier = modifier, waveSpeed = 8.dp)
 }
 
 /** Indeterminate activity bar; a static partial bar when motion is reduced. */

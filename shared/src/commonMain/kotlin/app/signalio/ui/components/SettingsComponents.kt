@@ -123,7 +123,7 @@ private fun SettingsRowView(item: SettingRow, first: Boolean, last: Boolean) {
                 Text(
                     item.value, style = MaterialTheme.typography.labelLarge, color = cs.primary,
                     maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
-                    modifier = Modifier.widthIn(max = 110.dp),
+                    modifier = Modifier.widthIn(min = 56.dp, max = 200.dp),
                     textAlign = androidx.compose.ui.text.style.TextAlign.End,
                 )
             }
