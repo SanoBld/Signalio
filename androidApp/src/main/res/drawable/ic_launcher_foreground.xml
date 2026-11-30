@@ -1,19 +1,20 @@
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:aapt="http://schemas.android.com/aapt"
     android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
-    <!-- Style Google Workspace : aplats à dégradé doux, sans ombre. Zone sûre adaptive : ~66 dp centraux. -->
-    <group android:scaleX="0.8" android:scaleY="0.8" android:pivotX="54" android:pivotY="58">
-        <!-- bande externe -->
-        <path android:fillColor="#00000000" android:strokeWidth="10" android:strokeLineCap="round" android:pathData="M25.7,49.7 A40,40 0 0 1 82.3,49.7">
-            <aapt:attr name="android:strokeColor"><gradient android:type="linear" android:startX="25" android:startY="60" android:endX="82" android:endY="38"><item android:offset="0" android:color="#4285F4"/><item android:offset="1" android:color="#8AB4F8"/></gradient></aapt:attr>
+    <!-- Style Google Workspace 2026 : glyphe seul, aplats francs + fondus doux. Même géométrie que scripts/generate-icons.py. -->
+    <group android:scaleX="0.85" android:scaleY="0.85" android:pivotX="54" android:pivotY="56" android:translateY="-2">
+        <!-- arc externe : bleu -> lavande -->
+        <path android:fillColor="#00000000" android:strokeWidth="11" android:strokeLineCap="round" android:pathData="M25.01,49.01 A41,41 0 0 1 82.99,49.01">
+            <aapt:attr name="android:strokeColor"><gradient android:type="linear" android:startX="25" android:startY="60" android:endX="83" android:endY="38"><item android:offset="0" android:color="#3086FF"/><item android:offset="0.5" android:color="#3086FF"/><item android:offset="1" android:color="#A9A6FF"/></gradient></aapt:attr>
         </path>
-        <!-- bande centrale -->
-        <path android:fillColor="#00000000" android:strokeWidth="10" android:strokeLineCap="round" android:pathData="M35.6,59.6 A26,26 0 0 1 72.4,59.6">
-            <aapt:attr name="android:strokeColor"><gradient android:type="linear" android:startX="35" android:startY="70" android:endX="72" android:endY="52"><item android:offset="0" android:color="#34A853"/><item android:offset="1" android:color="#81C995"/></gradient></aapt:attr>
+        <!-- arc central : vert -> ciel -->
+        <path android:fillColor="#00000000" android:strokeWidth="11" android:strokeLineCap="round" android:pathData="M35.62,59.62 A26,26 0 0 1 72.38,59.62">
+            <aapt:attr name="android:strokeColor"><gradient android:type="linear" android:startX="36" android:startY="70" android:endX="72" android:endY="52"><item android:offset="0" android:color="#10B75B"/><item android:offset="0.55" android:color="#10B75B"/><item android:offset="1" android:color="#7CC8FF"/></gradient></aapt:attr>
         </path>
-        <!-- pointe -->
-        <path android:strokeWidth="6" android:strokeLineJoin="round" android:strokeColor="#FBBC04" android:pathData="M54,77.8 L48.2,72 A8.2,8.2 0 0 1 59.8,72 Z">
-            <aapt:attr name="android:fillColor"><gradient android:type="linear" android:startX="46" android:startY="80" android:endX="62" android:endY="64"><item android:offset="0" android:color="#FBBC04"/><item android:offset="1" android:color="#FDD663"/></gradient></aapt:attr>
+        <!-- pointe : ambre -> jaune -> rose -->
+        <path android:strokeWidth="6" android:strokeLineJoin="round" android:pathData="M54,78 L45.16,69.16 A12.5,12.5 0 0 1 62.84,69.16 Z">
+            <aapt:attr name="android:strokeColor"><gradient android:type="linear" android:startX="46" android:startY="82" android:endX="62" android:endY="64"><item android:offset="0" android:color="#F7A400"/><item android:offset="0.45" android:color="#FFD010"/><item android:offset="1" android:color="#FFB3D6"/></gradient></aapt:attr>
+            <aapt:attr name="android:fillColor"><gradient android:type="linear" android:startX="46" android:startY="82" android:endX="62" android:endY="64"><item android:offset="0" android:color="#F7A400"/><item android:offset="0.45" android:color="#FFD010"/><item android:offset="1" android:color="#FFB3D6"/></gradient></aapt:attr>
         </path>
     </group>
 </vector>
