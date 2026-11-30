@@ -21,9 +21,12 @@ interface ShareActions {
 
     /** Lets the user choose a text file; [onResult] receives its content (null if cancelled or unreadable). */
     fun pickFile(onResult: (String?) -> Unit)
+<<<<<<< HEAD
 
     /** Lets the user choose an image (floor plan). [onResult] gets (file name, bytes), or null if cancelled. */
     fun pickImage(onResult: (Pair<String, ByteArray>?) -> Unit)
+=======
+>>>>>>> 4f3dc5619da3ddf05f1d323d222f3533bac49126
 }
 
 @Composable

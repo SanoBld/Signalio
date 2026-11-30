@@ -28,6 +28,7 @@ actual fun rememberShareActions(): ShareActions = remember {
             Toolkit.getDefaultToolkit().systemClipboard.setContents(StringSelection(text), null)
         }
 
+<<<<<<< HEAD
         override fun pickImage(onResult: (Pair<String, ByteArray>?) -> Unit) {
             val dlg = FileDialog(null as Frame?, "Signalio", FileDialog.LOAD).apply {
                 setFilenameFilter { _, n -> n.lowercase().let { it.endsWith(".png") || it.endsWith(".jpg") || it.endsWith(".jpeg") } }
@@ -38,6 +39,8 @@ actual fun rememberShareActions(): ShareActions = remember {
             onResult(if (dir == null || name == null) null else runCatching { name to File(dir, name).readBytes() }.getOrNull())
         }
 
+=======
+>>>>>>> 4f3dc5619da3ddf05f1d323d222f3533bac49126
         override fun pickFile(onResult: (String?) -> Unit) {
             val dlg = FileDialog(null as Frame?, "Signalio", FileDialog.LOAD).apply { isVisible = true }
             val dir = dlg.directory
