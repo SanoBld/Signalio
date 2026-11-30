@@ -128,15 +128,41 @@ private fun WindowScope.TitleBar(
     onClose: () -> Unit,
 ) {
     val cs = MaterialTheme.colorScheme
+    val win = window
+    var dragStartPointer by remember { mutableStateOf<Point?>(null) }
+    var dragStartLocation by remember { mutableStateOf<Point?>(null) }
+
     Row(
         Modifier.fillMaxWidth().height(TitleBarHeight).background(cs.surface),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        WindowDraggableArea(Modifier.weight(1f).fillMaxHeight()) {
+        Box(
+            Modifier.weight(1f).fillMaxHeight()
+                .pointerInput(maximized) {
+                    detectTapGestures(onDoubleTap = { onToggleMaximize() })
+                }
+                .pointerInput(maximized) {
+                    detectDragGestures(
+                        onDragStart = {
+                            if (!maximized) {
+                                dragStartPointer = MouseInfo.getPointerInfo().location
+                                dragStartLocation = win.location
+                            }
+                        },
+                        onDrag = { change, _ ->
+                            change.consume()
+                            if (!maximized) {
+                                val sp = dragStartPointer ?: return@detectDragGestures
+                                val sl = dragStartLocation ?: return@detectDragGestures
+                                val p = MouseInfo.getPointerInfo().location
+                                win.setLocation(sl.x + (p.x - sp.x), sl.y + (p.y - sp.y))
+                            }
+                        },
+                    )
+                },
+        ) {
             Row(
-                Modifier.fillMaxSize()
-                    .pointerInput(Unit) { detectTapGestures(onDoubleTap = { onToggleMaximize() }) }
-                    .padding(start = 12.dp),
+                Modifier.fillMaxSize().padding(start = 12.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Box(Modifier.size(24.dp).clip(CircleShape).background(cs.primaryContainer), contentAlignment = Alignment.Center) {
