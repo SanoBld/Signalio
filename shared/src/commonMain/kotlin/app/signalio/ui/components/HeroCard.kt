@@ -33,6 +33,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import app.signalio.core.model.WifiBand
 import app.signalio.core.model.WifiNetwork
+import app.signalio.core.util.Rssi
 import app.signalio.core.util.signal
 import app.signalio.ui.i18n.LocalStrings
 import app.signalio.ui.theme.LocalUnits
@@ -70,7 +71,7 @@ fun HeroCard(networks: List<WifiNetwork>, modifier: Modifier = Modifier) {
                     SignalChip("${b.label}: $c")
                 }
             }
-            ActivityBar(Modifier.fillMaxWidth())
+            ProgressBar(progress = { (best?.let { Rssi.percent(it.rssi) } ?: 0) / 100f }, modifier = Modifier.fillMaxWidth())
         }
     }
 }

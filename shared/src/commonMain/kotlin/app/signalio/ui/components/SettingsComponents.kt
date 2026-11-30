@@ -62,6 +62,8 @@ class SettingRow(
     val bottom: (@Composable () -> Unit)? = null,
     val dense: Boolean = false,
     val chevron: Boolean = false,
+    /** Optional technical explanation, shown in a dialog behind a small "i" button. */
+    val info: String? = null,
 )
 
 fun ColorScheme.settingsRowContainer(pressed: Boolean): Color =
@@ -117,6 +119,7 @@ private fun SettingsRowView(item: SettingRow, first: Boolean, last: Boolean) {
                     modifier = Modifier.widthIn(max = 110.dp),
                 )
             }
+            if (item.info != null) InfoTip(title = item.title, body = item.info)
             if (item.trailing != null) {
                 Spacer(Modifier.width(8.dp))
                 Box(Modifier.heightIn(max = 48.dp), contentAlignment = Alignment.Center) { item.trailing.invoke() }

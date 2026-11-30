@@ -16,7 +16,11 @@ import app.signalio.core.model.ConnectionInfo
 import app.signalio.core.model.ScanSnapshot
 import app.signalio.core.model.WifiNetwork
 import app.signalio.core.util.Channels
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 
@@ -26,11 +30,18 @@ class WindowsNetshScanner : WifiScanner {
 
     override fun scans(intervalMs: Long): Flow<ScanSnapshot> = flow {
         while (true) {
-            val out = runCommand("netsh", "wlan", "show", "networks", "mode=bssid")
+            // The two commands are independent: run them in parallel to halve the scan latency.
+            val (out, ifaces) = withContext(Dispatchers.IO) {
+                coroutineScope {
+                    val nets = async { runCommand("netsh", "wlan", "show", "networks", "mode=bssid") }
+                    val itf = async { runCommand("netsh", "wlan", "show", "interfaces") }
+                    nets.await() to itf.await()
+                }
+            }
             val now = System.currentTimeMillis()
-            val conn = parseConnection(runCommand("netsh", "wlan", "show", "interfaces"))
+            val conn = parseConnection(ifaces)
             emit(ScanSnapshot(parse(out, now), now, conn?.bssid?.ifBlank { null }, conn))
-            delay(intervalMs)
+            delay(intervalMs.coerceAtLeast(MIN_SCAN_GAP_MS))
         }
     }
 

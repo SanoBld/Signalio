@@ -15,6 +15,9 @@ package app.signalio.data.scanner
 import app.signalio.core.model.ScanSnapshot
 import kotlinx.coroutines.flow.Flow
 
+/** Floor between two scans: protects the CPU/battery when the user picks "instant" or a command fails fast. */
+const val MIN_SCAN_GAP_MS = 250L
+
 interface WifiScanner {
     val isSupported: Boolean
     fun scans(intervalMs: Long): Flow<ScanSnapshot>

@@ -73,7 +73,7 @@ class AndroidWifiScanner(private val context: Context) : WifiScanner {
                     @Suppress("DEPRECATION") wifi.startScan()
                     publish()
                 }
-                delay(intervalMs)
+                delay(intervalMs.coerceAtLeast(MIN_SCAN_GAP_MS))
             }
         }
         awaitClose { context.unregisterReceiver(receiver) }

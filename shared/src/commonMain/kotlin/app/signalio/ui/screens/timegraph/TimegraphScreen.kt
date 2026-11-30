@@ -83,7 +83,6 @@ private fun smooth(pts: List<Offset>): Path = Path().apply {
 @Composable
 fun TimegraphScreen(modifier: Modifier = Modifier, repo: ScanRepository = koinInject()) {
     val history by repo.history.collectAsState()
-    val intervalSec = koinInject<app.signalio.data.prefs.AppSettings>().scanIntervalSec.state.collectAsState().value
     val latest = history.lastOrNull()?.networks.orEmpty().sortedByDescending { it.rssi }.take(6)
     var hidden by remember { mutableStateOf(setOf<String>()) }
     val measurer = rememberTextMeasurer()
@@ -108,7 +107,7 @@ fun TimegraphScreen(modifier: Modifier = Modifier, repo: ScanRepository = koinIn
                 drawText(measurer, "$d", Offset(8.dp.toPx(), y(d) - 8.dp.toPx()), labelStyle)
             }
             val span = (history.size - 1).coerceAtLeast(1)
-            val secs = (history.size - 1) * intervalSec
+            val secs = if (history.size > 1) ((history.last().timestampMs - history.first().timestampMs) / 1000L).toInt() else 0
             fun timeLabel(frac: Float): String = "-${(secs * (1f - frac)).toInt()}s"
             listOf(0f, 0.25f, 0.5f, 0.75f, 1f).forEach { f ->
                 val txt = if (f == 1f) "0s" else timeLabel(f)

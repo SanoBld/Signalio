@@ -92,6 +92,7 @@ import app.signalio.shared.res.ic_fast_forward
 import app.signalio.shared.res.ic_filter_list
 import app.signalio.shared.res.ic_group
 import app.signalio.shared.res.ic_info_outline
+import app.signalio.shared.res.ic_pause
 import app.signalio.shared.res.ic_insert_chart
 import app.signalio.shared.res.ic_language
 import app.signalio.shared.res.ic_location_on
@@ -304,7 +305,7 @@ private fun AppearancePage(s: AppSettings) {
                 ExpressiveButtonGroup(ThemeMode.entries, theme, { s.themeMode.value = it }, { t.themeModeLabel(it) })
             }),
             SettingRow(
-                t.dynamicColor, t.dynamicColorDesc, Res.drawable.ic_color_lens,
+                t.dynamicColor, t.dynamicColorDesc, Res.drawable.ic_color_lens, info = t.infoDynamicColor,
                 onClick = { s.dynamicColor.value = !dynamic },
                 trailing = { Switch(dynamic, { s.dynamicColor.value = it }) },
             ),
@@ -385,6 +386,7 @@ private fun UnitsPage(s: AppSettings) {
 private fun ScanningPage(s: AppSettings, onCountry: () -> Unit) {
     val t = LocalStrings.current
     val interval by s.scanIntervalSec.state.collectAsState()
+    val pauseBg by s.pauseInBackground.state.collectAsState()
     val hidden by s.showHidden.state.collectAsState()
     val history by s.historySize.state.collectAsState()
     val band by s.defaultBand.state.collectAsState()
@@ -397,8 +399,19 @@ private fun ScanningPage(s: AppSettings, onCountry: () -> Unit) {
         t.secScanning,
         listOf(
             SettingRow(
-                t.scanInterval, t.scanIntervalDesc, Res.drawable.ic_reset, "$interval s",
-                bottom = { Slider(interval.toFloat(), { s.scanIntervalSec.value = it.toInt() }, valueRange = 2f..30f) },
+                t.scanInterval, if (interval <= 1) t.refreshHeavy else t.scanIntervalDesc, Res.drawable.ic_reset, t.refreshValue(interval),
+                info = t.infoRefresh,
+                bottom = {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        ChipChoice(listOf(0, 1, 2, 4, 10, 30, 60, 300), interval, { t.refreshValue(it) }) { s.scanIntervalSec.value = it }
+                        Slider(interval.coerceAtMost(60).toFloat(), { s.scanIntervalSec.value = it.toInt() }, valueRange = 0f..60f, steps = 59)
+                    }
+                },
+            ),
+            SettingRow(
+                t.pauseBackground, t.pauseBackgroundDesc, Res.drawable.ic_pause, info = t.infoPauseBg,
+                onClick = { s.pauseInBackground.value = !pauseBg },
+                trailing = { Switch(pauseBg, { s.pauseInBackground.value = it }) },
             ),
             SettingRow(
                 t.showHidden, t.showHiddenDesc, Res.drawable.ic_filter_list,
@@ -416,14 +429,14 @@ private fun ScanningPage(s: AppSettings, onCountry: () -> Unit) {
                 trailing = { Switch(alertOn, { s.alertEnabled.value = it }) },
             ),
             SettingRow(
-                t.alertThreshold, null, Res.drawable.ic_signal_wifi_2_bar, "$alertThr dBm",
+                t.alertThreshold, null, Res.drawable.ic_signal_wifi_2_bar, "$alertThr dBm", info = t.infoAlertThreshold,
                 bottom = { Slider(alertThr.toFloat(), { s.alertThreshold.value = it.toInt() }, valueRange = -90f..-50f) },
             ),
-            SettingRow(t.historyLength, t.historyLengthDesc, Res.drawable.ic_show_chart, bottom = {
+            SettingRow(t.historyLength, t.historyLengthDesc, Res.drawable.ic_show_chart, info = t.infoHistory, bottom = {
                 ChipChoice(listOf(60, 120, 300, 600), history, { t.samples(it) }) { s.historySize.value = it }
             }),
-            SettingRow(t.countryTitle, t.countryDesc, Res.drawable.ic_location_on, country, onCountry, chevron = true),
-            SettingRow(t.defaultBand, t.defaultBandDesc, Res.drawable.ic_insert_chart, bottom = {
+            SettingRow(t.countryTitle, t.countryDesc, Res.drawable.ic_location_on, country, onCountry, chevron = true, info = t.infoCountry),
+            SettingRow(t.defaultBand, t.defaultBandDesc, Res.drawable.ic_insert_chart, info = t.infoDefaultBand, bottom = {
                 ExpressiveButtonGroup(listOf(WifiBand.GHZ_2_4, WifiBand.GHZ_5, WifiBand.GHZ_6), band, { s.defaultBand.value = it }, { it.label })
             }),
             SettingRow(t.defaultMap, t.defaultMapDesc, Res.drawable.ic_map, bottom = {

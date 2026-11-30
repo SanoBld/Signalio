@@ -15,7 +15,9 @@ package app.signalio.data.scanner
 import app.signalio.core.model.ScanSnapshot
 import app.signalio.core.model.WifiNetwork
 import app.signalio.core.util.Channels
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 
@@ -28,10 +30,10 @@ class MacosAirportScanner : WifiScanner {
     override fun scans(intervalMs: Long): Flow<ScanSnapshot> = flow {
         while (true) {
             val now = System.currentTimeMillis()
-            var nets = if (java.io.File(airport).exists()) parse(runCommand(airport, "-s"), now) else emptyList()
-            if (nets.isEmpty()) nets = parseProfiler(runCommand("/usr/sbin/system_profiler", "SPAirPortDataType", "-json"), now)
+            var nets = if (java.io.File(airport).exists()) parse(withContext(Dispatchers.IO) { runCommand(airport, "-s") }, now) else emptyList()
+            if (nets.isEmpty()) nets = parseProfiler(withContext(Dispatchers.IO) { runCommand("/usr/sbin/system_profiler", "SPAirPortDataType", "-json") }, now)
             emit(ScanSnapshot(nets, now))
-            delay(intervalMs)
+            delay(intervalMs.coerceAtLeast(MIN_SCAN_GAP_MS))
         }
     }
 

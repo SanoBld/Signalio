@@ -16,7 +16,9 @@ import app.signalio.core.model.ConnectionInfo
 import app.signalio.core.model.ScanSnapshot
 import app.signalio.core.model.WifiNetwork
 import app.signalio.core.util.Channels
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 
@@ -26,11 +28,11 @@ class LinuxNmcliScanner : WifiScanner {
 
     override fun scans(intervalMs: Long): Flow<ScanSnapshot> = flow {
         while (true) {
-            val out = runCommand("nmcli", "-t", "-f", "IN-USE,SSID,BSSID,FREQ,SIGNAL,SECURITY,RATE", "dev", "wifi", "list", "--rescan", "yes")
+            val out = withContext(Dispatchers.IO) { runCommand("nmcli", "-t", "-f", "IN-USE,SSID,BSSID,FREQ,SIGNAL,SECURITY,RATE", "dev", "wifi", "list", "--rescan", "yes") }
             val now = System.currentTimeMillis()
             val conn = parseConnection(out)
             emit(ScanSnapshot(parse(out, now), now, conn?.bssid?.ifBlank { null }, conn))
-            delay(intervalMs)
+            delay(intervalMs.coerceAtLeast(MIN_SCAN_GAP_MS))
         }
     }
 

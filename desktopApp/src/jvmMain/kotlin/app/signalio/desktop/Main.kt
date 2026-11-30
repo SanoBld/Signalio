@@ -16,6 +16,8 @@ import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.application
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.window.rememberWindowState
 import app.signalio.App
 import app.signalio.core.di.appModule
@@ -25,10 +27,13 @@ import app.signalio.data.map.TileFetcher
 import app.signalio.data.location.IpLocationProvider
 import app.signalio.data.prefs.KeyValueStore
 import app.signalio.data.prefs.PreferencesStore
+import app.signalio.data.repository.ScanRepository
+import app.signalio.ui.chrome.DesktopWindowChrome
 import app.signalio.data.scanner.WifiScanner
 import app.signalio.data.scanner.createDesktopScanner
 import app.signalio.data.speedtest.HttpSpeedTest
 import app.signalio.data.speedtest.SpeedTest
+import org.koin.core.context.GlobalContext
 import org.koin.core.context.startKoin
 import org.koin.dsl.module
 
@@ -46,10 +51,17 @@ fun main() {
         )
     }
     application {
+        val state = rememberWindowState(size = DpSize(1100.dp, 780.dp))
+        val repo = remember { GlobalContext.get().get<ScanRepository>() }
+        // No scanning (and no spawned processes) while the window is minimized.
+        LaunchedEffect(state.isMinimized) { repo.setForeground(!state.isMinimized) }
         Window(
             onCloseRequest = ::exitApplication,
             title = "Signalio",
-            state = rememberWindowState(size = DpSize(1100.dp, 780.dp)),
-        ) { App() }
+            state = state,
+            undecorated = true,
+        ) {
+            App(windowChrome = { content -> DesktopWindowChrome(state, ::exitApplication, content) })
+        }
     }
 }

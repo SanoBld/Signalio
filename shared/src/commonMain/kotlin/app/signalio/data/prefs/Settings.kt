@@ -100,7 +100,10 @@ class AppSettings(val store: KeyValueStore = MemoryStore()) {
     val signalUnit = enumPref("unit_signal", SignalUnit.DBM)
     val distanceUnit = enumPref("unit_distance", DistanceUnit.METERS)
     val speedUnit = enumPref("unit_speed", SpeedUnit.MBPS)
+    /** Refresh interval in seconds; 0 means "instant" (back-to-back scans, limited by the platform). */
     val scanIntervalSec = intPref("scan_interval", 4)
+    /** Stop scanning while the app is minimized or in the background (saves battery). */
+    val pauseInBackground = boolPref("pause_in_background", true)
     val showHidden = boolPref("show_hidden", true)
     val historySize = intPref("history_size", 120)
     val defaultBand = enumPref("default_band", WifiBand.GHZ_2_4)
@@ -159,7 +162,7 @@ class AppSettings(val store: KeyValueStore = MemoryStore()) {
         "theme_mode", "theme_style", "dynamic_color", "pure_black", "accent", "font", "language", "country_code",
         "unit_signal", "unit_distance", "unit_speed", "scan_interval", "show_hidden", "history_size", "default_band",
         "reduce_motion", "network_sort", "alert_enabled", "alert_threshold", "compact_cards", "show_vendor",
-        "save_speed_history", "map_style", "speed_server", "speed_duration", "custom_download_url", "custom_upload_url",
+        "save_speed_history", "pause_in_background", "map_style", "speed_server", "speed_duration", "custom_download_url", "custom_upload_url",
         "favorites", "speed_history",
     )
 
@@ -168,7 +171,7 @@ class AppSettings(val store: KeyValueStore = MemoryStore()) {
         themeMode.load("theme_mode"); themeStyle.load("theme_style"); dynamicColor.load("dynamic_color"); pureBlack.load("pure_black")
         accent.load("accent"); font.load("font"); language.load("language"); countryCode.load("country_code")
         signalUnit.load("unit_signal"); distanceUnit.load("unit_distance"); speedUnit.load("unit_speed")
-        scanIntervalSec.load("scan_interval"); showHidden.load("show_hidden"); historySize.load("history_size")
+        scanIntervalSec.load("scan_interval"); pauseInBackground.load("pause_in_background"); showHidden.load("show_hidden"); historySize.load("history_size")
         defaultBand.load("default_band"); reduceMotion.load("reduce_motion"); networkSort.load("network_sort")
         alertEnabled.load("alert_enabled"); alertThreshold.load("alert_threshold"); compactCards.load("compact_cards")
         showVendor.load("show_vendor"); saveSpeedHistory.load("save_speed_history"); mapStyle.load("map_style")
@@ -181,7 +184,7 @@ class AppSettings(val store: KeyValueStore = MemoryStore()) {
         reduceMotion.reset(); alertEnabled.reset(); alertThreshold.reset(); networkSort.reset(); compactCards.reset(); showVendor.reset(); saveSpeedHistory.reset(); mapStyle.reset()
         themeMode.reset(); language.reset(); themeStyle.reset(); dynamicColor.reset(); pureBlack.reset(); accent.reset(); font.reset()
         signalUnit.reset(); distanceUnit.reset(); speedUnit.reset()
-        scanIntervalSec.reset(); showHidden.reset(); historySize.reset(); defaultBand.reset(); countryCode.reset()
+        scanIntervalSec.reset(); pauseInBackground.reset(); showHidden.reset(); historySize.reset(); defaultBand.reset(); countryCode.reset()
         speedServer.reset(); speedDuration.reset(); customDownloadUrl.reset(); customUploadUrl.reset()
     }
 }

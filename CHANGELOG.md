@@ -9,6 +9,10 @@
 # Changelog
 
 ## [Unreleased]
+- Bureau : barre de titre intégrée au thème de l'app (suit couleur d'accent et mode clair/sombre), couleurs du système (Windows, macOS, GNOME, KDE) lues au démarrage et au retour de focus, onglets de la rail latérale centrés verticalement.
+- Réglages › Analyse : fréquence d'actualisation de « Instantané » à 5 min (puces + curseur), pause automatique quand l'app est réduite ou en arrière-plan.
+- Petits « i » avec le détail technique (signal, canal, largeur, sécurité, fréquence d'actualisation…) pour garder les écrans lisibles.
+- Économie de batterie : vagues des barres de signal statiques (plus de redessin à chaque image), commandes système lancées hors du thread appelant, plancher de 250 ms entre deux analyses.
 - Canaux autorisés par pays (porté de WiFiAnalyzer) : nouvelle vue « Pays » dans Canaux (2,4 / 5 / 6 GHz par largeur de canal) et réglage du pays dans Analyse.
 - Nouveau logo dans le style Google Workspace (trois bandes bleu / vert / jaune en aplats dégradés, sans ombre) ; icônes Android, desktop (PNG, ICO, ICNS) et fastlane régénérées par `scripts/generate-icons.py`.
 - Réglages › Mon appareil : fabricant, modèle, système, processeur, carte graphique, RAM, stockage, écran, batterie, capacités Wi-Fi (Android), et toutes les cartes réseau (Ethernet, Wi-Fi…) avec état, débit de liaison, MAC, adresses IP et pilote. Boutons Actualiser et Copier/Partager.

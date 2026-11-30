@@ -30,6 +30,34 @@ import kotlin.math.round
 
 interface Strings {
     val sessionRecord: String
+    val refreshInstant: String
+    val refreshHeavy: String
+    val pauseBackground: String
+    val pauseBackgroundDesc: String
+    val infoRefresh: String
+    val infoPauseBg: String
+    val infoDynamicColor: String
+    val infoHistory: String
+    val infoCountry: String
+    val infoAlertThreshold: String
+    val infoDefaultBand: String
+    val infoStrength: String
+    val infoQuality: String
+    val infoDistance: String
+    val infoVendor: String
+    val infoSecurity: String
+    val infoStandard: String
+    val infoChannel: String
+    val infoCenterFreq: String
+    val infoFreqRange: String
+    val infoWidth: String
+    val infoOnChannel: String
+    val infoOverlap: String
+    val infoStd: String
+    val infoAuth: String
+    val infoEncryption: String
+    val infoWps: String
+    fun refreshValue(sec: Int): String
     val sessionStop: String
     val sessionScans: String
     val sessionExport: String
@@ -386,6 +414,39 @@ interface Strings {
 private fun Float.r1(): String = (round(this * 10f) / 10f).toString()
 
 object EnStrings : Strings {
+    override val refreshInstant = "Instant"
+    override val refreshHeavy = "Fast refresh uses more battery and processor time"
+    override val pauseBackground = "Pause when not visible"
+    override val pauseBackgroundDesc = "Stops scanning while the app is minimized or in the background"
+    override val infoRefresh = "Each refresh asks the Wi-Fi adapter for the list of nearby networks. \"Instant\" starts a new scan as soon as the previous one ends (at most 4 per second), so the real limit is the platform, not the app.\n\nAndroid: an app in the foreground may start about 4 scans every 2 minutes. Faster requests are ignored and the app only receives the results the system already has. On Android 10 and later, Developer options › Wi-Fi scan throttling lifts this limit.\n\nWindows: the system only updates its network list periodically (usually every few seconds), so refreshing faster mostly returns the same data.\n\nLinux (NetworkManager): every refresh forces a new radio scan, which can briefly disturb your connection.\n\nA high rate keeps the processor and the Wi-Fi radio busy. For long sessions, 5 seconds or more is a good compromise."
+    override val infoPauseBg = "On desktop, nothing is scanned while the window is minimized, so no system command is launched and the radio is left alone. On Android, nothing is scanned once the app leaves the screen. Scanning resumes as soon as you come back.\n\nTurn this off to keep recording while the window is minimized. Android throttles background scans heavily anyway, so you will get very few results there."
+    override val infoDynamicColor = "Android 12 and later: colors follow your wallpaper (Material You).\nWindows, macOS, GNOME and KDE: colors follow the system accent color. It is read when the app starts and each time the window regains focus, so a change in the system settings is picked up when you come back to the app.\n\nIf the system accent cannot be read (for example on another Linux desktop), the accent color chosen below is used."
+    override val infoHistory = "Number of scans kept in memory for the time graph and the signal statistics. The duration covered depends on the refresh rate: 120 samples at 1 s is 2 minutes, at 5 s it is 10 minutes."
+    override val infoCountry = "The regulatory domain defines which channels and maximum transmit powers are legal. Signalio only uses it to filter the channels it suggests; it does not change any setting of your Wi-Fi adapter or router. The data is indicative: check the rules of your local regulator."
+    override val infoAlertThreshold = "Compared with the RSSI (received signal strength) of the network you are connected to, in dBm. Around −50 dBm is excellent, −67 dBm is the usual minimum for video calls and streaming, and below −80 dBm the connection becomes unreliable."
+    override val infoDefaultBand = "Band shown first in the channel graph and rating.\n2.4 GHz: longest range, but crowded.\n5 GHz: faster, shorter range.\n6 GHz: Wi-Fi 6E / 7, least congested, needs compatible hardware."
+    override val infoStrength = "RSSI (Received Signal Strength Indicator) in dBm, a logarithmic power scale that is always negative: the closer to 0, the stronger. Every 3 dB lost halves the received power.\n\nThe percentage is 2 × (dBm + 100), limited to 0–100%. It is a simple approximation: manufacturers use their own scales.\n\nOn Windows the system only gives a quality percentage, which Signalio converts to dBm with quality / 2 − 100. Treat that value as approximate."
+    override val infoQuality = "Rating based on the RSSI alone: excellent from −55 dBm, good from −66, fair from −77, weak from −88, very weak below. The real quality also depends on noise and interference, which most adapters do not report."
+    override val infoDistance = "Estimated from the signal and the frequency with the free-space path loss model. Walls, furniture and the antenna orientation change the result a lot: read it as an order of magnitude, not as a measurement."
+    override val infoVendor = "Deduced from the first 3 bytes of the BSSID (OUI), which the IEEE assigns to chip and device manufacturers. It names the maker of the radio, not always the brand of the box. Private (randomized) addresses have no vendor."
+    override val infoSecurity = "Protection advertised by the access point. WPA3 (SAE) is the most secure, WPA2 with AES is still fine, WPA and WEP are broken, and \"Open\" means no encryption at all. The raw capabilities string reported by the adapter is shown under the name."
+    override val infoStandard = "IEEE 802.11 generation: 802.11n is Wi-Fi 4, ac is Wi-Fi 5, ax is Wi-Fi 6 / 6E and be is Wi-Fi 7. Recent generations are faster and cope better with crowded places, but your device has to support them as well."
+    override val infoChannel = "A channel is a numbered slice of a band, with a fixed frequency: channel 6 is 2437 MHz, channel 36 is 5180 MHz. Neighbouring networks should use different channels."
+    override val infoCenterFreq = "Middle of the frequency range used by the network. With 40 MHz or wider channels it differs from the frequency of the primary channel."
+    override val infoFreqRange = "Spectrum used by the network: center frequency ± half of the width. Two networks interfere when their ranges overlap."
+    override val infoWidth = "Channel width: 20, 40, 80 or 160 MHz. A wider channel is faster but uses more spectrum, so it overlaps more and tolerates interference less. On 2.4 GHz, 20 MHz is usually the best choice."
+    override val infoOnChannel = "Other access points on the same channel. They share the airtime: only one device can talk at a time, which lowers the speed for everyone."
+    override val infoOverlap = "Access points on nearby channels. On 2.4 GHz, channels are 5 MHz apart but 20 MHz wide, so channels less than 5 apart partly overlap (only 1, 6 and 11 are fully separate). Partial overlap causes interference, which is worse than sharing a channel. In 5 and 6 GHz, 20 MHz channels do not overlap."
+    override val infoStd = "Standard deviation of the signal over the recorded history. A low value (under 3 dB) means a stable link; a high value points to movement, interference or a marginal signal."
+    override val infoAuth = "How devices prove their identity: PSK is a shared password, SAE is the WPA3 password exchange (protected against offline guessing), EAP / 802.1X uses individual accounts (company networks)."
+    override val infoEncryption = "Cipher protecting the traffic: CCMP (AES) is the standard and secure choice, GCMP is used by WPA3 and recent standards, TKIP is obsolete."
+    override val infoWps = "Wi-Fi Protected Setup lets devices join with a button or a PIN. The PIN method has known weaknesses, so turning WPS off on the router is recommended."
+    override fun refreshValue(sec: Int) = when {
+        sec <= 0 -> "Instant"
+        sec < 60 -> "$sec s"
+        sec % 60 == 0 -> "${sec / 60} min"
+        else -> "${sec / 60} min ${sec % 60} s"
+    }
     override val sessionRecord = "Record session"
     override val sessionStop = "Stop recording"
     override val sessionScans = "scans"
@@ -710,7 +771,7 @@ object EnStrings : Strings {
     override val back = "Back"
     override val catAppearanceDesc = "Theme, colors, font, language, motion"
     override val catUnitsDesc = "Signal, distance and speed units"
-    override val catScanningDesc = "Scan interval, history, default band"
+    override val catScanningDesc = "Refresh rate, history, default band"
     override val catSpeedDesc = "Server, duration, history"
     override val catDataDesc = "Favorites and saved data"
     override val catAboutDesc = "Version, licenses, credits, reset"
@@ -736,12 +797,12 @@ object EnStrings : Strings {
     override val dataAttribution = "Map data and imagery"
     override val theme = "Theme"
     override val themeDesc = "Light, dark or follow the system"
-    override val dynamicColor = "Dynamic color"
-    override val dynamicColorDesc = "Material You colors from your wallpaper (Android 12+)"
+    override val dynamicColor = "System colors"
+    override val dynamicColorDesc = "Colors from your wallpaper (Android) or your system accent color (Windows, macOS, Linux)"
     override val paletteStyle = "Palette style"
     override val paletteStyleDesc = "How colors are generated from the accent"
     override val accentColor = "Accent color"
-    override val accentDesc = "Used when dynamic color is off or unavailable"
+    override val accentDesc = "Used when system colors are off or unavailable"
     override val pureBlack = "Pure black"
     override val pureBlackDesc = "True black background in dark mode"
     override val font = "Font"
@@ -750,8 +811,8 @@ object EnStrings : Strings {
     override val distanceUnit = "Distance"
     override val distanceDesc = "Estimated distance to access points"
     override val speedUnit = "Speed"
-    override val scanInterval = "Scan interval"
-    override val scanIntervalDesc = "Android limits foreground scans (about 4 per 2 minutes)"
+    override val scanInterval = "Refresh rate"
+    override val scanIntervalDesc = "How often nearby networks are scanned again"
     override val showHidden = "Show hidden networks"
     override val showHiddenDesc = "Networks that do not broadcast a name"
     override val historyLength = "History length"
@@ -819,6 +880,39 @@ object EnStrings : Strings {
 }
 
 object FrStrings : Strings {
+    override val refreshInstant = "Instantané"
+    override val refreshHeavy = "Une actualisation rapide consomme plus de batterie et de processeur"
+    override val pauseBackground = "Pause quand l'app n'est pas visible"
+    override val pauseBackgroundDesc = "Arrête l'analyse quand l'app est réduite ou en arrière-plan"
+    override val infoRefresh = "À chaque actualisation, l'app demande à la carte Wi-Fi la liste des réseaux à proximité. « Instantané » relance une analyse dès que la précédente est terminée (4 par seconde au maximum) : la vraie limite vient donc du système, pas de l'app.\n\nAndroid : une app au premier plan peut lancer environ 4 analyses toutes les 2 minutes. Les demandes plus rapides sont ignorées et l'app ne reçoit que les résultats déjà connus du système. Sur Android 10 et plus, Options pour les développeurs › Limitation de l'analyse Wi-Fi lève cette contrainte.\n\nWindows : le système ne met à jour sa liste de réseaux que périodiquement (en général toutes les quelques secondes), donc actualiser plus vite renvoie surtout les mêmes données.\n\nLinux (NetworkManager) : chaque actualisation force une nouvelle analyse radio, ce qui peut perturber brièvement la connexion.\n\nUne fréquence élevée occupe en permanence le processeur et la radio Wi-Fi. Pour de longues sessions, 5 secondes ou plus est un bon compromis."
+    override val infoPauseBg = "Sur ordinateur, rien n'est analysé tant que la fenêtre est réduite : aucune commande système n'est lancée et la radio est laissée tranquille. Sur Android, rien n'est analysé quand l'app quitte l'écran. L'analyse reprend dès votre retour.\n\nDésactivez cette option pour continuer l'enregistrement fenêtre réduite. Android limite de toute façon fortement les analyses en arrière-plan : vous y obtiendrez très peu de résultats."
+    override val infoDynamicColor = "Android 12 et plus : les couleurs suivent votre fond d'écran (Material You).\nWindows, macOS, GNOME et KDE : les couleurs suivent la couleur d'accentuation du système. Elle est lue au démarrage puis à chaque fois que la fenêtre reprend le focus, donc un changement dans les réglages du système est pris en compte à votre retour dans l'app.\n\nSi la couleur du système est illisible (par exemple sur un autre bureau Linux), la couleur d'accent choisie plus bas est utilisée."
+    override val infoHistory = "Nombre d'analyses gardées en mémoire pour le graphique temporel et les statistiques du signal. La durée couverte dépend de la fréquence d'actualisation : 120 mesures à 1 s font 2 minutes, à 5 s elles font 10 minutes."
+    override val infoCountry = "Le domaine réglementaire définit les canaux et les puissances d'émission maximales autorisés. Signalio s'en sert uniquement pour filtrer les canaux qu'il suggère ; il ne modifie aucun réglage de votre carte Wi-Fi ni de votre box. Les données sont indicatives : vérifiez les règles de votre régulateur local."
+    override val infoAlertThreshold = "Comparé au RSSI (puissance du signal reçu) du réseau auquel vous êtes connecté, en dBm. Autour de −50 dBm, c'est excellent ; −67 dBm est le minimum habituel pour les appels vidéo et le streaming ; sous −80 dBm, la connexion devient peu fiable."
+    override val infoDefaultBand = "Bande affichée en premier dans le graphique et l'évaluation des canaux.\n2,4 GHz : meilleure portée, mais très encombrée.\n5 GHz : plus rapide, portée plus courte.\n6 GHz : Wi-Fi 6E / 7, la moins encombrée, nécessite un matériel compatible."
+    override val infoStrength = "RSSI (Received Signal Strength Indicator) en dBm : une échelle de puissance logarithmique toujours négative, plus on est proche de 0, plus le signal est fort. Chaque perte de 3 dB divise la puissance reçue par deux.\n\nLe pourcentage vaut 2 × (dBm + 100), limité à 0–100 %. C'est une approximation simple : chaque fabricant utilise sa propre échelle.\n\nSous Windows, le système ne donne qu'un pourcentage de qualité, que Signalio convertit en dBm avec qualité / 2 − 100. Cette valeur est approximative."
+    override val infoQuality = "Évaluation fondée sur le seul RSSI : excellent à partir de −55 dBm, bon à partir de −66, moyen à partir de −77, faible à partir de −88, très faible en dessous. La qualité réelle dépend aussi du bruit et des interférences, que la plupart des cartes ne remontent pas."
+    override val infoDistance = "Estimée à partir du signal et de la fréquence avec le modèle d'affaiblissement en espace libre. Les murs, les meubles et l'orientation de l'antenne changent beaucoup le résultat : lisez-la comme un ordre de grandeur, pas comme une mesure."
+    override val infoVendor = "Déduit des 3 premiers octets du BSSID (OUI), attribués par l'IEEE aux fabricants de puces et d'appareils. Il désigne le fabricant de la radio, pas toujours la marque du boîtier. Les adresses privées (aléatoires) n'ont pas de fabricant."
+    override val infoSecurity = "Protection annoncée par le point d'accès. WPA3 (SAE) est la plus sûre, WPA2 avec AES reste correcte, WPA et WEP sont cassés, et « Ouvert » signifie aucun chiffrement. La chaîne de capacités brute fournie par la carte s'affiche sous le nom."
+    override val infoStandard = "Génération IEEE 802.11 : 802.11n correspond au Wi-Fi 4, ac au Wi-Fi 5, ax au Wi-Fi 6 / 6E et be au Wi-Fi 7. Les générations récentes sont plus rapides et gèrent mieux les lieux encombrés, mais votre appareil doit aussi les prendre en charge."
+    override val infoChannel = "Un canal est une tranche numérotée d'une bande, à fréquence fixe : le canal 6 est à 2437 MHz, le canal 36 à 5180 MHz. Des réseaux voisins devraient utiliser des canaux différents."
+    override val infoCenterFreq = "Milieu de la plage de fréquences utilisée par le réseau. Avec des canaux de 40 MHz ou plus, elle diffère de la fréquence du canal principal."
+    override val infoFreqRange = "Spectre utilisé par le réseau : fréquence centrale ± la moitié de la largeur. Deux réseaux se gênent quand leurs plages se chevauchent."
+    override val infoWidth = "Largeur du canal : 20, 40, 80 ou 160 MHz. Un canal plus large est plus rapide mais occupe plus de spectre : il chevauche davantage et supporte moins bien les interférences. En 2,4 GHz, 20 MHz est généralement le meilleur choix."
+    override val infoOnChannel = "Autres points d'accès sur le même canal. Ils se partagent le temps d'antenne : un seul appareil peut parler à la fois, ce qui réduit le débit de tous."
+    override val infoOverlap = "Points d'accès sur des canaux proches. En 2,4 GHz, les canaux sont espacés de 5 MHz mais larges de 20 MHz : deux canaux distants de moins de 5 se chevauchent en partie (seuls 1, 6 et 11 sont totalement séparés). Un chevauchement partiel crée des interférences, pire que de partager un même canal. En 5 et 6 GHz, les canaux de 20 MHz ne se chevauchent pas."
+    override val infoStd = "Écart type du signal sur l'historique enregistré. Une valeur faible (moins de 3 dB) indique une liaison stable ; une valeur élevée révèle un déplacement, des interférences ou un signal limite."
+    override val infoAuth = "Façon dont les appareils prouvent leur identité : PSK est un mot de passe partagé, SAE est l'échange de mot de passe de WPA3 (protégé contre les essais hors ligne), EAP / 802.1X utilise des comptes individuels (réseaux d'entreprise)."
+    override val infoEncryption = "Chiffrement qui protège le trafic : CCMP (AES) est le choix standard et sûr, GCMP est utilisé par WPA3 et les normes récentes, TKIP est obsolète."
+    override val infoWps = "Le WPS (Wi-Fi Protected Setup) permet d'associer un appareil avec un bouton ou un code PIN. La méthode par PIN a des failles connues : il est recommandé de désactiver le WPS sur la box."
+    override fun refreshValue(sec: Int) = when {
+        sec <= 0 -> "Instantané"
+        sec < 60 -> "$sec s"
+        sec % 60 == 0 -> "${sec / 60} min"
+        else -> "${sec / 60} min ${sec % 60} s"
+    }
     override val sessionRecord = "Enregistrer une session"
     override val sessionStop = "Arrêter l'enregistrement"
     override val sessionScans = "scans"
@@ -1149,7 +1243,7 @@ object FrStrings : Strings {
     override val back = "Retour"
     override val catAppearanceDesc = "Thème, couleurs, police, langue, animations"
     override val catUnitsDesc = "Unités de signal, distance et débit"
-    override val catScanningDesc = "Intervalle de scan, historique, bande par défaut"
+    override val catScanningDesc = "Fréquence d'actualisation, historique, bande par défaut"
     override val catSpeedDesc = "Serveur, durée, historique"
     override val catDataDesc = "Favoris et données enregistrées"
     override val catAboutDesc = "Version, licences, crédits, réinitialisation"
@@ -1175,12 +1269,12 @@ object FrStrings : Strings {
     override val dataAttribution = "Données et imagerie de carte"
     override val theme = "Thème"
     override val themeDesc = "Clair, sombre ou selon le système"
-    override val dynamicColor = "Couleurs dynamiques"
-    override val dynamicColorDesc = "Couleurs Material You tirées de votre fond d'écran (Android 12+)"
+    override val dynamicColor = "Couleurs du système"
+    override val dynamicColorDesc = "Couleurs de votre fond d'écran (Android) ou de la couleur d'accentuation du système (Windows, macOS, Linux)"
     override val paletteStyle = "Style de palette"
     override val paletteStyleDesc = "Façon de générer les couleurs à partir de l'accent"
     override val accentColor = "Couleur d'accent"
-    override val accentDesc = "Utilisée si les couleurs dynamiques sont désactivées ou indisponibles"
+    override val accentDesc = "Utilisée si les couleurs du système sont désactivées ou indisponibles"
     override val pureBlack = "Noir pur"
     override val pureBlackDesc = "Fond noir profond en mode sombre"
     override val font = "Police"
@@ -1189,8 +1283,8 @@ object FrStrings : Strings {
     override val distanceUnit = "Distance"
     override val distanceDesc = "Distance estimée jusqu'aux points d'accès"
     override val speedUnit = "Débit"
-    override val scanInterval = "Intervalle d'analyse"
-    override val scanIntervalDesc = "Android limite les analyses au premier plan (environ 4 toutes les 2 minutes)"
+    override val scanInterval = "Fréquence d'actualisation"
+    override val scanIntervalDesc = "Fréquence à laquelle les réseaux à proximité sont analysés de nouveau"
     override val showHidden = "Afficher les réseaux masqués"
     override val showHiddenDesc = "Réseaux qui ne diffusent pas leur nom"
     override val historyLength = "Longueur de l'historique"

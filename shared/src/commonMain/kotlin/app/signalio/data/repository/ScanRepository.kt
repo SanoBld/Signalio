@@ -41,6 +41,11 @@ class ScanRepository(
     fun toggleRecording() { recording.value = !recording.value }
     fun clearSession() { _session.value = emptyList() }
 
+    private val _foreground = MutableStateFlow(true)
+    /** False while the app is minimized / not visible: the UI uses it to stop scanning and save battery. */
+    val foreground: StateFlow<Boolean> = _foreground
+    fun setForeground(visible: Boolean) { _foreground.value = visible }
+
     private var job: Job? = null
 
     fun start(intervalMs: Long = 4_000L) {

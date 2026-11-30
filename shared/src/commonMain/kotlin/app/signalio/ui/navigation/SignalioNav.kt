@@ -45,7 +45,16 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.LargeTopAppBar
 import androidx.compose.material3.TopAppBarDefaults
-import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffold
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationRail
+import androidx.compose.material3.NavigationRailItem
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
@@ -72,47 +81,78 @@ private fun maxContentWidth(t: Tab): Dp = when (t) {
     Tab.Settings -> 760.dp
 }
 
+/** Width from which the tabs move from a bottom bar to a side rail. */
+private val RailBreakpoint = 600.dp
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SignalioNav() {
     val strings = LocalStrings.current
     var tab by remember { mutableStateOf(Tab.Networks) }
     val reduce = LocalReduceMotion.current
-    NavigationSuiteScaffold(
-        navigationSuiteItems = {
-            Tab.entries.forEach { t ->
-                item(
-                    selected = t == tab,
-                    onClick = { tab = t },
-                    icon = { NavIcon(t, t == tab) },
-                    label = { Text(strings.tab(t)) },
-                )
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        val useRail = maxWidth >= RailBreakpoint
+        Row(Modifier.fillMaxSize()) {
+            if (useRail) {
+                NavigationRail(containerColor = MaterialTheme.colorScheme.surface) {
+                    // Tab buttons are centered vertically; they scroll if the window is very short.
+                    Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
+                        Column(
+                            Modifier.verticalScroll(rememberScrollState()),
+                            verticalArrangement = Arrangement.spacedBy(12.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                        ) {
+                            Tab.entries.forEach { t ->
+                                NavigationRailItem(
+                                    selected = t == tab,
+                                    onClick = { tab = t },
+                                    icon = { NavIcon(t, t == tab) },
+                                    label = { Text(strings.tab(t)) },
+                                    alwaysShowLabel = true,
+                                )
+                            }
+                        }
+                    }
+                }
             }
-        },
-    ) {
-        Scaffold(
-            modifier = Modifier.fillMaxSize(),
-            topBar = { AppHeader(tab) },
-        ) { pad ->
-            BoxWithConstraints(Modifier.padding(pad).fillMaxSize()) {
-                val wide = maxWidth >= 840.dp
-                CompositionLocalProvider(LocalIsWide provides wide) {
-                    AnimatedContent(
-                        targetState = tab,
-                        transitionSpec = {
-                            if (reduce) EnterTransition.None togetherWith ExitTransition.None
-                            else (fadeIn(tween(260, delayMillis = 50)) + slideInVertically(tween(300)) { it / 18 }) togetherWith fadeOut(tween(110))
-                        },
-                        label = "tab",
-                    ) { t ->
-                        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
-                            Box(Modifier.widthIn(max = maxContentWidth(t)).fillMaxSize()) {
-                                when (t) {
-                                    Tab.Networks -> NetworksScreen()
-                                    Tab.Channels -> ChannelsHubScreen()
-                                    Tab.Heatmap -> HeatmapScreen()
-                                    Tab.Speed -> SpeedtestScreen()
-                                    Tab.Settings -> SettingsScreen()
+            Scaffold(
+                modifier = Modifier.weight(1f).fillMaxHeight(),
+                topBar = { AppHeader(tab) },
+                bottomBar = {
+                    if (!useRail) {
+                        NavigationBar {
+                            Tab.entries.forEach { t ->
+                                NavigationBarItem(
+                                    selected = t == tab,
+                                    onClick = { tab = t },
+                                    icon = { NavIcon(t, t == tab) },
+                                    label = { Text(strings.tab(t)) },
+                                )
+                            }
+                        }
+                    }
+                },
+            ) { pad ->
+                BoxWithConstraints(Modifier.padding(pad).fillMaxSize()) {
+                    val wide = maxWidth >= 840.dp
+                    CompositionLocalProvider(LocalIsWide provides wide) {
+                        AnimatedContent(
+                            targetState = tab,
+                            transitionSpec = {
+                                if (reduce) EnterTransition.None togetherWith ExitTransition.None
+                                else (fadeIn(tween(260, delayMillis = 50)) + slideInVertically(tween(300)) { it / 18 }) togetherWith fadeOut(tween(110))
+                            },
+                            label = "tab",
+                        ) { t ->
+                            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+                                Box(Modifier.widthIn(max = maxContentWidth(t)).fillMaxSize()) {
+                                    when (t) {
+                                        Tab.Networks -> NetworksScreen()
+                                        Tab.Channels -> ChannelsHubScreen()
+                                        Tab.Heatmap -> HeatmapScreen()
+                                        Tab.Speed -> SpeedtestScreen()
+                                        Tab.Settings -> SettingsScreen()
+                                    }
                                 }
                             }
                         }

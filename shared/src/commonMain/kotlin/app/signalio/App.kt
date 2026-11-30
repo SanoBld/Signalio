@@ -35,10 +35,20 @@ import app.signalio.ui.theme.LocalUnits
 import app.signalio.ui.theme.SignalioTheme
 import org.koin.compose.koinInject
 
+/**
+ * @param windowChrome wraps the whole UI inside the app theme (the desktop title bar uses it so it
+ * follows the accent color). Android keeps the default, which draws nothing around the content.
+ */
 @Composable
-fun App(settings: AppSettings = koinInject(), repo: ScanRepository = koinInject()) {
+fun App(
+    settings: AppSettings = koinInject(),
+    repo: ScanRepository = koinInject(),
+    windowChrome: @Composable (content: @Composable () -> Unit) -> Unit = { it() },
+) {
     val mode by settings.themeMode.state.collectAsState()
     val interval by settings.scanIntervalSec.state.collectAsState()
+    val pauseInBackground by settings.pauseInBackground.state.collectAsState()
+    val foreground by repo.foreground.collectAsState()
     val dynamic by settings.dynamicColor.state.collectAsState()
     val black by settings.pureBlack.state.collectAsState()
     val accent by settings.accent.state.collectAsState()
@@ -54,9 +64,10 @@ fun App(settings: AppSettings = koinInject(), repo: ScanRepository = koinInject(
         ThemeMode.LIGHT -> false
         ThemeMode.DARK -> true
     }
-    LaunchedEffect(interval) {
+    val scanning = foreground || !pauseInBackground
+    LaunchedEffect(interval, scanning) {
         repo.stop()
-        repo.start(interval * 1000L)
+        if (scanning) repo.start(interval * 1000L)
     }
     DisposableEffect(Unit) { onDispose { repo.stop() } }
     val units = remember(sUnit, dUnit, vUnit) { UnitPrefs(sUnit, dUnit, vUnit) }
@@ -66,6 +77,6 @@ fun App(settings: AppSettings = koinInject(), repo: ScanRepository = koinInject(
         AppLanguage.SYSTEM -> if (systemPrefersFrench()) FrStrings else EnStrings
     }
     CompositionLocalProvider(LocalUnits provides units, LocalStrings provides strings) {
-        SignalioTheme(dark, dynamic, black, Color(accent.argb), style, font, reduceMotion) { SignalioNav() }
+        SignalioTheme(dark, dynamic, black, Color(accent.argb), style, font, reduceMotion) { windowChrome { SignalioNav() } }
     }
 }
