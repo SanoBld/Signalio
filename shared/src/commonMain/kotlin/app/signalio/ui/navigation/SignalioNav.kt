@@ -56,6 +56,13 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationRail
 import androidx.compose.material3.NavigationRailItem
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.isCtrlPressed
+import androidx.compose.ui.input.key.isShiftPressed
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -90,8 +97,22 @@ fun SignalioNav() {
     val strings = LocalStrings.current
     var tab by remember { mutableStateOf(Tab.Networks) }
     val reduce = LocalReduceMotion.current
-    BoxWithConstraints(Modifier.fillMaxSize()) {
+    BoxWithConstraints(
+        Modifier.fillMaxSize().onPreviewKeyEvent { e ->
+            // Desktop shortcuts: Ctrl+1..5 jumps to a tab, Ctrl+Tab / Ctrl+Shift+Tab cycles.
+            if (e.type != KeyEventType.KeyDown || !e.isCtrlPressed) return@onPreviewKeyEvent false
+            val tabs = Tab.entries
+            val digit = listOf(Key.One, Key.Two, Key.Three, Key.Four, Key.Five).indexOf(e.key)
+            when {
+                digit in tabs.indices -> { tab = tabs[digit]; true }
+                e.key == Key.Tab -> { tab = tabs[(tabs.indexOf(tab) + if (e.isShiftPressed) tabs.size - 1 else 1) % tabs.size]; true }
+                else -> false
+            }
+        },
+    ) {
         val useRail = maxWidth >= RailBreakpoint
+        // Short landscape phones: drop the big header to give the content the height.
+        val shortHeight = maxHeight < 480.dp
         Row(Modifier.fillMaxSize()) {
             if (useRail) {
                 NavigationRail(containerColor = MaterialTheme.colorScheme.surface) {
@@ -119,7 +140,7 @@ fun SignalioNav() {
             }
             Scaffold(
                 modifier = Modifier.weight(1f).fillMaxHeight(),
-                topBar = { AppHeader(tab) },
+                topBar = { if (!shortHeight) AppHeader(tab) },
                 bottomBar = {
                     if (!useRail) {
                         NavigationBar {

@@ -66,6 +66,14 @@ import java.awt.Point
 import java.awt.Rectangle
 import java.awt.Toolkit
 import java.awt.Window
+import javax.swing.JWindow
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.isAltPressed
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
 import javax.swing.Timer
 
 private val MinWindow = Dimension(760, 560)
@@ -117,32 +125,108 @@ fun WindowScope.DesktopWindowChrome(
         return Rectangle(b.x + ins.left, b.y + ins.top, b.width - ins.left - ins.right, b.height - ins.top - ins.bottom)
     }
 
+    // True while the window is maximized or snapped to a screen half; dragging the title bar restores it.
+    var snapped by remember { mutableStateOf(false) }
+
+    // Translucent snap preview shown while dragging against a screen edge (Windows-style).
+    val preview = remember {
+        runCatching {
+            JWindow().apply { focusableWindowState = false; type = java.awt.Window.Type.POPUP; runCatching { opacity = 0.28f } }
+        }.getOrNull()
+    }
+    val previewColor = cs.primary
+    LaunchedEffect(previewColor) { preview?.contentPane?.background = java.awt.Color(previewColor.red, previewColor.green, previewColor.blue) }
+    DisposableEffect(Unit) { onDispose { preview?.dispose(); anim?.stop() } }
+
+    fun fadeTo(target: Float, ms: Int = 140, then: () -> Unit = {}) {
+        val from = runCatching { awt.opacity }.getOrDefault(1f)
+        val start = System.nanoTime()
+        val t = Timer(8, null)
+        t.addActionListener {
+            val k = ((System.nanoTime() - start) / (ms * 1_000_000f)).coerceIn(0f, 1f)
+            runCatching { awt.opacity = (from + (target - from) * k).coerceIn(0f, 1f) }
+            if (k >= 1f) { t.stop(); then() }
+        }
+        t.start()
+    }
+
+    // Fade-in on first show, and when coming back from the taskbar.
+    LaunchedEffect(state.isMinimized) {
+        if (!state.isMinimized) { runCatching { awt.opacity = 0f }; fadeTo(1f, 180) }
+    }
+
+    fun snapTarget(p: Point): Rectangle? {
+        val u = maximizedBounds()
+        val half = u.width / 2
+        return when {
+            p.y <= u.y + 1 -> u
+            p.x <= u.x + 1 -> Rectangle(u.x, u.y, half, u.height)
+            p.x >= u.x + u.width - 2 -> Rectangle(u.x + half, u.y, u.width - half, u.height)
+            else -> null
+        }
+    }
+
+    fun showPreview(r: Rectangle?) {
+        val w = preview ?: return
+        if (r == null) { if (w.isVisible) w.isVisible = false; return }
+        w.bounds = Rectangle(r.x + 6, r.y + 6, r.width - 12, r.height - 12)
+        if (!w.isVisible) w.isVisible = true
+    }
+
     fun toggleMaximize() {
-        if (maximized) {
+        if (snapped) {
             val r = restoreBounds ?: Rectangle(awt.x + 80, awt.y + 60, 1100, 780)
+            snapped = false
             maximized = false
             animateTo(r)
         } else {
             restoreBounds = awt.bounds
+            snapped = true
             maximized = true
             animateTo(maximizedBounds())
         }
     }
 
+    // Drag started on a maximized/snapped window: restore its size under the cursor, like a native window.
+    fun restoreForDrag(p: Point) {
+        val r = restoreBounds ?: return
+        val frac = ((p.x - awt.x).toFloat() / awt.width).coerceIn(0f, 1f)
+        anim?.stop()
+        awt.setBounds(p.x - (frac * r.width).toInt(), p.y - 20, r.width, r.height)
+        snapped = false
+        maximized = false
+    }
+
+    fun dropAt(p: Point) {
+        showPreview(null)
+        val target = snapTarget(p) ?: return
+        restoreBounds = awt.bounds
+        snapped = true
+        maximized = target == maximizedBounds()
+        animateTo(target)
+    }
+
     Box(
         Modifier.fillMaxSize().background(cs.surface)
-            .then(if (maximized) Modifier else Modifier.border(1.dp, cs.outlineVariant)),
+            .onPreviewKeyEvent { e ->
+                // F11 / Alt+Enter toggle maximize.
+                if (e.type == KeyEventType.KeyDown && (e.key == Key.F11 || (e.isAltPressed && e.key == Key.Enter))) { toggleMaximize(); true } else false
+            }
+            .then(if (snapped) Modifier else Modifier.border(1.dp, cs.outlineVariant)),
     ) {
         Column(Modifier.fillMaxSize()) {
             TitleBar(
                 maximized = maximized,
-                onMinimize = { state.isMinimized = true },
+                onMinimize = { fadeTo(0f, 120) { state.isMinimized = true } },
                 onToggleMaximize = ::toggleMaximize,
-                onClose = onClose,
+                onClose = { fadeTo(0f, 120) { onClose() } },
+                onDragBegin = { p -> if (snapped) restoreForDrag(p) },
+                onDragMove = { p -> showPreview(snapTarget(p)) },
+                onDragEnd = { p -> dropAt(p) },
             )
             Box(Modifier.fillMaxWidth().weight(1f)) { content() }
         }
-        if (!maximized) ResizeEdges(awt)
+        if (!snapped) ResizeEdges(awt)
     }
 }
 
@@ -152,6 +236,9 @@ private fun WindowScope.TitleBar(
     onMinimize: () -> Unit,
     onToggleMaximize: () -> Unit,
     onClose: () -> Unit,
+    onDragBegin: (Point) -> Unit,
+    onDragMove: (Point) -> Unit,
+    onDragEnd: (Point) -> Unit,
 ) {
     val cs = MaterialTheme.colorScheme
     val win = window
@@ -164,26 +251,27 @@ private fun WindowScope.TitleBar(
     ) {
         Box(
             Modifier.weight(1f).fillMaxHeight()
-                .pointerInput(maximized) {
+                .pointerInput(Unit) {
                     detectTapGestures(onDoubleTap = { onToggleMaximize() })
                 }
-                .pointerInput(maximized) {
+                .pointerInput(Unit) {
                     detectDragGestures(
                         onDragStart = {
-                            if (!maximized) {
-                                dragStartPointer = MouseInfo.getPointerInfo().location
-                                dragStartLocation = win.location
-                            }
+                            val p = MouseInfo.getPointerInfo().location
+                            onDragBegin(p)
+                            dragStartPointer = p
+                            dragStartLocation = win.location
                         },
                         onDrag = { change, _ ->
                             change.consume()
-                            if (!maximized) {
-                                val sp = dragStartPointer ?: return@detectDragGestures
-                                val sl = dragStartLocation ?: return@detectDragGestures
-                                val p = MouseInfo.getPointerInfo().location
-                                win.setLocation(sl.x + (p.x - sp.x), sl.y + (p.y - sp.y))
-                            }
+                            val sp = dragStartPointer ?: return@detectDragGestures
+                            val sl = dragStartLocation ?: return@detectDragGestures
+                            val p = MouseInfo.getPointerInfo().location
+                            win.setLocation(sl.x + (p.x - sp.x), sl.y + (p.y - sp.y))
+                            onDragMove(p)
                         },
+                        onDragEnd = { onDragEnd(MouseInfo.getPointerInfo().location) },
+                        onDragCancel = { onDragEnd(MouseInfo.getPointerInfo().location) },
                     )
                 },
         ) {
