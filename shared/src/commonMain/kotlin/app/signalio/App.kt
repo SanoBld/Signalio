@@ -15,6 +15,8 @@ package app.signalio
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -26,10 +28,8 @@ import app.signalio.data.prefs.AppLanguage
 import app.signalio.data.prefs.AppSettings
 import app.signalio.data.prefs.ThemeMode
 import app.signalio.data.repository.ScanRepository
-import app.signalio.ui.i18n.EnStrings
-import app.signalio.ui.i18n.FrStrings
 import app.signalio.ui.i18n.LocalStrings
-import app.signalio.ui.i18n.systemPrefersFrench
+import app.signalio.ui.i18n.resolveStrings
 import app.signalio.ui.navigation.SignalioNav
 import app.signalio.ui.theme.LocalUnits
 import app.signalio.ui.theme.SignalioTheme
@@ -71,12 +71,11 @@ fun App(
     }
     DisposableEffect(Unit) { onDispose { repo.stop() } }
     val units = remember(sUnit, dUnit, vUnit) { UnitPrefs(sUnit, dUnit, vUnit) }
-    val strings = when (lang) {
-        AppLanguage.ENGLISH -> EnStrings
-        AppLanguage.FRENCH -> FrStrings
-        AppLanguage.SYSTEM -> if (systemPrefersFrench()) FrStrings else EnStrings
-    }
+    val strings = resolveStrings(lang)
     CompositionLocalProvider(LocalUnits provides units, LocalStrings provides strings) {
-        SignalioTheme(dark, dynamic, black, Color(accent.argb), style, font, reduceMotion) { windowChrome { SignalioNav() } }
+        SignalioTheme(dark, dynamic, black, Color(accent.argb), style, font, reduceMotion) { windowChrome {
+            // Mirror the whole layout for right-to-left languages (the window chrome stays as is).
+            CompositionLocalProvider(LocalLayoutDirection provides if (strings.isRtl) LayoutDirection.Rtl else LayoutDirection.Ltr) { SignalioNav() }
+        } }
     }
 }

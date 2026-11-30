@@ -29,6 +29,8 @@ import app.signalio.ui.navigation.Tab
 import kotlin.math.round
 
 interface Strings {
+    /** True for right-to-left languages (the layout direction is mirrored). */
+    val isRtl: Boolean get() = false
     val sessionRecord: String
     val refreshInstant: String
     val refreshHeavy: String
@@ -874,8 +876,7 @@ object EnStrings : Strings {
     override fun speedUnitLabel(u: SpeedUnit) = if (u == SpeedUnit.MBPS) "Megabits per second (Mbps)" else "Megabytes per second (MB/s)"
     override fun languageLabel(l: AppLanguage) = when (l) {
         AppLanguage.SYSTEM -> "System default"
-        AppLanguage.ENGLISH -> "English"
-        AppLanguage.FRENCH -> "Français"
+        else -> l.nativeName()
     }
 }
 
@@ -1346,8 +1347,7 @@ object FrStrings : Strings {
     override fun speedUnitLabel(u: SpeedUnit) = if (u == SpeedUnit.MBPS) "Mégabits par seconde (Mb/s)" else "Mégaoctets par seconde (Mo/s)"
     override fun languageLabel(l: AppLanguage) = when (l) {
         AppLanguage.SYSTEM -> "Selon le système"
-        AppLanguage.ENGLISH -> "English"
-        AppLanguage.FRENCH -> "Français"
+        else -> l.nativeName()
     }
 }
 

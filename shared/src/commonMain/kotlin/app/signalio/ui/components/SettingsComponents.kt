@@ -106,7 +106,14 @@ private fun SettingsRowView(item: SettingRow, first: Boolean, last: Boolean) {
                 Spacer(Modifier.width(16.dp))
             }
             Column(Modifier.weight(1f)) {
-                Text(item.title, style = MaterialTheme.typography.titleMedium, color = cs.onSurface)
+                // The "i" button sits right after the title (not at the row end), so every value stays aligned on the right.
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(item.title, style = MaterialTheme.typography.titleMedium, color = cs.onSurface, modifier = Modifier.weight(1f, fill = false))
+                    if (item.info != null) {
+                        Spacer(Modifier.width(2.dp))
+                        InfoTip(title = item.title, body = item.info, buttonSize = 28.dp, iconSize = 18.dp)
+                    }
+                }
                 if (item.description != null) {
                     Text(item.description, style = MaterialTheme.typography.bodyMedium, color = cs.onSurfaceVariant)
                 }
@@ -117,9 +124,9 @@ private fun SettingsRowView(item: SettingRow, first: Boolean, last: Boolean) {
                     item.value, style = MaterialTheme.typography.labelLarge, color = cs.primary,
                     maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                     modifier = Modifier.widthIn(max = 110.dp),
+                    textAlign = androidx.compose.ui.text.style.TextAlign.End,
                 )
             }
-            if (item.info != null) InfoTip(title = item.title, body = item.info)
             if (item.trailing != null) {
                 Spacer(Modifier.width(8.dp))
                 Box(Modifier.heightIn(max = 48.dp), contentAlignment = Alignment.Center) { item.trailing.invoke() }

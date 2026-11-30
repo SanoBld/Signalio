@@ -327,7 +327,8 @@ private fun AppearancePage(s: AppSettings) {
                 ChipChoice(FontOption.entries, font, { t.fontLabel(it) }) { s.font.value = it }
             }),
             SettingRow(t.language, t.languageDesc, Res.drawable.ic_language, bottom = {
-                ExpressiveButtonGroup(AppLanguage.entries, lang, { s.language.value = it }, { t.languageLabel(it) })
+                // Eight options do not fit in a button group: wrap them as chips instead.
+                ChipChoice(AppLanguage.entries, lang, { t.languageLabel(it) }) { s.language.value = it }
             }),
             SettingRow(
                 t.reduceMotion, t.reduceMotionDesc, Res.drawable.ic_fast_forward,

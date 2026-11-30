@@ -33,7 +33,7 @@ enum class ThemePaletteStyle(val label: String) {
 }
 enum class FontOption(val label: String) { SYSTEM("System default"), INTER("Inter"), FLEX("Flex"), MAPLE_MONO("Maple Mono") }
 enum class NetworkSort { SIGNAL_DESC, SIGNAL_ASC, NAME, CHANNEL, BAND }
-enum class AppLanguage { SYSTEM, ENGLISH, FRENCH }
+enum class AppLanguage { SYSTEM, ENGLISH, FRENCH, SPANISH, PORTUGUESE, CHINESE, HINDI, ARABIC }
 enum class SignalUnit(val label: String) { DBM("dBm"), PERCENT("Percent") }
 enum class DistanceUnit(val label: String) { METERS("Meters"), FEET("Feet") }
 enum class SpeedUnit(val label: String) { MBPS("Megabits per second (Mbps)"), MBYTES("Megabytes per second (MB/s)") }

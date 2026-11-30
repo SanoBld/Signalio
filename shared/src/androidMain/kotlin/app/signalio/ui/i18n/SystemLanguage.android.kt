@@ -12,4 +12,4 @@
  */
 package app.signalio.ui.i18n
 
-actual fun systemPrefersFrench(): Boolean = java.util.Locale.getDefault().language == "fr"
+actual fun systemLanguageCode(): String = java.util.Locale.getDefault().language

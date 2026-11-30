@@ -12,4 +12,5 @@
  */
 package app.signalio.ui.i18n
 
-expect fun systemPrefersFrench(): Boolean
+/** ISO 639-1 code of the system language (for example "fr", "zh"). */
+expect fun systemLanguageCode(): String

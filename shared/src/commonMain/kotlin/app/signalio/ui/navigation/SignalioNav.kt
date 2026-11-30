@@ -188,7 +188,7 @@ private fun AppHeader(tab: Tab) {
             .windowInsetsPadding(WindowInsets.statusBars)
             .padding(start = 20.dp, end = 20.dp, top = 4.dp, bottom = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = androidx.compose.foundation.layout.Arrangement.Center,
+        horizontalArrangement = androidx.compose.foundation.layout.Arrangement.Start,
     ) {
         Box(Modifier.size(44.dp).clip(ExpressiveShapes.cookie9).background(cs.primaryContainer), contentAlignment = Alignment.Center) {
             SIcon(tab.icon, tint = cs.onPrimaryContainer, size = 24.dp)
