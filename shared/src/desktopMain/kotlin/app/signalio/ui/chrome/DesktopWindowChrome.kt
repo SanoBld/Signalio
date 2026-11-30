@@ -14,6 +14,8 @@ package app.signalio.ui.chrome
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -206,13 +208,16 @@ fun WindowScope.DesktopWindowChrome(
         animateTo(target)
     }
 
+    // Rounded window corners (square when maximized/snapped); needs a transparent window.
+    val radius by animateDpAsState(if (snapped) 0.dp else 14.dp, tween(160))
+    val shape = RoundedCornerShape(radius)
     Box(
-        Modifier.fillMaxSize().background(cs.surface)
+        Modifier.fillMaxSize().clip(shape).background(cs.surface)
+            .then(if (snapped) Modifier else Modifier.border(1.dp, cs.outlineVariant, shape))
             .onPreviewKeyEvent { e ->
                 // F11 / Alt+Enter toggle maximize.
                 if (e.type == KeyEventType.KeyDown && (e.key == Key.F11 || (e.isAltPressed && e.key == Key.Enter))) { toggleMaximize(); true } else false
-            }
-            .then(if (snapped) Modifier else Modifier.border(1.dp, cs.outlineVariant)),
+            },
     ) {
         Column(Modifier.fillMaxSize()) {
             TitleBar(

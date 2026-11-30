@@ -60,6 +60,7 @@ fun main() {
             title = "Signalio",
             state = state,
             undecorated = true,
+            transparent = true, // lets the chrome draw rounded corners
         ) {
             App(windowChrome = { content -> DesktopWindowChrome(state, ::exitApplication, content) })
         }
