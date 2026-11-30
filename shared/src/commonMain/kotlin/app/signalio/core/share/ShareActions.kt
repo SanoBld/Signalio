@@ -18,6 +18,9 @@ import androidx.compose.runtime.Composable
 interface ShareActions {
     fun shareText(title: String, text: String)
     fun saveFile(fileName: String, mime: String, content: String)
+
+    /** Lets the user choose a text file; [onResult] receives its content (null if cancelled or unreadable). */
+    fun pickFile(onResult: (String?) -> Unit)
 }
 
 @Composable

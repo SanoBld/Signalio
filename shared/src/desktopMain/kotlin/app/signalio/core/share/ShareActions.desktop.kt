@@ -28,6 +28,13 @@ actual fun rememberShareActions(): ShareActions = remember {
             Toolkit.getDefaultToolkit().systemClipboard.setContents(StringSelection(text), null)
         }
 
+        override fun pickFile(onResult: (String?) -> Unit) {
+            val dlg = FileDialog(null as Frame?, "Signalio", FileDialog.LOAD).apply { isVisible = true }
+            val dir = dlg.directory
+            val name = dlg.file
+            onResult(if (dir == null || name == null) null else runCatching { File(dir, name).readText() }.getOrNull())
+        }
+
         override fun saveFile(fileName: String, mime: String, content: String) {
             val dlg = FileDialog(null as Frame?, fileName, FileDialog.SAVE).apply { file = fileName; isVisible = true }
             val dir = dlg.directory ?: return

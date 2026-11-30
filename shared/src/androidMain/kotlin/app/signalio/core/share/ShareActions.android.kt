@@ -32,7 +32,12 @@ actual fun rememberShareActions(): ShareActions {
             }
         }
     }
-    return remember(ctx, launcher) {
+    val onPicked = remember { mutableStateOf<(String?) -> Unit>({}) }
+    val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        val text = uri?.let { runCatching { ctx.contentResolver.openInputStream(it)?.use { s -> s.readBytes().toString(Charsets.UTF_8) } }.getOrNull() }
+        onPicked.value(text)
+    }
+    return remember(ctx, launcher, picker) {
         object : ShareActions {
             override fun shareText(title: String, text: String) {
                 val send = Intent(Intent.ACTION_SEND).apply {
@@ -41,6 +46,11 @@ actual fun rememberShareActions(): ShareActions {
                     putExtra(Intent.EXTRA_TEXT, text)
                 }
                 ctx.startActivity(Intent.createChooser(send, title).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            }
+
+            override fun pickFile(onResult: (String?) -> Unit) {
+                onPicked.value = onResult
+                picker.launch(arrayOf("application/json", "text/*", "*/*"))
             }
 
             override fun saveFile(fileName: String, mime: String, content: String) {

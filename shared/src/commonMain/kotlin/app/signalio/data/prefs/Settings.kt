@@ -71,7 +71,13 @@ class Pref<T>(
         }
 
     fun reset() { value = default }
+
+    /** Re-reads the persisted value (after a backup import). */
+    fun reloadFromStore() { flow.value = store.get(key)?.let(decode) ?: default }
 }
+
+@kotlinx.serialization.Serializable
+data class BackupFile(val version: Int, val data: Map<String, String>, val app: String = "signalio")
 
 fun favoriteKey(n: WifiNetwork): String = n.ssid.ifBlank { n.bssid }
 
@@ -127,6 +133,48 @@ class AppSettings(val store: KeyValueStore = MemoryStore()) {
     fun toggleFavorite(n: WifiNetwork) {
         val k = favoriteKey(n)
         favorites.value = if (k in favorites.value) favorites.value - k else favorites.value + k
+    }
+
+    /** Backup of every stored setting as JSON. Speed history is optional (can be large). */
+    fun exportBackup(includeHistory: Boolean): String {
+        val data = store.all().filterKeys { includeHistory || it != "speed_history" }
+        return Json { prettyPrint = true }.encodeToString(
+            BackupFile(1, data.toSortedMap()),
+        )
+    }
+
+    /** Restores a backup produced by [exportBackup]. Returns the number of restored keys, or -1 if invalid. */
+    fun importBackup(json: String): Int {
+        val file = runCatching { Json { ignoreUnknownKeys = true }.decodeFromString<BackupFile>(json) }.getOrNull()
+            ?: return -1
+        if (file.app != "signalio") return -1
+        val known = knownKeys()
+        val valid = file.data.filterKeys { it in known }
+        valid.forEach { (k, v) -> store.put(k, v) }
+        reloadFrom(valid)
+        return valid.size
+    }
+
+    private fun knownKeys() = setOf(
+        "theme_mode", "theme_style", "dynamic_color", "pure_black", "accent", "font", "language", "country_code",
+        "unit_signal", "unit_distance", "unit_speed", "scan_interval", "show_hidden", "history_size", "default_band",
+        "reduce_motion", "network_sort", "alert_enabled", "alert_threshold", "compact_cards", "show_vendor",
+        "save_speed_history", "map_style", "speed_server", "speed_duration", "custom_download_url", "custom_upload_url",
+        "favorites", "speed_history",
+    )
+
+    private fun reloadFrom(d: Map<String, String>) {
+        fun <T> Pref<T>.load(key: String) { d[key]?.let { reloadFromStore() } }
+        themeMode.load("theme_mode"); themeStyle.load("theme_style"); dynamicColor.load("dynamic_color"); pureBlack.load("pure_black")
+        accent.load("accent"); font.load("font"); language.load("language"); countryCode.load("country_code")
+        signalUnit.load("unit_signal"); distanceUnit.load("unit_distance"); speedUnit.load("unit_speed")
+        scanIntervalSec.load("scan_interval"); showHidden.load("show_hidden"); historySize.load("history_size")
+        defaultBand.load("default_band"); reduceMotion.load("reduce_motion"); networkSort.load("network_sort")
+        alertEnabled.load("alert_enabled"); alertThreshold.load("alert_threshold"); compactCards.load("compact_cards")
+        showVendor.load("show_vendor"); saveSpeedHistory.load("save_speed_history"); mapStyle.load("map_style")
+        speedServer.load("speed_server"); speedDuration.load("speed_duration")
+        customDownloadUrl.load("custom_download_url"); customUploadUrl.load("custom_upload_url")
+        favorites.load("favorites"); speedHistory.load("speed_history")
     }
 
     fun resetAll() {

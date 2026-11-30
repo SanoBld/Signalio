@@ -332,6 +332,22 @@ interface Strings {
     val resetBody: String
     val clearFavTitle: String
     val clearFavBody: String
+    val backupTitle: String
+    val backupDesc: String
+    val exportBackup: String
+    val exportBackupDesc: String
+    val importBackup: String
+    val importBackupDesc: String
+    val includeHistory: String
+    val includeHistoryDesc: String
+    val clearSpeedHistory: String
+    val clearSpeedHistoryDesc: String
+    val clearSpeedTitle: String
+    val clearSpeedBody: String
+    val importDoneTitle: String
+    val importFailTitle: String
+    val importFailBody: String
+    fun importDoneBody(n: Int): String
     fun themeModeLabel(m: ThemeMode): String
     fun paletteLabel(p: ThemePaletteStyle): String
     fun fontLabel(f: FontOption): String
@@ -708,6 +724,22 @@ object EnStrings : Strings {
     override val resetBody = "All settings return to their default values."
     override val clearFavTitle = "Clear favorites?"
     override val clearFavBody = "All favorite networks will be removed."
+    override val backupTitle = "Backup"
+    override val backupDesc = ""
+    override val exportBackup = "Export settings"
+    override val exportBackupDesc = "Save your settings and favorites to a file"
+    override val importBackup = "Import settings"
+    override val importBackupDesc = "Restore from a Signalio backup file"
+    override val includeHistory = "Include speed history"
+    override val includeHistoryDesc = "Add past speed tests to the backup"
+    override val clearSpeedHistory = "Speed test history"
+    override val clearSpeedHistoryDesc = "Delete all saved speed test results"
+    override val clearSpeedTitle = "Clear speed history?"
+    override val clearSpeedBody = "All saved speed test results will be deleted."
+    override val importDoneTitle = "Settings restored"
+    override val importFailTitle = "Import failed"
+    override val importFailBody = "This file is not a valid Signalio backup."
+    override fun importDoneBody(n: Int) = "$n values restored."
     override fun themeModeLabel(m: ThemeMode) = when (m) {
         ThemeMode.SYSTEM -> "System default"
         ThemeMode.LIGHT -> "Light"
@@ -1105,6 +1137,22 @@ object FrStrings : Strings {
     override val resetBody = "Tous les réglages reviennent à leurs valeurs par défaut."
     override val clearFavTitle = "Effacer les favoris ?"
     override val clearFavBody = "Tous les réseaux favoris seront supprimés."
+    override val backupTitle = "Sauvegarde"
+    override val backupDesc = ""
+    override val exportBackup = "Exporter les réglages"
+    override val exportBackupDesc = "Enregistrer réglages et favoris dans un fichier"
+    override val importBackup = "Importer les réglages"
+    override val importBackupDesc = "Restaurer depuis une sauvegarde Signalio"
+    override val includeHistory = "Inclure l'historique des tests"
+    override val includeHistoryDesc = "Ajouter les tests de débit passés à la sauvegarde"
+    override val clearSpeedHistory = "Historique des tests de débit"
+    override val clearSpeedHistoryDesc = "Supprimer tous les résultats enregistrés"
+    override val clearSpeedTitle = "Effacer l'historique ?"
+    override val clearSpeedBody = "Tous les résultats de tests de débit seront supprimés."
+    override val importDoneTitle = "Réglages restaurés"
+    override val importFailTitle = "Échec de l'import"
+    override val importFailBody = "Ce fichier n'est pas une sauvegarde Signalio valide."
+    override fun importDoneBody(n: Int) = "$n valeurs restaurées."
     override fun themeModeLabel(m: ThemeMode) = when (m) {
         ThemeMode.SYSTEM -> "Selon le système"
         ThemeMode.LIGHT -> "Clair"
