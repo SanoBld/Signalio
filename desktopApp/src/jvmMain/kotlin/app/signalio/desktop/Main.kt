@@ -17,6 +17,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.application
 import androidx.compose.runtime.LaunchedEffect
+import kotlinx.coroutines.delay
 import androidx.compose.runtime.remember
 import androidx.compose.ui.window.rememberWindowState
 import app.signalio.App
@@ -54,7 +55,15 @@ fun main() {
         val state = rememberWindowState(size = DpSize(1100.dp, 780.dp))
         val repo = remember { GlobalContext.get().get<ScanRepository>() }
         // No scanning (and no spawned processes) while the window is minimized.
-        LaunchedEffect(state.isMinimized) { repo.setForeground(!state.isMinimized) }
+        LaunchedEffect(state.isMinimized) {
+            repo.setForeground(!state.isMinimized)
+            if (state.isMinimized) {
+                // Once minimized, collect and give the unused heap back to the OS (see jvmArgs in
+                // build.gradle.kts): the process then sits at a fraction of its working size.
+                delay(2_000)
+                System.gc()
+            }
+        }
         Window(
             onCloseRequest = ::exitApplication,
             title = "Signalio",

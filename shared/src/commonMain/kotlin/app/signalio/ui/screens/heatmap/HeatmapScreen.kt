@@ -185,7 +185,8 @@ fun HeatmapScreen(
     var widthDialog by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
 
-    val planImage = remember(plan?.bytes) { plan?.bytes?.let { b -> runCatching { b.decodeToImageBitmap() }.getOrNull() } }
+    // Capped at 4096 px: a large scanned plan would otherwise take ~100 MB once decoded.
+    val planImage = remember(plan?.bytes) { plan?.bytes?.let { b -> runCatching { b.decodeToImageBitmap().cappedTo(MAX_PLAN_SIDE) }.getOrNull() } }
     val bounds = heatBounds(points, pos, plan)
     val boundsNow by rememberUpdatedState(bounds)
     val zoomNow by rememberUpdatedState(zoom)
@@ -580,4 +581,21 @@ private fun DrawScope.drawMap(style: MapStyle, cache: TileCache, origin: GeoFix,
             }
         }
     }
+}
+
+private const val MAX_PLAN_SIDE = 4096
+
+/** Returns this image scaled down so its longest side is at most [maxSide] px (same image if already smaller). */
+private fun androidx.compose.ui.graphics.ImageBitmap.cappedTo(maxSide: Int): androidx.compose.ui.graphics.ImageBitmap {
+    val longest = max(width, height)
+    if (longest <= maxSide) return this
+    val f = maxSide.toFloat() / longest
+    val w = (width * f).roundToInt().coerceAtLeast(1)
+    val h = (height * f).roundToInt().coerceAtLeast(1)
+    val out = androidx.compose.ui.graphics.ImageBitmap(w, h)
+    androidx.compose.ui.graphics.Canvas(out).drawImageRect(
+        this, IntOffset.Zero, IntSize(width, height), IntOffset.Zero, IntSize(w, h),
+        androidx.compose.ui.graphics.Paint().apply { filterQuality = androidx.compose.ui.graphics.FilterQuality.High },
+    )
+    return out
 }

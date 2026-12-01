@@ -24,6 +24,23 @@ kotlin {
 compose.desktop {
     application {
         mainClass = "app.signalio.desktop.MainKt"
+        // Run and package with the JDK 25 toolchain, not whatever JAVA_HOME points to.
+        javaHome = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(25) }
+            .get().metadata.installationPath.asFile.absolutePath
+        // Memory footprint. The JVM defaults suit servers (heap up to 1/4 of the RAM, kept once grown);
+        // a single-window app needs far less. Rendering memory (Skia) is native and not affected.
+        jvmArgs += listOf(
+            "-XX:+IgnoreUnrecognizedVMOptions", // an older JVM skips unknown flags instead of refusing to start
+            "-XX:+UseSerialGC", // smallest GC overhead; pauses stay short on a heap this size
+            "-Xms24m",
+            "-Xmx512m", // hard cap; real use is far lower
+            "-XX:MinHeapFreeRatio=10",
+            "-XX:MaxHeapFreeRatio=30", // shrink the heap after collections instead of keeping it
+            "-XX:+UseCompactObjectHeaders", // JDK 25: 8-byte object headers, ~10-20% less heap
+            "-XX:+UseStringDeduplication",
+            "-XX:ReservedCodeCacheSize=64m",
+            "-XX:CICompilerCount=2",
+        )
         buildTypes.release.proguard {
             configurationFiles.from(project.file("proguard-rules.pro"))
         }
