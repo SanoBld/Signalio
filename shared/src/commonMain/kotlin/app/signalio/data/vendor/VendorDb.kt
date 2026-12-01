@@ -15,8 +15,8 @@ package app.signalio.data.vendor
 import app.signalio.shared.res.Res
 
 /**
- * OUI -> vendor lookup, data from WiFiAnalyzer (GPL-3.0+). Format per line: NAME|PREFIX[PREFIX...],
- * each prefix being 6 hex digits.
+ * OUI -> vendor lookup, data from WiFiAnalyzer (GPL-3.0+). Format per line: NAME|PREFIXES, where
+ * PREFIXES is one or more 6-hex-digit prefixes written one after the other.
  *
  * The ~40 000 prefixes are kept as a sorted [IntArray] (24-bit OUI) with a parallel index into the
  * vendor names, searched by binary search: about 320 KB instead of ~3.5 MB for a HashMap of strings.
