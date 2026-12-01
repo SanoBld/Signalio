@@ -32,7 +32,7 @@ jobs:
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: signalio-android
           path: androidApp/build/outputs/apk/**/*.apk
@@ -55,7 +55,7 @@ jobs:
         if: inputs.version != ''
         run: echo "ORG_GRADLE_PROJECT_appVersion=${{ inputs.version }}" >> "$GITHUB_ENV"
       - run: ./gradlew :desktopApp:packageDistributionForCurrentOS
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: signalio-desktop-${{ matrix.os }}
           path: desktopApp/build/compose/binaries/main/**/*.*

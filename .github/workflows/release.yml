@@ -34,7 +34,7 @@ jobs:
           if ! grep -q '[^[:space:]]' notes.md; then section "Unreleased" > notes.md; fi
           if ! grep -q '[^[:space:]]' notes.md; then echo "No changes listed in CHANGELOG.md." > notes.md; fi
           cat notes.md
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with: {name: release-notes, path: notes.md}
   build:
     needs: prepare
