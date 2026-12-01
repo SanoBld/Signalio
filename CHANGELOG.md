@@ -9,6 +9,10 @@
 # Changelog
 
 ## [Unreleased]
+- Mises à jour : nouvelle page Réglages › Mises à jour (version installée, dernière version, notes, téléchargement du bon fichier pour Android, Windows, macOS, Linux deb/rpm), bandeau dans l'app, pastille sur l'onglet Réglages et notification système (Android, Windows/macOS/Linux) une fois par version. Recherche automatique au démarrage puis toutes les 12 h, option bêta, « ignorer cette version ».
+- Version unique : `appVersion` dans `gradle.properties` (ou le tag `v*` en CI) alimente l'app Android, le desktop et le vérificateur de mises à jour.
+- Mémoire : cache de tuiles de carte en LRU limité à 64 tuiles (~16 Mo au lieu de ~75 Mo) et vidé en arrière-plan / sur `onTrimMemory` ; base OUI en tableaux triés (~320 Ko au lieu de ~3,5 Mo) ; plan d'étage affiché plafonné à 4096 px ; desktop : réglages JVM pour petite empreinte (SerialGC, en-têtes compacts, restitution du tas) et libération à la réduction de la fenêtre. Mesuré : ~395 → ~296 Mo de mémoire privée au repos sur Windows.
+- Site web (GitHub Pages) dans `site/`.
 - Bureau : barre de titre intégrée au thème de l'app (suit couleur d'accent et mode clair/sombre), couleurs du système (Windows, macOS, GNOME, KDE) lues au démarrage et au retour de focus, onglets de la rail latérale centrés verticalement.
 - Réglages › Analyse : fréquence d'actualisation de « Instantané » à 5 min (puces + curseur), pause automatique quand l'app est réduite ou en arrière-plan.
 - Petits « i » avec le détail technique (signal, canal, largeur, sécurité, fréquence d'actualisation…) pour garder les écrans lisibles.

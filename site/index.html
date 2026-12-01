@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="fr" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Signalio · analyseur Wi-Fi pour les pros du terrain</title>
+  <meta name="description" content="Signalio : analyseur Wi-Fi open source pour Android, Windows, macOS et Linux. Scan des réseaux, canaux, carte thermique, test de débit et rapports PDF/CSV.">
+  <meta name="theme-color" content="#0a0c0b">
+  <meta property="og:title" content="Signalio · analyseur Wi-Fi">
+  <meta property="og:description" content="Scannez, cartographiez, mesurez et documentez un réseau Wi-Fi. Android, Windows, macOS, Linux. Open source.">
+  <meta property="og:image" content="assets/img/logo-512.png">
+  <meta property="og:type" content="website">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/img/logo-32.png">
+  <link rel="apple-touch-icon" href="assets/img/logo-180.png">
+  <link rel="preload" href="assets/fonts/maple-mono-regular.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/css/style.css">
+  <script>
+    // Theme before first paint (no flash): saved choice, else the system preference.
+    (function () {
+      var t = localStorage.getItem("theme");
+      if (!t) t = matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+      document.documentElement.dataset.theme = t;
+    })();
+  </script>
+</head>
+<body>
+  <a class="skip" href="#main" data-i18n="skip">aller au contenu</a>
+
+  <header class="top">
+    <div class="wrap top-row">
+      <a class="brand" href="#" aria-label="Signalio">
+        <img src="assets/img/logo-64.png" width="22" height="22" alt="">
+        <span>signalio</span>
+      </a>
+      <nav class="nav" aria-label="navigation">
+        <a href="#fonctions" data-i18n="navFeatures">[fonctions]</a>
+        <a href="#pros" data-i18n="navPros">[pour qui]</a>
+        <a href="#telecharger" data-i18n="navDownload">[télécharger]</a>
+        <a href="#faq">[faq]</a>
+        <a href="https://github.com/SanoBld/Signalio" rel="noopener">[github ↗]</a>
+      </nav>
+      <div class="toggles">
+        <button class="btn-link" id="lang-toggle" type="button" aria-label="Language">[en]</button>
+        <button class="btn-link" id="theme-toggle" type="button" data-i18n="themeDark">[clair]</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- ───────────────────────── hero ───────────────────────── -->
+    <section class="hero" aria-labelledby="hero-title">
+      <canvas id="field" aria-hidden="true"></canvas>
+      <div class="hero-fade" aria-hidden="true"></div>
+      <div class="wrap hero-content">
+        <pre class="logo" aria-hidden="true">
+███████╗██╗ ██████╗ ███╗   ██╗ █████╗ ██╗     ██╗ ██████╗
+██╔════╝██║██╔════╝ ████╗  ██║██╔══██╗██║     ██║██╔═══██╗
+███████╗██║██║  ███╗██╔██╗ ██║███████║██║     ██║██║   ██║
+╚════██║██║██║   ██║██║╚██╗██║██╔══██║██║     ██║██║   ██║
+███████║██║╚██████╔╝██║ ╚████║██║  ██║███████╗██║╚██████╔╝
+╚══════╝╚═╝ ╚═════╝ ╚═╝  ╚═══╝╚═╝  ╚═╝╚══════╝╚═╝ ╚═════╝</pre>
+        <h1 id="hero-title" class="sr-only">Signalio</h1>
+        <p class="tagline" data-i18n="tagline">analyseur wi-fi pour les pros du terrain_</p>
+        <p class="lead" data-i18n="lead">Scannez, cartographiez, mesurez et documentez un réseau Wi-Fi depuis un téléphone Android ou un PC Windows, macOS ou Linux. Open source, sans compte, sans publicité.</p>
+        <div class="cta">
+          <a class="btn btn-primary" href="#telecharger" id="hero-download" data-i18n="ctaDownload">[ ↓ télécharger ]</a>
+          <a class="btn" href="https://github.com/SanoBld/Signalio" rel="noopener" data-i18n="ctaGithub">[ code source ↗ ]</a>
+        </div>
+        <ul class="chips" aria-label="plateformes">
+          <li>android</li><li>windows</li><li>macos</li><li>linux</li><li>gpl-3.0</li><li data-i18n="chipLangs">7 langues</li>
+        </ul>
+        <p class="readout" id="readout" aria-hidden="true">&gt; <span data-i18n="readoutHint">bougez la souris : vous êtes l'appareil qui mesure</span></p>
+      </div>
+    </section>
+
+    <!-- ───────────────────────── pros ───────────────────────── -->
+    <section id="pros" class="section wrap" aria-labelledby="pros-title">
+      <h2 id="pros-title"><span class="hash">##</span> <span data-i18n="prosTitle">pour qui</span></h2>
+      <p class="section-lead" data-i18n="prosLead">Un outil de terrain pour celles et ceux qui installent, dépannent et facturent du Wi-Fi.</p>
+      <div class="grid grid-3">
+        <article class="frame">
+          <h3 class="frame-title" data-i18n="pro1Title">installateurs &amp; intégrateurs</h3>
+          <ul class="log">
+            <li data-i18n="pro1a">repérer les canaux libres avant de poser les bornes</li>
+            <li data-i18n="pro1b">valider la couverture pièce par pièce sur le plan</li>
+            <li data-i18n="pro1c">laisser au client un rapport PDF propre</li>
+          </ul>
+        </article>
+        <article class="frame">
+          <h3 class="frame-title" data-i18n="pro2Title">techniciens it &amp; infogérance</h3>
+          <ul class="log">
+            <li data-i18n="pro2a">diagnostiquer « le Wi-Fi rame » en quelques minutes</li>
+            <li data-i18n="pro2b">voir les chevauchements et réseaux voisins trop forts</li>
+            <li data-i18n="pro2c">mesurer le débit avant / après intervention</li>
+          </ul>
+        </article>
+        <article class="frame">
+          <h3 class="frame-title" data-i18n="pro3Title">indépendants &amp; tpe</h3>
+          <ul class="log">
+            <li data-i18n="pro3a">un seul outil sur téléphone et sur PC</li>
+            <li data-i18n="pro3b">aucun abonnement, aucun compte, données en local</li>
+            <li data-i18n="pro3c">exports CSV / JSON pour vos propres tableaux</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <!-- ───────────────────────── features ───────────────────────── -->
+    <section id="fonctions" class="section wrap" aria-labelledby="feat-title">
+      <h2 id="feat-title"><span class="hash">##</span> <span data-i18n="featTitle">l'app en détail</span></h2>
+      <div class="grid grid-2">
+        <article class="frame feature">
+          <h3 class="frame-title" data-i18n="f1Title">réseaux</h3>
+          <pre class="art" aria-hidden="true"><span class="dim">SSID           CH   dBm  SIGNAL</span>
+Bureau-5G      36   -42  <span class="g">████████</span><span class="dim">░░</span>
+Atelier        6    -58  <span class="g">██████</span><span class="dim">░░░░</span>
+Invités        11   -71  <span class="y">████</span><span class="dim">░░░░░░</span>
+<span class="dim">(masqué)</span>       1    -83  <span class="r">██</span><span class="dim">░░░░░░░░</span></pre>
+          <p data-i18n="f1Text">Tous les points d'accès autour de vous : force du signal, canal, largeur, bande 2,4 / 5 / 6 GHz, sécurité, fabricant et distance estimée. Favoris, tri, filtres et alertes de signal faible.</p>
+        </article>
+        <article class="frame feature">
+          <h3 class="frame-title" data-i18n="f2Title">canaux</h3>
+          <pre class="art" id="art-channels" aria-hidden="true"></pre>
+          <p data-i18n="f2Text">Graphe des canaux 2,4 / 5 / 6 GHz, note de chaque canal, chevauchements, et canaux autorisés selon le pays. Le canal le plus calme saute aux yeux.</p>
+        </article>
+        <article class="frame feature">
+          <h3 class="frame-title" data-i18n="f3Title">carte thermique</h3>
+          <pre class="art" id="art-heat" aria-hidden="true"></pre>
+          <p data-i18n="f3Text">Importez un plan, calibrez-le à l'échelle réelle, placez vos mesures : la couverture apparaît, borne par borne ou en vue seuil. Fond OpenStreetMap ou satellite en extérieur. Export SVG, CSV et projet.</p>
+        </article>
+        <article class="frame feature">
+          <h3 class="frame-title" data-i18n="f4Title">débit</h3>
+          <pre class="art" aria-hidden="true"><span class="b">↓</span> 942 Mbps   <span class="g">↑</span> 388 Mbps
+<span class="b">[████████████████</span><span class="dim">░░░░]</span> 94 %
+<span class="dim">ping</span> 4 ms  <span class="dim">gigue</span> 1 ms  <span class="dim">note</span> <span class="g">A</span>
+<span class="dim">serveur :</span> Cloudflare</pre>
+          <p data-i18n="f4Text">Test de débit descendant / montant, latence et gigue, avec choix du serveur (Cloudflare, OVHcloud, Hetzner, Tele2 ou le vôtre) et historique exportable.</p>
+        </article>
+        <article class="frame feature">
+          <h3 class="frame-title" data-i18n="f5Title">graphe temporel</h3>
+          <pre class="art" id="art-time" aria-hidden="true"></pre>
+          <p data-i18n="f5Text">Le signal de chaque réseau dans le temps, pour repérer les décrochages et les interférences. Enregistrez une session et exportez-la en CSV.</p>
+        </article>
+        <article class="frame feature">
+          <h3 class="frame-title" data-i18n="f6Title">rapports &amp; exports</h3>
+          <pre class="art" aria-hidden="true"><span class="dim">$</span> signalio export
+ <span class="dim">├─</span> signalio-report.pdf
+ <span class="dim">├─</span> signalio-networks.csv
+ <span class="dim">├─</span> signalio-heatmap.svg
+ <span class="dim">└─</span> signalio-backup.json</pre>
+          <p data-i18n="f6Text">Rapport PDF paginé, CSV (UTF-8, horodatage UTC), JSON, SVG. Sauvegarde et restauration de tous vos réglages en un fichier.</p>
+        </article>
+      </div>
+
+      <div class="grid grid-3 small-features">
+        <div class="mini"><span class="b">◆</span> <b data-i18n="m1Title">diagnostics</b> <span data-i18n="m1Text">réseaux ouverts, WEP/WPA, canaux saturés, chevauchements</span></div>
+        <div class="mini"><span class="g">◆</span> <b data-i18n="m2Title">mon appareil</b> <span data-i18n="m2Text">cartes réseau, débit de liaison, IP, pilote, capacités Wi-Fi</span></div>
+        <div class="mini"><span class="y">◆</span> <b data-i18n="m3Title">material you</b> <span data-i18n="m3Text">thème clair, sombre, noir, couleurs du système</span></div>
+        <div class="mini"><span class="b">◆</span> <b data-i18n="m4Title">7 langues</b> <span data-i18n="m4Text">français, anglais, espagnol, portugais, chinois, hindi, arabe</span></div>
+        <div class="mini"><span class="g">◆</span> <b data-i18n="m5Title">économe</b> <span data-i18n="m5Text">pause automatique en arrière-plan, mémoire maîtrisée</span></div>
+        <div class="mini"><span class="y">◆</span> <b data-i18n="m6Title">mises à jour</b> <span data-i18n="m6Text">l'app vous prévient quand une nouvelle version sort</span></div>
+      </div>
+    </section>
+
+    <!-- ───────────────────────── workflow ───────────────────────── -->
+    <section class="section wrap" aria-labelledby="flow-title">
+      <h2 id="flow-title"><span class="hash">##</span> <span data-i18n="flowTitle">une intervention type</span></h2>
+      <ol class="flow">
+        <li><span class="step">[01]</span> <b data-i18n="s1">scanner</b> <span class="arrow">→</span> <span data-i18n="s1t">les réseaux voisins, leur puissance et le canal le plus libre</span></li>
+        <li><span class="step">[02]</span> <b data-i18n="s2">cartographier</b> <span class="arrow">→</span> <span data-i18n="s2t">importer le plan, marcher, placer les mesures, voir les zones faibles</span></li>
+        <li><span class="step">[03]</span> <b data-i18n="s3">mesurer</b> <span class="arrow">→</span> <span data-i18n="s3t">le débit réel et la latence, avant et après réglage</span></li>
+        <li><span class="step">[04]</span> <b data-i18n="s4">livrer</b> <span class="arrow">→</span> <span data-i18n="s4t">un rapport PDF et les données CSV pour le client</span></li>
+      </ol>
+    </section>
+
+    <!-- ───────────────────────── download ───────────────────────── -->
+    <section id="telecharger" class="section wrap" aria-labelledby="dl-title">
+      <h2 id="dl-title"><span class="hash">##</span> <span data-i18n="dlTitle">télécharger</span></h2>
+
+      <div class="frame dl-main">
+        <h3 class="frame-title" id="dl-status" data-i18n="dlLoading">recherche de la dernière version…</h3>
+        <p class="dl-detect">&gt; <span data-i18n="dlDetected">système détecté :</span> <b id="dl-os">…</b></p>
+        <div class="cta">
+          <a class="btn btn-primary" id="dl-primary" href="https://github.com/SanoBld/Signalio/releases" rel="noopener" data-i18n="dlAll">[ ↓ voir les versions ]</a>
+          <a class="btn" href="https://github.com/SanoBld/Signalio/releases" rel="noopener" data-i18n="dlChangelog">[ notes de version ↗ ]</a>
+        </div>
+        <p class="dim small" id="dl-meta"></p>
+      </div>
+
+      <div class="grid grid-4 platforms">
+        <article class="frame platform" data-os="android">
+          <h3 class="frame-title">android</h3>
+          <p class="dim small" data-i18n="reqAndroid">Android 8.0 ou plus</p>
+          <ul class="files" data-files="android"><li class="dim">…</li></ul>
+        </article>
+        <article class="frame platform" data-os="windows">
+          <h3 class="frame-title">windows</h3>
+          <p class="dim small" data-i18n="reqWindows">Windows 10 / 11, 64 bits</p>
+          <ul class="files" data-files="windows"><li class="dim">…</li></ul>
+        </article>
+        <article class="frame platform" data-os="macos">
+          <h3 class="frame-title">macos</h3>
+          <p class="dim small" data-i18n="reqMac">puces Apple (M1 et +)</p>
+          <ul class="files" data-files="macos"><li class="dim">…</li></ul>
+        </article>
+        <article class="frame platform" data-os="linux">
+          <h3 class="frame-title">linux</h3>
+          <p class="dim small" data-i18n="reqLinux">NetworkManager (nmcli)</p>
+          <ul class="files" data-files="linux"><li class="dim">…</li></ul>
+        </article>
+      </div>
+      <p class="dim small note" data-i18n="dlNote">Les installateurs ne sont pas encore signés : Windows SmartScreen ou macOS Gatekeeper peuvent afficher un avertissement à la première ouverture. Chaque fichier vient directement des versions GitHub du projet.</p>
+    </section>
+
+    <!-- ───────────────────────── faq ───────────────────────── -->
+    <section id="faq" class="section wrap" aria-labelledby="faq-title">
+      <h2 id="faq-title"><span class="hash">##</span> faq</h2>
+      <div class="faq">
+        <details>
+          <summary data-i18n="q1">Pourquoi l'app demande la localisation sur Android ?</summary>
+          <p data-i18n="a1">Android l'exige pour lister les réseaux Wi-Fi (un réseau peut révéler un lieu). Signalio ne stocke ni n'envoie votre position : elle sert au scan et, si vous l'activez, au fond de carte de la carte thermique.</p>
+        </details>
+        <details>
+          <summary data-i18n="q2">Mes données partent-elles quelque part ?</summary>
+          <p data-i18n="a2">Non. Pas de compte, pas de statistiques d'usage. L'app ne contacte Internet que pour ce que vous demandez : test de débit, fond de carte, et une petite vérification des mises à jour sur GitHub (désactivable).</p>
+        </details>
+        <details>
+          <summary data-i18n="q3">Comment mettre à jour ?</summary>
+          <p data-i18n="a3">L'app vérifie les nouvelles versions et affiche un bandeau, avec une notification système. Un clic télécharge le bon fichier pour votre appareil ; l'installation remplace l'ancienne version et garde vos réglages.</p>
+        </details>
+        <details>
+          <summary data-i18n="q4">Le scan fonctionne-t-il sur macOS récent ?</summary>
+          <p data-i18n="a4">Oui. Depuis macOS 14.4, Apple a retiré l'outil « airport » : Signalio passe alors par system_profiler.</p>
+        </details>
+        <details>
+          <summary data-i18n="q5">Quel fichier choisir sur Android ?</summary>
+          <p data-i18n="a5">Le site choisit pour vous. Sinon : « arm64-v8a » pour presque tous les téléphones récents, « universal » en cas de doute.</p>
+        </details>
+        <details>
+          <summary data-i18n="q6">C'est gratuit pour un usage professionnel ?</summary>
+          <p data-i18n="a6">Oui. Signalio est un logiciel libre sous licence GPL-3.0 : vous pouvez l'utiliser chez vos clients sans frais ni licence par poste.</p>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap foot-row">
+      <pre class="foot-rule" aria-hidden="true">────────────────────────────────────────────────────────────────────────────────────────────────────</pre>
+      <p>© 2026 Sano Bld · <span data-i18n="footLicense">logiciel libre GPL-3.0</span></p>
+      <nav class="foot-nav" aria-label="liens">
+        <a href="https://github.com/SanoBld/Signalio/releases" rel="noopener" data-i18n="footReleases">[versions]</a>
+        <a href="https://github.com/SanoBld/Signalio/commits/main" rel="noopener" data-i18n="footCommits">[commits]</a>
+        <a href="https://github.com/SanoBld/Signalio/issues/new/choose" rel="noopener" data-i18n="footBug">[signaler un bug]</a>
+        <a href="https://github.com/SanoBld/Signalio/blob/main/LICENSE" rel="noopener" data-i18n="footLicenseLink">[licence]</a>
+        <a href="https://github.com/SanoBld/Signalio" rel="noopener">[github]</a>
+      </nav>
+      <p class="dim small" data-i18n="footCredits">Police Maple Mono (OFL) · cartes © OpenStreetMap · logo ASCII en ANSI Shadow</p>
+    </div>
+  </footer>
+
+  <script src="assets/js/main.js" defer></script>
+</body>
+</html>
