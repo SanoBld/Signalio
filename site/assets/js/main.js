@@ -188,29 +188,112 @@
     });
   }
 
-  /** Logo revealed column by column out of random digits. */
-  function revealLogo() {
+  /**
+   * Animated title, every effect made of characters:
+   *  - intro: each character settles out of random letters and digits, in a diagonal wave;
+   *  - sweep: every few seconds a "signal" band (.:+%#) crosses the logo;
+   *  - hover: characters around the pointer scramble, then settle back.
+   */
+  function setupLogo() {
     var el = document.getElementById("logo");
     if (!el || reduceMotion) return;
-    var lines = el.textContent.split("\n");
-    var width = Math.max.apply(null, lines.map(function (l) { return l.length; }));
-    var start = performance.now(), duration = 900;
-    var SHADES = "0123456789";
-    (function frame(now) {
-      var k = Math.min(1, (now - start) / duration);
-      var edge = Math.floor(width * k);
-      el.textContent = lines.map(function (l) {
-        var out = "";
-        for (var i = 0; i < l.length; i++) {
-          var c = l.charAt(i);
-          if (c === " " || i < edge) out += c;
-          else if (i < edge + 6) out += SHADES.charAt(Math.floor(Math.random() * SHADES.length));
-          else out += " ";
+    var lines = el.textContent.replace(/^\n/, "").split("\n");
+    var H = lines.length;
+    var W = Math.max.apply(null, lines.map(function (l) { return l.length; }));
+    var base = lines.map(function (l) { return (l + new Array(W + 1).join(" ")).slice(0, W); });
+    var GLYPHS = "0123456789abcdefPYd8#%&@*+=";
+    var BAND = "#%+:.";
+    var settleAt = new Float32Array(W * H);
+    var heat = new Float32Array(W * H);
+    for (var y = 0; y < H; y++) {
+      for (var x = 0; x < W; x++) settleAt[y * W + x] = (x / W) * 750 + (y / H) * 220 + Math.random() * 260;
+    }
+    var start = performance.now();
+    var sweepStart = start + 2600; // the first sweep follows the intro
+    var SWEEP_MS = 1300, SWEEP_EVERY = 5200, BAND_HALF = 2.5;
+    var running = false, visible = true, last = 0, hot = false;
+
+    function glyph() { return GLYPHS.charAt(Math.floor(Math.random() * GLYPHS.length)); }
+
+    function frame() {
+      var now = performance.now(); // one clock for start, intro and sweep
+      if (!visible || document.hidden) { running = false; return; }
+      if (now - last < 28) { requestAnimationFrame(frame); return; } // ~35 fps
+      last = now;
+      var t = now - start;
+      var intro = false;
+      hot = false;
+      if (now > sweepStart + SWEEP_MS) sweepStart += SWEEP_EVERY * Math.ceil((now - sweepStart - SWEEP_MS) / SWEEP_EVERY);
+      var sweeping = now >= sweepStart && now <= sweepStart + SWEEP_MS;
+      var band = sweeping ? -BAND_HALF + (W + 2 * BAND_HALF) * ((now - sweepStart) / SWEEP_MS) : -999;
+      var out = "";
+      for (var yy = 0; yy < H; yy++) {
+        var row = base[yy];
+        for (var xx = 0; xx < W; xx++) {
+          var i = yy * W + xx, c = row.charAt(xx);
+          if (c === " ") { out += " "; continue; }
+          if (t < settleAt[i]) {
+            intro = true;
+            out += t < settleAt[i] - 380 ? " " : glyph();
+            continue;
+          }
+          if (heat[i] > 0.04) {
+            hot = true;
+            heat[i] *= 0.88;
+            out += glyph();
+            continue;
+          }
+          var d = Math.abs(xx - band);
+          out += d < BAND_HALF ? BAND.charAt(Math.min(BAND.length - 1, Math.floor(d * 2))) : c;
         }
-        return out;
-      }).join("\n");
-      if (k < 1) requestAnimationFrame(frame); else el.textContent = lines.join("\n");
-    })(start);
+        if (yy < H - 1) out += "\n";
+      }
+      el.textContent = out;
+      if (intro || hot || sweeping) { requestAnimationFrame(frame); return; }
+      // Idle until the next sweep (or a hover wakes it up).
+      running = false;
+      setTimeout(wake, Math.max(50, sweepStart - performance.now()));
+    }
+
+    function wake() {
+      if (running || !visible || document.hidden) return;
+      running = true;
+      requestAnimationFrame(frame);
+    }
+
+    el.addEventListener("pointermove", function (e) {
+      var r = el.getBoundingClientRect();
+      var cx = ((e.clientX - r.left) / r.width) * W;
+      var cy = ((e.clientY - r.top) / r.height) * H;
+      // Character cells are about twice as tall as wide: a round brush needs half the rows.
+      for (var y = Math.max(0, Math.floor(cy - 2)); y <= Math.min(H - 1, Math.ceil(cy + 2)); y++) {
+        for (var x = Math.max(0, Math.floor(cx - 5)); x <= Math.min(W - 1, Math.ceil(cx + 5)); x++) {
+          var dx = (x - cx) / 5, dy = (y - cy) / 2.2;
+          var k = 1 - Math.sqrt(dx * dx + dy * dy);
+          if (k > 0) heat[y * W + x] = Math.max(heat[y * W + x], k);
+        }
+      }
+      wake();
+    });
+    if ("IntersectionObserver" in window) {
+      new IntersectionObserver(function (e) { visible = e[0].isIntersecting; if (visible) wake(); }).observe(el);
+    }
+    document.addEventListener("visibilitychange", wake);
+    wake();
+  }
+
+  /** Frame titles decode again when the frame is hovered. */
+  function setupFrameHover() {
+    if (reduceMotion) return;
+    document.addEventListener("mouseover", function (e) {
+      var frame = e.target.closest && e.target.closest(".frame");
+      if (!frame || frame.contains(e.relatedTarget)) return;
+      var title = frame.querySelector(".frame-title");
+      if (!title || title.dataset.busy) return;
+      title.dataset.busy = "1";
+      scramble(title, 420);
+      setTimeout(function () { delete title.dataset.busy; }, 460);
+    });
   }
 
   /** First-visit loader: a signal indicator made of characters, filling up while fonts load. */
@@ -583,7 +666,7 @@
   function setupHome() {
     setupField();
     setupArts();
-    revealLogo();
+    setupLogo();
     renderers.push(renderDownloads, function () { renderStats(false); });
     Promise.all([loadReleases(), getJson(API).catch(function () { return null; })])
       .then(function (r) { homeData = { releases: r[0], stars: r[1] ? r[1].stargazers_count : null }; })
@@ -773,6 +856,7 @@
   runLoader();
   setupScrambles();
   setupSpectrums();
+  setupFrameHover();
   if (page === "home") setupHome();
   else if (page === "releases") setupReleases();
   else if (page === "commits") setupCommits();

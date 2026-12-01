@@ -127,12 +127,12 @@ a:hover { color: var(--blue); }
 .hero-fade {
   position: absolute; inset: 0; pointer-events: none;
   background:
-    radial-gradient(ellipse 62% 72% at 28% 50%, color-mix(in srgb, var(--bg) 86%, transparent) 0%, transparent 74%),
+    radial-gradient(ellipse 72% 88% at 30% 46%, color-mix(in srgb, var(--bg) 93%, transparent) 0%, color-mix(in srgb, var(--bg) 80%, transparent) 45%, transparent 80%),
     linear-gradient(to bottom, transparent 72%, var(--bg));
 }
 [dir="rtl"] .hero-fade {
   background:
-    radial-gradient(ellipse 62% 72% at 72% 50%, color-mix(in srgb, var(--bg) 86%, transparent) 0%, transparent 74%),
+    radial-gradient(ellipse 72% 88% at 70% 46%, color-mix(in srgb, var(--bg) 93%, transparent) 0%, color-mix(in srgb, var(--bg) 80%, transparent) 45%, transparent 80%),
     linear-gradient(to bottom, transparent 72%, var(--bg));
 }
 .hero-content { position: relative; padding-block: 56px; pointer-events: none; }
@@ -148,6 +148,9 @@ a:hover { color: var(--blue); }
   color: transparent;
   width: max-content; max-width: 100%;
   direction: ltr;
+  pointer-events: auto; /* hover effect, although the hero text ignores the pointer */
+  user-select: none;
+  cursor: crosshair;
 }
 .tagline { font-size: clamp(18px, 2.4vw, 24px); margin: 0 0 10px; font-weight: 700; }
 .lead { max-width: 60ch; margin: 0 0 24px; color: var(--muted); }
