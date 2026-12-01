@@ -84,9 +84,9 @@ import app.signalio.ui.components.SIcon
 import app.signalio.ui.i18n.LocalStrings
 import app.signalio.ui.screens.channelgraph.ChannelsHubScreen
 import app.signalio.ui.screens.heatmap.HeatmapScreen
-import app.signalio.ui.screens.networks.NetworksScreen
+import app.signalio.ui.screens.hubs.NetworksHubScreen
+import app.signalio.ui.screens.hubs.SpeedHubScreen
 import app.signalio.ui.screens.settings.SettingsScreen
-import app.signalio.ui.screens.speedtest.SpeedtestScreen
 import app.signalio.ui.theme.LocalIsWide
 
 private fun maxContentWidth(t: Tab): Dp = when (t) {
@@ -200,10 +200,10 @@ fun SignalioNav() {
                                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
                                     Box(Modifier.widthIn(max = maxContentWidth(t)).fillMaxSize()) {
                                         when (t) {
-                                            Tab.Networks -> NetworksScreen()
+                                            Tab.Networks -> NetworksHubScreen()
                                             Tab.Channels -> ChannelsHubScreen()
                                             Tab.Heatmap -> HeatmapScreen()
-                                            Tab.Speed -> SpeedtestScreen()
+                                            Tab.Speed -> SpeedHubScreen()
                                             Tab.Settings -> SettingsScreen(openUpdates = openUpdates, onUpdatesOpened = { openUpdates = false })
                                         }
                                     }

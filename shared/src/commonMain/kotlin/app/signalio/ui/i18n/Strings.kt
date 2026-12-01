@@ -321,6 +321,48 @@ interface Strings {
     val secAbout: String
     // Updates
     val secUpdates: String
+    // Diagnostics tools: latency, comparison, connection log
+    val viewList: String
+    val viewCompare: String
+    val viewJournal: String
+    val viewSpeed: String
+    val viewLatency: String
+    val latGateway: String
+    val latGatewayDesc: String
+    val latInternet: String
+    val latInternetDesc: String
+    val latStart: String
+    val latStop: String
+    val latClear: String
+    val latLast: String
+    val latAvg: String
+    val latJitter: String
+    val latLoss: String
+    val latMinMax: String
+    val latNoGateway: String
+    val latIdle: String
+    val latHint: String
+    fun latGrade(g: app.signalio.data.latency.LatencyGrade): String
+    fun latSamples(n: Int): String
+    val cmpTake: String
+    val cmpRetake: String
+    val cmpClear: String
+    val cmpIntro: String
+    fun cmpReference(date: String, count: Int): String
+    val cmpAveraged: String
+    val cmpMean: String
+    val cmpConnected: String
+    val cmpNew: String
+    val cmpGone: String
+    val cmpCommon: String
+    val cmpExport: String
+    val cmpWaiting: String
+    val jrnIntro: String
+    val jrnEmpty: String
+    val jrnClear: String
+    val jrnExport: String
+    fun jrnCount(n: Int): String
+    fun jrnEvent(e: app.signalio.data.journal.JournalEvent): String
     val catUpdatesDesc: String
     val updInstalled: String
     val updLatest: String
@@ -803,6 +845,59 @@ object EnStrings : Strings {
     override val secData = "Data"
     override val secAbout = "About"
     override val secUpdates = "Updates"
+    override val viewList = "List"
+    override val viewCompare = "Compare"
+    override val viewJournal = "Log"
+    override val viewSpeed = "Speed"
+    override val viewLatency = "Latency"
+    override val latGateway = "Router"
+    override val latGatewayDesc = "The Wi-Fi link alone"
+    override val latInternet = "Internet"
+    override val latInternetDesc = "The whole path to the Internet"
+    override val latStart = "Start"
+    override val latStop = "Stop"
+    override val latClear = "Clear"
+    override val latLast = "Last"
+    override val latAvg = "Average"
+    override val latJitter = "Jitter"
+    override val latLoss = "Loss"
+    override val latMinMax = "Min / max"
+    override val latNoGateway = "Router address not found"
+    override val latIdle = "Start the measurement to follow latency continuously."
+    override val latHint = "One ping per second to the router and to the Internet. If only the Internet line is bad, the router or the provider is to blame; if both are, it is the Wi-Fi."
+    override val cmpTake = "Take reference"
+    override val cmpRetake = "Take again"
+    override val cmpClear = "Clear"
+    override val cmpIntro = "Save the current state, change something (router position, channel, antenna), then come back: the change of every network shows up."
+    override val cmpAveraged = "Average of the last 5 scans"
+    override val cmpMean = "Mean change"
+    override val cmpConnected = "Your network"
+    override val cmpNew = "New"
+    override val cmpGone = "Gone"
+    override val cmpCommon = "In both"
+    override val cmpExport = "Export as CSV"
+    override val cmpWaiting = "Waiting for scans…"
+    override val jrnIntro = "Connection events of this session: access point changes, disconnections, weak signal. The log only runs while the app is scanning."
+    override val jrnEmpty = "Nothing to report yet."
+    override val jrnClear = "Clear"
+    override val jrnExport = "Export as CSV"
+    override fun latGrade(g: app.signalio.data.latency.LatencyGrade) = when (g) {
+        app.signalio.data.latency.LatencyGrade.EXCELLENT -> "Excellent"
+        app.signalio.data.latency.LatencyGrade.GOOD -> "Good"
+        app.signalio.data.latency.LatencyGrade.FAIR -> "Fair"
+        app.signalio.data.latency.LatencyGrade.POOR -> "Poor"
+    }
+    override fun latSamples(n: Int) = if (n == 1) "1 probe" else "$n probes"
+    override fun cmpReference(date: String, count: Int) = "Reference of $date · $count networks"
+    override fun jrnCount(n: Int) = if (n == 1) "1 event" else "$n events"
+    override fun jrnEvent(e: app.signalio.data.journal.JournalEvent) = when (e.kind) {
+        app.signalio.data.journal.JournalKind.CONNECTED -> "Connected to ${e.ssid}"
+        app.signalio.data.journal.JournalKind.DISCONNECTED -> "Disconnected from ${e.ssid}"
+        app.signalio.data.journal.JournalKind.ROAMED -> "Moved to another access point of ${e.ssid}"
+        app.signalio.data.journal.JournalKind.CHANNEL_CHANGED -> "${e.ssid} moved from channel ${e.from} to ${e.channel}"
+        app.signalio.data.journal.JournalKind.SIGNAL_LOW -> "Weak signal on ${e.ssid}"
+        app.signalio.data.journal.JournalKind.SIGNAL_OK -> "Signal back to normal on ${e.ssid}"
+    }
     override val catUpdatesDesc = "New versions, notifications"
     override val updInstalled = "Installed version"
     override val updLatest = "Latest version"
@@ -1305,6 +1400,59 @@ object FrStrings : Strings {
     override val secData = "Données"
     override val secAbout = "À propos"
     override val secUpdates = "Mises à jour"
+    override val viewList = "Liste"
+    override val viewCompare = "Comparer"
+    override val viewJournal = "Journal"
+    override val viewSpeed = "Débit"
+    override val viewLatency = "Latence"
+    override val latGateway = "Box / routeur"
+    override val latGatewayDesc = "Le lien Wi-Fi seul"
+    override val latInternet = "Internet"
+    override val latInternetDesc = "Tout le trajet jusqu'à Internet"
+    override val latStart = "Démarrer"
+    override val latStop = "Arrêter"
+    override val latClear = "Effacer"
+    override val latLast = "Dernier"
+    override val latAvg = "Moyenne"
+    override val latJitter = "Gigue"
+    override val latLoss = "Pertes"
+    override val latMinMax = "Min / max"
+    override val latNoGateway = "Adresse de la box introuvable"
+    override val latIdle = "Lancez la mesure pour suivre la latence en continu."
+    override val latHint = "Un ping par seconde vers la box et vers Internet. Si seule la ligne Internet est mauvaise, la box ou le fournisseur est en cause ; si les deux le sont, c'est le Wi-Fi."
+    override val cmpTake = "Prendre la référence"
+    override val cmpRetake = "Reprendre"
+    override val cmpClear = "Effacer"
+    override val cmpIntro = "Enregistrez l'état actuel, changez quelque chose (position de la box, canal, antenne), puis revenez ici : l'écart de chaque réseau s'affiche."
+    override val cmpAveraged = "Moyenne des 5 derniers scans"
+    override val cmpMean = "Écart moyen"
+    override val cmpConnected = "Votre réseau"
+    override val cmpNew = "Nouveaux"
+    override val cmpGone = "Disparus"
+    override val cmpCommon = "Communs"
+    override val cmpExport = "Exporter en CSV"
+    override val cmpWaiting = "En attente de scans…"
+    override val jrnIntro = "Les événements de connexion de cette session : changements de borne, coupures, signal faible. Le journal ne tourne que pendant que l'app scanne."
+    override val jrnEmpty = "Rien à signaler pour l'instant."
+    override val jrnClear = "Effacer"
+    override val jrnExport = "Exporter en CSV"
+    override fun latGrade(g: app.signalio.data.latency.LatencyGrade) = when (g) {
+        app.signalio.data.latency.LatencyGrade.EXCELLENT -> "Excellente"
+        app.signalio.data.latency.LatencyGrade.GOOD -> "Bonne"
+        app.signalio.data.latency.LatencyGrade.FAIR -> "Moyenne"
+        app.signalio.data.latency.LatencyGrade.POOR -> "Mauvaise"
+    }
+    override fun latSamples(n: Int) = if (n <= 1) "$n mesure" else "$n mesures"
+    override fun cmpReference(date: String, count: Int) = "Référence du $date · $count réseaux"
+    override fun jrnCount(n: Int) = if (n <= 1) "$n événement" else "$n événements"
+    override fun jrnEvent(e: app.signalio.data.journal.JournalEvent) = when (e.kind) {
+        app.signalio.data.journal.JournalKind.CONNECTED -> "Connecté à ${e.ssid}"
+        app.signalio.data.journal.JournalKind.DISCONNECTED -> "Déconnecté de ${e.ssid}"
+        app.signalio.data.journal.JournalKind.ROAMED -> "Passage sur une autre borne de ${e.ssid}"
+        app.signalio.data.journal.JournalKind.CHANNEL_CHANGED -> "${e.ssid} passe du canal ${e.from} au canal ${e.channel}"
+        app.signalio.data.journal.JournalKind.SIGNAL_LOW -> "Signal faible sur ${e.ssid}"
+        app.signalio.data.journal.JournalKind.SIGNAL_OK -> "Signal revenu sur ${e.ssid}"
+    }
     override val catUpdatesDesc = "Nouvelles versions, notifications"
     override val updInstalled = "Version installée"
     override val updLatest = "Dernière version"

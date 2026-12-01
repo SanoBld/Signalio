@@ -152,7 +152,7 @@ class AppSettings(val store: KeyValueStore = MemoryStore()) {
 
     /** Backup of every stored setting as JSON. Speed history is optional (can be large). */
     fun exportBackup(includeHistory: Boolean): String {
-        val data = store.all().filterKeys { includeHistory || it != "speed_history" }
+        val data = store.all().filterKeys { (includeHistory || it != "speed_history") && it != "compare_reference" }
         return Json { prettyPrint = true }.encodeToString(
             BackupFile(1, data.toSortedMap()),
         )

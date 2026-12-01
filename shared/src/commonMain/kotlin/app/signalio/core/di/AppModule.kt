@@ -42,4 +42,11 @@ val appModule = module {
     single { HeatmapState(get(), get(), get()) }
     single { SpeedTestState(get(), get(), get(), get()) }
     single { app.signalio.core.update.UpdateState(get(), get()) }
+    single { app.signalio.data.latency.LatencyMonitor(get(), get()) }
+    single { app.signalio.data.compare.ComparisonStore(get()) }
+    // Created at start so the log records events from launch, not only once its screen is opened.
+    single(createdAtStart = true) {
+        val settings: AppSettings = get()
+        app.signalio.data.journal.ConnectionJournal(get(), get()) { settings.alertThreshold.value }
+    }
 }
