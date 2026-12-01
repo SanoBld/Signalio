@@ -1,232 +1,357 @@
-/* Signalio site. No dependencies, no tracking. */
+/* Signalio site. No dependencies, no tracking. Data comes from the public GitHub API. */
 (function () {
   "use strict";
 
   var REPO = "SanoBld/Signalio";
-  var RELEASES = "https://github.com/" + REPO + "/releases";
-  var API = "https://api.github.com/repos/" + REPO + "/releases?per_page=15";
-  var BUILDING = "https://github.com/" + REPO + "/blob/main/docs/building.md";
+  var API = "https://api.github.com/repos/" + REPO;
+  var RELEASES_PAGE = "https://github.com/" + REPO + "/releases";
+  var BUILDING_DOC = "https://github.com/" + REPO + "/blob/main/docs/building.md";
   var reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var page = document.body.getAttribute("data-page");
+  var root = document.documentElement;
 
   /* ───────────────────────── i18n ───────────────────────── */
 
-  var EN = {
-    skip: "skip to content",
-    navFeatures: "[features]", navPros: "[who it's for]", navDownload: "[download]",
-    tagline: "wi-fi analyzer for field professionals_",
-    lead: "Scan, map, measure and document a Wi-Fi network from an Android phone or a Windows, macOS or Linux PC. Open source, no account, no ads.",
-    ctaDownload: "[ ↓ download ]", ctaGithub: "[ source code ↗ ]", chipLangs: "7 languages",
-    readoutHint: "move the mouse: you are the device taking measurements",
-    prosTitle: "who it's for",
-    prosLead: "A field tool for people who install, troubleshoot and bill Wi-Fi.",
-    pro1Title: "installers & integrators",
-    pro1a: "find free channels before mounting access points",
-    pro1b: "check coverage room by room on the floor plan",
-    pro1c: "hand the client a clean PDF report",
-    pro2Title: "it technicians & msps",
-    pro2a: "diagnose “the Wi-Fi is slow” in minutes",
-    pro2b: "spot overlaps and neighbours that are too loud",
-    pro2c: "measure throughput before / after your work",
-    pro3Title: "freelancers & small firms",
-    pro3a: "one tool on phone and PC",
-    pro3b: "no subscription, no account, data stays local",
-    pro3c: "CSV / JSON exports for your own sheets",
-    featTitle: "the app in detail",
-    f1Title: "networks",
-    f1Text: "Every access point around you: signal strength, channel, width, 2.4 / 5 / 6 GHz band, security, vendor and estimated distance. Favourites, sorting, filters and weak-signal alerts.",
-    f2Title: "channels",
-    f2Text: "2.4 / 5 / 6 GHz channel graphs, a score for each channel, overlaps, and the channels allowed in your country. The quietest channel stands out.",
-    f3Title: "heatmap",
-    f3Text: "Import a floor plan, calibrate it to real scale, place your measurements: coverage appears, per access point or as a threshold view. OpenStreetMap or satellite background outdoors. SVG, CSV and project export.",
-    f4Title: "speed",
-    f4Text: "Download / upload test, latency and jitter, with a choice of server (Cloudflare, OVHcloud, Hetzner, Tele2 or your own) and an exportable history.",
-    f5Title: "time graph",
-    f5Text: "Each network's signal over time, to catch drop-outs and interference. Record a session and export it as CSV.",
-    f6Title: "reports & exports",
-    f6Text: "Paginated PDF report, CSV (UTF-8, UTC timestamps), JSON, SVG. Back up and restore all your settings in one file.",
-    m1Title: "diagnostics", m1Text: "open networks, WEP/WPA, crowded channels, overlaps",
-    m2Title: "my device", m2Text: "network adapters, link speed, IP, driver, Wi-Fi capabilities",
-    m3Title: "material you", m3Text: "light, dark, pure black theme, system colours",
-    m4Title: "7 languages", m4Text: "French, English, Spanish, Portuguese, Chinese, Hindi, Arabic",
-    m5Title: "lightweight", m5Text: "pauses in the background, memory kept in check",
-    m6Title: "updates", m6Text: "the app tells you when a new version is out",
-    flowTitle: "a typical job",
-    s1: "scan", s1t: "neighbouring networks, their power and the freest channel",
-    s2: "map", s2t: "import the plan, walk, place measurements, see weak spots",
-    s3: "measure", s3t: "real throughput and latency, before and after tuning",
-    s4: "deliver", s4t: "a PDF report and the CSV data for the client",
-    dlTitle: "download",
-    dlLoading: "looking for the latest version…",
-    dlDetected: "detected system:",
-    dlAll: "[ ↓ see versions ]", dlChangelog: "[ release notes ↗ ]",
-    reqAndroid: "Android 8.0 or later", reqWindows: "Windows 10 / 11, 64-bit", reqMac: "Apple silicon (M1 and later)", reqLinux: "NetworkManager (nmcli)",
-    dlNote: "Installers are not signed yet: Windows SmartScreen or macOS Gatekeeper may show a warning the first time. Every file comes straight from the project's GitHub releases.",
-    q1: "Why does the app ask for location on Android?",
-    a1: "Android requires it to list Wi-Fi networks (a network can reveal a place). Signalio neither stores nor sends your location: it is used for scanning and, if you turn it on, for the heatmap's map background.",
-    q2: "Does my data go anywhere?",
-    a2: "No. No account, no usage statistics. The app only goes online for what you ask: speed test, map background, and a small update check on GitHub (can be turned off).",
-    q3: "How do I update?",
-    a3: "The app checks for new versions and shows a banner, plus a system notification. One click downloads the right file for your device; installing it replaces the old version and keeps your settings.",
-    q4: "Does scanning work on recent macOS?",
-    a4: "Yes. Apple removed the “airport” tool in macOS 14.4: Signalio then uses system_profiler.",
-    q5: "Which file should I pick on Android?",
-    a5: "This site picks for you. Otherwise: “arm64-v8a” for almost every recent phone, “universal” if unsure.",
-    q6: "Is it free for professional use?",
-    a6: "Yes. Signalio is free software under the GPL-3.0 licence: use it at your clients' sites with no fee and no per-seat licence.",
-    footLicense: "free software, GPL-3.0",
-    footReleases: "[releases]", footCommits: "[commits]", footBug: "[report a bug]", footLicenseLink: "[licence]",
-    footCredits: "Maple Mono font (OFL) · maps © OpenStreetMap · ASCII logo in ANSI Shadow"
-  };
+  var I18N = window.SIGNALIO_I18N;
+  var lang = window.SIGNALIO_LANG || "fr";
+  var renderers = []; // re-run when the language changes
 
-  // Texts built by the script, in both languages.
-  var DYN = {
-    fr: {
-      themeToLight: "[clair]", themeToDark: "[sombre]", langOther: "[en]",
-      position: "position", ch: "canal",
-      latest: function (v, d) { return "dernière version : v" + v + (d ? " · " + d : ""); },
-      beta: "bêta",
-      none: "pas encore de version publiée",
-      noneBody: "Les premiers installateurs arrivent bientôt. En attendant, suivez le dépôt ou compilez depuis les sources.",
-      failed: "impossible de joindre github",
-      failedBody: "Toutes les versions restent disponibles sur la page des releases.",
-      downloadFor: function (os, kind, size) { return "[ ↓ télécharger pour " + os + " (" + kind + (size ? " · " + size : "") + ") ]"; },
-      follow: "[ suivre le projet ↗ ]",
-      build: "compiler depuis les sources ↗",
-      soon: "bientôt",
-      noFile: "pas de fichier dans cette version",
-      ios: "iOS (non pris en charge : Apple interdit aux apps de scanner le Wi-Fi)",
-      unknown: "inconnu",
-      mb: "Mo", kb: "Ko",
-      universal: "universel (tous les téléphones)",
-      installer: "installateur", pkg: "paquet",
-      published: function (d) { return "publiée le " + d; }
-    },
-    en: {
-      themeToLight: "[light]", themeToDark: "[dark]", langOther: "[fr]",
-      position: "position", ch: "ch",
-      latest: function (v, d) { return "latest version: v" + v + (d ? " · " + d : ""); },
-      beta: "beta",
-      none: "no release yet",
-      noneBody: "The first installers are coming soon. Meanwhile, watch the repository or build from source.",
-      failed: "could not reach github",
-      failedBody: "Every version is still available on the releases page.",
-      downloadFor: function (os, kind, size) { return "[ ↓ download for " + os + " (" + kind + (size ? " · " + size : "") + ") ]"; },
-      follow: "[ watch the project ↗ ]",
-      build: "build from source ↗",
-      soon: "soon",
-      noFile: "no file in this release",
-      ios: "iOS (not supported: Apple does not let apps scan Wi-Fi)",
-      unknown: "unknown",
-      mb: "MB", kb: "KB",
-      universal: "universal (any phone)",
-      installer: "installer", pkg: "package",
-      published: function (d) { return "published " + d; }
-    }
-  };
-
-  var FR = {};
-  var lang = localStorage.getItem("lang") || ((navigator.language || "fr").toLowerCase().indexOf("fr") === 0 ? "fr" : "en");
-  function D() { return DYN[lang]; }
+  function T(key) {
+    var d = I18N.dict;
+    var v = d[lang] && d[lang][key];
+    if (v == null) v = d.en[key];
+    if (v == null) v = d.fr[key];
+    return v;
+  }
+  function locale() { return T("_locale"); }
 
   function applyLang() {
-    document.documentElement.lang = lang;
+    root.lang = lang;
+    root.dir = T("_rtl") ? "rtl" : "ltr";
     document.querySelectorAll("[data-i18n]").forEach(function (el) {
-      var k = el.getAttribute("data-i18n");
-      if (!(k in FR)) FR[k] = el.textContent;
-      var v = lang === "en" ? EN[k] : FR[k];
-      if (v != null) el.textContent = v;
+      var v = T(el.getAttribute("data-i18n"));
+      if (typeof v === "string") el.textContent = v;
     });
-    document.getElementById("lang-toggle").textContent = D().langOther;
     applyThemeLabel();
-    renderDownloads();
+    renderers.forEach(function (fn) { fn(); });
+    root.classList.remove("i18n-pending");
+  }
+
+  function setupLangSelect() {
+    var sel = document.getElementById("lang-select");
+    if (!sel) return;
+    sel.innerHTML = I18N.order.map(function (code) {
+      return '<option value="' + code + '">[' + code + "] " + I18N.dict[code]._name + "</option>";
+    }).join("");
+    sel.value = lang;
+    sel.addEventListener("change", function () {
+      lang = sel.value;
+      localStorage.setItem("lang", lang);
+      applyLang();
+    });
   }
 
   /* ───────────────────────── theme ───────────────────────── */
 
+  var palette = {};
+  function readPalette() {
+    var cs = getComputedStyle(root);
+    ["fg", "muted", "line", "blue", "green", "yellow", "red", "bg"].forEach(function (k) {
+      palette[k] = cs.getPropertyValue("--" + k).trim();
+    });
+    palette.alpha = parseFloat(cs.getPropertyValue("--field-alpha")) || 1;
+  }
+
   function applyThemeLabel() {
-    var dark = document.documentElement.dataset.theme !== "light";
-    document.getElementById("theme-toggle").textContent = dark ? D().themeToLight : D().themeToDark;
+    var dark = root.dataset.theme !== "light";
+    var btn = document.getElementById("theme-toggle");
+    if (btn) btn.textContent = dark ? T("themeToLight") : T("themeToDark");
     var meta = document.querySelector('meta[name="theme-color"]');
     if (meta) meta.content = dark ? "#0a0c0b" : "#f3f1e8";
   }
 
-  document.getElementById("theme-toggle").addEventListener("click", function () {
-    var next = document.documentElement.dataset.theme === "light" ? "dark" : "light";
-    document.documentElement.dataset.theme = next;
-    localStorage.setItem("theme", next);
+  var themeListeners = [];
+  var themeBtn = document.getElementById("theme-toggle");
+  if (themeBtn) themeBtn.addEventListener("click", function () {
+    root.dataset.theme = root.dataset.theme === "light" ? "dark" : "light";
+    localStorage.setItem("theme", root.dataset.theme);
     applyThemeLabel();
     readPalette();
-    field.redraw();
-    renderArts();
+    themeListeners.forEach(function (fn) { fn(); });
   });
 
-  document.getElementById("lang-toggle").addEventListener("click", function () {
-    lang = lang === "fr" ? "en" : "fr";
-    localStorage.setItem("lang", lang);
-    applyLang();
-  });
+  /* ───────────────────────── helpers ───────────────────────── */
 
-  var palette = {};
-  function readPalette() {
-    var cs = getComputedStyle(document.documentElement);
-    ["fg", "muted", "line", "blue", "green", "yellow", "red", "bg"].forEach(function (k) {
-      palette[k] = cs.getPropertyValue("--" + k).trim();
+  function esc(s) {
+    return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+
+  function number(n) {
+    try { return Number(n).toLocaleString(locale()); } catch (e) { return String(n); }
+  }
+
+  function formatDate(iso, withTime) {
+    if (!iso) return "";
+    var opts = withTime ? { hour: "2-digit", minute: "2-digit" } : { day: "numeric", month: "long", year: "numeric" };
+    try { return new Date(iso).toLocaleString(locale(), opts); } catch (e) { return iso.slice(0, 10); }
+  }
+
+  /** Runs [fn] once when [el] scrolls into view (immediately without IntersectionObserver). */
+  function onVisible(el, fn) {
+    if (!("IntersectionObserver" in window)) { fn(); return; }
+    var io = new IntersectionObserver(function (entries) {
+      if (entries[0].isIntersecting) { io.disconnect(); fn(); }
+    }, { rootMargin: "0px 0px -10% 0px" });
+    io.observe(el);
+  }
+
+  /** GET JSON with a 10-minute session cache: keeps well under GitHub's 60 requests/hour. */
+  function getJson(url) {
+    var key = "gh:" + url;
+    try {
+      var c = JSON.parse(sessionStorage.getItem(key) || "null");
+      if (c && Date.now() - c.at < 10 * 60 * 1000) return Promise.resolve(c.data);
+    } catch (e) { /* ignore */ }
+    return fetch(url, { headers: { Accept: "application/vnd.github+json" } }).then(function (r) {
+      if (r.status === 404) return null;
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      return r.json();
+    }).then(function (data) {
+      try { sessionStorage.setItem(key, JSON.stringify({ at: Date.now(), data: data })); } catch (e) { /* quota */ }
+      return data;
     });
   }
 
-  /* ───────────────────────── hero: ascii signal field ───────────────────────── */
+  function cmpVersion(a, b) {
+    function parts(v) {
+      v = String(v).replace(/^v/i, "").split("+")[0];
+      var dash = v.indexOf("-");
+      return {
+        core: (dash >= 0 ? v.slice(0, dash) : v).split(".").map(function (x) { return parseInt(x, 10) || 0; }),
+        pre: dash >= 0 ? v.slice(dash + 1) : ""
+      };
+    }
+    var pa = parts(a), pb = parts(b);
+    for (var i = 0; i < Math.max(pa.core.length, pb.core.length); i++) {
+      var d = (pa.core[i] || 0) - (pb.core[i] || 0);
+      if (d) return d;
+    }
+    if (pa.pre === pb.pre) return 0;
+    if (!pa.pre) return 1;
+    if (!pb.pre) return -1;
+    return pa.pre < pb.pre ? -1 : 1;
+  }
 
-  // Three access points drift slowly; every cell shows the strongest signal it receives,
-  // drawn with a density ramp and the colour of that access point. The pointer is the
-  // measuring device: the readout shows what it would receive there.
-  var RAMP = " .·:-=+*#%@";
+  /** Published releases, newest first (drafts dropped). */
+  function loadReleases() {
+    return getJson(API + "/releases?per_page=30").then(function (list) {
+      return (list || []).filter(function (r) { return !r.draft && r.tag_name; })
+        .sort(function (a, b) { return cmpVersion(b.tag_name, a.tag_name); });
+    });
+  }
 
-  var field = (function () {
+  function newestStable(releases) {
+    var stable = releases.filter(function (r) { return !r.prerelease; });
+    return stable[0] || releases[0] || null;
+  }
+
+  function totalDownloads(releases) {
+    var total = 0;
+    releases.forEach(function (r) { (r.assets || []).forEach(function (a) { total += a.download_count || 0; }); });
+    return total;
+  }
+
+  /* ───────────────────────── ascii effects ───────────────────────── */
+
+  var NOISE = "abcdefghijklmnopqrstuvwxyz0123456789#%&@*+=-:.";
+  function randomGlyph() { return NOISE.charAt(Math.floor(Math.random() * NOISE.length)); }
+
+  /** "Decoding" text: random glyphs settle into the real text from the start of the line. */
+  function scramble(el, duration) {
+    if (reduceMotion) return;
+    var target = el.textContent;
+    var start = performance.now();
+    duration = duration || 650;
+    (function frame(now) {
+      var k = Math.min(1, (now - start) / duration);
+      var shown = Math.floor(target.length * k);
+      var out = target.slice(0, shown);
+      for (var i = shown; i < target.length; i++) out += target.charAt(i) === " " ? " " : randomGlyph();
+      el.textContent = out;
+      if (k < 1) requestAnimationFrame(frame); else el.textContent = target;
+    })(start);
+  }
+
+  function setupScrambles() {
+    document.querySelectorAll("[data-scramble]").forEach(function (el) {
+      onVisible(el, function () { scramble(el); });
+    });
+  }
+
+  /** Logo revealed column by column out of random digits. */
+  function revealLogo() {
+    var el = document.getElementById("logo");
+    if (!el || reduceMotion) return;
+    var lines = el.textContent.split("\n");
+    var width = Math.max.apply(null, lines.map(function (l) { return l.length; }));
+    var start = performance.now(), duration = 900;
+    var SHADES = "0123456789";
+    (function frame(now) {
+      var k = Math.min(1, (now - start) / duration);
+      var edge = Math.floor(width * k);
+      el.textContent = lines.map(function (l) {
+        var out = "";
+        for (var i = 0; i < l.length; i++) {
+          var c = l.charAt(i);
+          if (c === " " || i < edge) out += c;
+          else if (i < edge + 6) out += SHADES.charAt(Math.floor(Math.random() * SHADES.length));
+          else out += " ";
+        }
+        return out;
+      }).join("\n");
+      if (k < 1) requestAnimationFrame(frame); else el.textContent = lines.join("\n");
+    })(start);
+  }
+
+  /** First-visit loader: a signal indicator made of characters, filling up while fonts load. */
+  function runLoader() {
+    var el = document.getElementById("loader");
+    if (!el) return Promise.resolve();
+    var bars = document.getElementById("loader-bars");
+    var text = document.getElementById("loader-text");
+    var levels = ["....", ".:..", ".:|.", ".:|#", ".:|#"];
+    var i = 0, dots = 0;
+    if (text) text.textContent = T("loading");
+    var timer = setInterval(function () {
+      i = Math.min(levels.length - 1, i + 1);
+      dots = (dots + 1) % 4;
+      if (bars) bars.textContent = levels[i];
+      if (text) text.textContent = T("loading") + new Array(dots + 1).join(".");
+    }, 110);
+    var minTime = new Promise(function (res) { setTimeout(res, 560); });
+    var fonts = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
+    var maxTime = new Promise(function (res) { setTimeout(res, 1400); });
+    return Promise.race([Promise.all([minTime, fonts]), maxTime]).then(function () {
+      clearInterval(timer);
+      if (bars) bars.textContent = levels[levels.length - 1];
+      sessionStorage.setItem("seen", "1");
+      el.classList.add("done");
+      setTimeout(function () { el.remove(); }, 400);
+    });
+  }
+
+  /** Strips that look like a live Wi-Fi spectrum (one peak per access point, drifting slowly), drawn with characters. */
+  function setupSpectrums() {
+    var strips = Array.prototype.slice.call(document.querySelectorAll(".spectrum"));
+    if (!strips.length) return;
+    var ROWS = 3;
+    var probe = document.createElement("span");
+    probe.textContent = "M";
+    probe.style.cssText = "position:absolute;visibility:hidden;font-size:12px";
+    strips[0].appendChild(probe);
+    var cw = probe.getBoundingClientRect().width || 7.2;
+    probe.remove();
+    var CLASSES = ["b", "g", "y"];
+    // Character for a cell given how much of it is filled and how strong the peak is.
+    function glyph(fill, strength) {
+      if (fill >= 1) return strength > 0.75 ? "#" : strength > 0.5 ? "%" : strength > 0.3 ? "+" : "=";
+      if (fill > 0.6) return ":";
+      if (fill > 0.25) return ".";
+      return " ";
+    }
+    strips.forEach(function (el, n) {
+      var peaks = [0, 1, 2, 3].map(function (i) {
+        return { x: Math.random(), w: 0.025 + Math.random() * 0.05, h: 0.45 + Math.random() * 0.55, cls: CLASSES[(i + n) % 3], v: (Math.random() - 0.5) * 0.0015 };
+      });
+      var visible = false;
+      function draw() {
+        var cols = Math.max(10, Math.floor(el.clientWidth / cw));
+        var rows = [];
+        for (var r = 0; r < ROWS; r++) rows.push("");
+        for (var x = 0; x < cols; x++) {
+          var u = x / cols, best = 0, cls = "";
+          for (var p = 0; p < peaks.length; p++) {
+            var d = (u - peaks[p].x) / peaks[p].w;
+            var v = peaks[p].h * Math.exp(-d * d) * (0.9 + Math.random() * 0.1);
+            if (v > best) { best = v; cls = peaks[p].cls; }
+          }
+          var noise = Math.random() * 0.12;
+          var height = Math.max(best, noise) * ROWS;
+          for (var row = 0; row < ROWS; row++) {
+            var fromBottom = ROWS - 1 - row;
+            var c = glyph(height - fromBottom, best);
+            var k = best > 0.12 ? cls : "dim";
+            rows[row] += c === " " ? " " : '<span class="' + k + '">' + c + "</span>";
+          }
+        }
+        el.innerHTML = rows.join("\n");
+      }
+      function tick() {
+        if (!visible || document.hidden) return;
+        peaks.forEach(function (p) {
+          p.x += p.v;
+          if (p.x < 0.02 || p.x > 0.98) p.v = -p.v;
+        });
+        draw();
+      }
+      draw();
+      window.addEventListener("resize", draw);
+      if (reduceMotion) return;
+      if ("IntersectionObserver" in window) {
+        new IntersectionObserver(function (e) { visible = e[0].isIntersecting; }).observe(el);
+      } else visible = true;
+      setInterval(tick, 160);
+    });
+  }
+
+  /* ───────────────────────── home: signal field ───────────────────────── */
+
+  // Three access points drift slowly; every cell shows the strongest signal it receives as a
+  // character (denser letters and digits for a stronger signal), in the colour of that access point.
+  var FIELD_RAMP = " .,:;i1tfLCG08@";
+
+  function setupField() {
     var canvas = document.getElementById("field");
+    if (!canvas) return;
     var ctx = canvas.getContext("2d");
-    var readout = document.getElementById("readout");
     var aps = [
-      { name: "Bureau-5G", ch: 36, color: "blue", ax: 0.78, ay: 0.38, rx: 0.10, ry: 0.16, sp: 0.07, ph: 0.0, tx: -28 },
-      { name: "Atelier", ch: 6, color: "green", ax: 0.52, ay: 0.78, rx: 0.16, ry: 0.10, sp: 0.05, ph: 2.1, tx: -34 },
-      { name: "Invités", ch: 11, color: "yellow", ax: 0.95, ay: 0.85, rx: 0.08, ry: 0.10, sp: 0.06, ph: 4.0, tx: -40 }
+      { name: "Maison-5G", ch: 36, color: "blue", ax: 0.80, ay: 0.36, rx: 0.10, ry: 0.16, sp: 0.07, ph: 0.0, tx: -28 },
+      { name: "Maison", ch: 6, color: "green", ax: 0.56, ay: 0.78, rx: 0.16, ry: 0.10, sp: 0.05, ph: 2.1, tx: -34 },
+      { name: "Voisin_2.4", ch: 11, color: "yellow", ax: 0.95, ay: 0.86, rx: 0.08, ry: 0.10, sp: 0.06, ph: 4.0, tx: -40 }
     ];
-    var cw = 8, ch = 14, cols = 0, rows = 0, fs = 13, dpr = 1;
-    var pointer = null;
+    var cw = 8, chh = 14, cols = 0, rows = 0, dpr = 1;
     var running = false, visible = true, last = 0, t0 = performance.now();
-    var LEVELS = 5;
-    var buckets = [];
+    var LEVELS = 5, buckets = [];
 
     function resize() {
       var r = canvas.getBoundingClientRect();
       dpr = Math.min(window.devicePixelRatio || 1, 2);
       canvas.width = Math.round(r.width * dpr);
       canvas.height = Math.round(r.height * dpr);
-      fs = r.width < 600 ? 11 : 13;
+      var fs = r.width < 600 ? 11 : 13;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.font = fs + "px " + getComputedStyle(document.body).fontFamily;
       ctx.textBaseline = "top";
       cw = ctx.measureText("M").width || fs * 0.6;
-      ch = Math.round(fs * 1.25);
+      chh = Math.round(fs * 1.25);
       cols = Math.ceil(r.width / cw);
-      rows = Math.ceil(r.height / ch);
+      rows = Math.ceil(r.height / chh);
     }
 
     function apPos(ap, t) {
-      return {
-        x: (ap.ax + ap.rx * Math.sin(t * ap.sp * 2 + ap.ph)) * cols,
-        y: (ap.ay + ap.ry * Math.cos(t * ap.sp * 3 + ap.ph)) * rows
-      };
+      var x = ap.ax + ap.rx * Math.sin(t * ap.sp * 2 + ap.ph);
+      if (root.dir === "rtl") x = 1 - x; // keep the access points away from the text
+      return { x: x * cols, y: (ap.ay + ap.ry * Math.cos(t * ap.sp * 3 + ap.ph)) * rows };
     }
 
-    // Received power in dBm at a distance d (cells), log-distance path loss.
+    // Received power in dBm at a distance d (cells): log-distance path loss.
     function rssi(ap, d) { return ap.tx - 22 * Math.log10(1 + d / 2.5); }
 
     function draw(now) {
       var t = (now - t0) / 1000;
-      var w = canvas.width / dpr, h = canvas.height / dpr;
-      ctx.clearRect(0, 0, w, h);
+      ctx.clearRect(0, 0, canvas.width / dpr, canvas.height / dpr);
       var pos = aps.map(function (ap) { return apPos(ap, t); });
-      var aspect = ch / cw;
+      var aspect = chh / cw;
       for (var b = 0; b < aps.length * LEVELS; b++) buckets[b] = [];
       for (var y = 0; y < rows; y++) {
         for (var x = 0; x < cols; x++) {
@@ -236,112 +361,56 @@
             var d = Math.sqrt(dx * dx + dy * dy);
             var s = (rssi(aps[i], d) + 92) / 62; // -92 dBm .. -30 dBm -> 0..1
             if (s <= 0) continue;
-            // Wavefronts travelling outwards.
-            s *= 0.74 + 0.26 * Math.sin(d * 0.5 - t * 2.4 + i);
+            s *= 0.72 + 0.28 * Math.sin(d * 0.5 - t * 2.4 + i); // wavefronts travelling outwards
             if (s > bestV) { bestV = s; best = i; }
           }
-          if (best < 0 || bestV < 0.14) continue;
+          if (best < 0 || bestV < 0.22) continue;
           var v = Math.min(bestV, 1);
-          var c = RAMP.charAt(Math.max(1, Math.round(v * (RAMP.length - 1))));
-          var lvl = Math.min(LEVELS - 1, Math.floor(v * LEVELS));
-          buckets[best * LEVELS + lvl].push(x, y, c);
+          var c = FIELD_RAMP.charAt(Math.max(1, Math.min(FIELD_RAMP.length - 1, Math.round(v * (FIELD_RAMP.length - 1)))));
+          buckets[best * LEVELS + Math.min(LEVELS - 1, Math.floor(v * LEVELS))].push(x, y, c);
         }
       }
       for (var k = 0; k < buckets.length; k++) {
         var list = buckets[k];
         if (!list.length) continue;
-        var ap = aps[Math.floor(k / LEVELS)];
-        ctx.fillStyle = palette[ap.color];
-        ctx.globalAlpha = 0.16 + 0.2 * (k % LEVELS);
-        for (var j = 0; j < list.length; j += 3) ctx.fillText(list[j + 2], list[j] * cw, list[j + 1] * ch);
+        ctx.fillStyle = palette[aps[Math.floor(k / LEVELS)].color];
+        ctx.globalAlpha = Math.min(1, (0.14 + 0.19 * (k % LEVELS)) * palette.alpha);
+        for (var j = 0; j < list.length; j += 3) ctx.fillText(list[j + 2], list[j] * cw, list[j + 1] * chh);
       }
       ctx.globalAlpha = 1;
-      // Access point markers.
       ctx.fillStyle = palette.fg;
-      pos.forEach(function (p, i) {
-        var px = Math.round(p.x) * cw, py = Math.round(p.y) * ch;
-        ctx.fillText("◆ " + aps[i].name, px, py);
-      });
-      if (pointer) drawPointer(pos, aspect);
-    }
-
-    function drawPointer(pos, aspect) {
-      var bx = -1, bv = -999;
-      for (var i = 0; i < aps.length; i++) {
-        var dx = pointer.x / cw - pos[i].x, dy = (pointer.y / ch - pos[i].y) * aspect;
-        var r = rssi(aps[i], Math.sqrt(dx * dx + dy * dy));
-        if (r > bv) { bv = r; bx = i; }
-      }
-      ctx.fillStyle = palette.fg;
-      ctx.fillText("+", Math.floor(pointer.x / cw) * cw, Math.floor(pointer.y / ch) * ch);
-      var ap = aps[bx];
-      var dbm = Math.round(Math.max(bv, -95));
-      readout.innerHTML = "&gt; " + D().position + " : <b>" + ap.name + "</b> · " + D().ch + " " + ap.ch +
-        " · <b>" + String(dbm).replace("-", "−") + " dBm</b>";
+      pos.forEach(function (p, i) { ctx.fillText("[" + aps[i].name + "]", Math.round(p.x) * cw, Math.round(p.y) * chh); });
     }
 
     function loop(now) {
       if (!running) return;
-      if (now - last > 50) { last = now; draw(now); } // ~20 fps is plenty for this
+      if (now - last > 50) { last = now; draw(now); } // ~20 fps is plenty
       requestAnimationFrame(loop);
     }
-
     function start() {
       if (running || reduceMotion || !visible || document.hidden) return;
       running = true;
       requestAnimationFrame(loop);
     }
     function stop() { running = false; }
-
-    canvas.closest(".hero").addEventListener("pointermove", function (e) {
-      var r = canvas.getBoundingClientRect();
-      pointer = { x: e.clientX - r.left, y: e.clientY - r.top };
-      if (!running) draw(performance.now());
-    });
-    canvas.closest(".hero").addEventListener("pointerleave", function () {
-      pointer = null;
-      readout.innerHTML = '&gt; <span data-i18n="readoutHint">' + esc(lang === "en" ? EN.readoutHint : FR.readoutHint) + "</span>";
-      if (!running) draw(performance.now());
-    });
-
     if ("IntersectionObserver" in window) {
-      new IntersectionObserver(function (entries) {
-        visible = entries[0].isIntersecting;
-        visible ? start() : stop();
-      }).observe(canvas);
+      new IntersectionObserver(function (e) { visible = e[0].isIntersecting; if (visible) start(); else stop(); }).observe(canvas);
     }
-    document.addEventListener("visibilitychange", function () { document.hidden ? stop() : start(); });
+    document.addEventListener("visibilitychange", function () { if (document.hidden) stop(); else start(); });
     var rt;
     window.addEventListener("resize", function () {
       clearTimeout(rt);
       rt = setTimeout(function () { resize(); draw(performance.now()); }, 120);
     });
+    themeListeners.push(function () { draw(performance.now()); });
+    renderers.push(function () { draw(performance.now()); });
 
-    return {
-      init: function () { resize(); draw(t0 + 6000); start(); },
-      redraw: function () { draw(performance.now()); }
-    };
-  })();
-
-  /* ───────────────────────── feature illustrations ───────────────────────── */
-
-  function esc(s) { return s.replace(/&/g, "&amp;").replace(/</g, "&lt;"); }
-
-  // Joins a grid of [char, class] cells into HTML, grouping runs of the same class.
-  function gridHtml(grid) {
-    return grid.map(function (row) {
-      var out = "", cur = null, buf = "";
-      row.forEach(function (cell) {
-        if (cell[1] !== cur) {
-          if (buf) out += cur ? '<span class="' + cur + '">' + esc(buf) + "</span>" : esc(buf);
-          cur = cell[1]; buf = "";
-        }
-        buf += cell[0];
-      });
-      if (buf) out += cur ? '<span class="' + cur + '">' + esc(buf) + "</span>" : esc(buf);
-      return out;
-    }).join("\n");
+    resize();
+    draw(t0 + 6000);
+    start();
   }
+
+  /* ───────────────────────── home: feature illustrations ───────────────────────── */
 
   function blank(w, h) {
     var g = [];
@@ -349,12 +418,25 @@
     return g;
   }
 
-  // 2.4 GHz channel graph: each network is a parabola centred on its channel (area chart with
-  // partial blocks on the edge). Where curves overlap, the lower one is drawn in front.
+  // Joins a grid of [char, class] cells into HTML, grouping runs of the same class.
+  function gridHtml(grid) {
+    return grid.map(function (row) {
+      var out = "", cur = null, buf = "";
+      function flush() { if (buf) out += cur ? '<span class="' + cur + '">' + esc(buf) + "</span>" : esc(buf); }
+      row.forEach(function (cell) {
+        if (cell[1] !== cur) { flush(); cur = cell[1]; buf = ""; }
+        buf += cell[0];
+      });
+      flush();
+      return out;
+    }).join("\n");
+  }
+
+  // 2.4 GHz channel graph: each network is a parabola centred on its channel. Where curves
+  // overlap, the lower one is drawn in front.
   function channelArt() {
     var step = 2, x0 = 2, W = x0 + 12 * step + 4, H = 6;
-    var EDGE = "▁▂▃▄▅▆▇█";
-    var nets = [{ c: 1, lvl: 3.6, cls: "g" }, { c: 6, lvl: 5.7, cls: "b" }, { c: 8, lvl: 2.4, cls: "r" }, { c: 11, lvl: 4.3, cls: "y" }];
+    var nets = [{ c: 1, lvl: 3.6, cls: "g", ch: "o" }, { c: 6, lvl: 5.7, cls: "b", ch: "#" }, { c: 8, lvl: 2.4, cls: "r", ch: "x" }, { c: 11, lvl: 4.3, cls: "y", ch: "%" }];
     var g = blank(W, H + 2);
     for (var x = 0; x < W; x++) {
       var hs = nets.map(function (n) {
@@ -362,94 +444,82 @@
         return Math.abs(u) < 1 ? n.lvl * (1 - u * u) : 0;
       });
       for (var r = 0; r < H; r++) {
-        var level = H - 1 - r; // 0 = bottom row
+        var level = H - 1 - r;
         var pick = -1;
-        nets.forEach(function (n, i) {
-          if (hs[i] > level && (pick < 0 || hs[i] < hs[pick])) pick = i;
-        });
+        for (var i = 0; i < nets.length; i++) if (hs[i] > level && (pick < 0 || hs[i] < hs[pick])) pick = i;
         if (pick < 0) continue;
-        var top = hs[pick] - level < 1;
-        g[r][x] = top ? [EDGE.charAt(Math.max(0, Math.min(7, Math.floor((hs[pick] - level) * 8)))), nets[pick].cls]
-          : ["░", nets[pick].cls];
+        var frac = hs[pick] - level;
+        g[r][x] = frac < 1 ? [frac > 0.66 ? ":" : frac > 0.33 ? "." : "_", nets[pick].cls] : [nets[pick].ch, nets[pick].cls];
       }
     }
-    for (x = 0; x < W; x++) g[H][x] = ["─", "dim"];
+    for (x = 0; x < W; x++) g[H][x] = ["-", "dim"];
     [1, 3, 5, 7, 9, 11, 13].forEach(function (c) {
       String(c).split("").forEach(function (d, k) { g[H + 1][x0 + (c - 1) * step + k] = [d, "dim"]; });
     });
     return gridHtml(g);
   }
 
-  // Coverage of a floor: two access points, strong = green, weak = red.
+  // Coverage of a two-room home: strong = green, weak = red, a wall in the middle.
   function heatArt() {
-    var W = 34, H = 8;
+    var W = 34, H = 8, RAMP = " .,:-=+*#%@";
     var aps = [{ x: 8, y: 3 }, { x: 26, y: 5 }];
     var g = blank(W, H);
     for (var y = 0; y < H; y++) {
       for (var x = 0; x < W; x++) {
+        if (x === 17 && y !== 4) { g[y][x] = ["|", "dim"]; continue; }
         var best = 0;
         aps.forEach(function (a) {
           var dx = x - a.x, dy = (y - a.y) * 2.1;
-          var d = Math.sqrt(dx * dx + dy * dy);
-          best = Math.max(best, 1 - d / 15);
+          best = Math.max(best, 1 - Math.sqrt(dx * dx + dy * dy) / 15);
         });
-        // A wall between the two rooms.
-        if (x === 17 && y !== 4) { g[y][x] = ["│", "dim"]; continue; }
         if (x === 17) best *= 0.6;
         var v = Math.max(0, best);
-        var c = RAMP.charAt(Math.max(1, Math.round(v * (RAMP.length - 1))));
-        g[y][x] = [c, v > 0.55 ? "g" : v > 0.3 ? "y" : "r"];
+        g[y][x] = [RAMP.charAt(Math.max(1, Math.round(v * (RAMP.length - 1)))), v > 0.55 ? "g" : v > 0.3 ? "y" : "r"];
       }
     }
-    aps.forEach(function (a) { g[a.y][a.x] = ["◆", "b"]; });
+    aps.forEach(function (a) { g[a.y][a.x] = ["A", "b"]; });
     return gridHtml(g);
   }
 
   // Scrolling sparklines, one per network.
-  var timeSeries = null;
-  var BARS = "▁▂▃▄▅▆▇█";
-  function timeArt() {
-    var N = 22;
-    if (!timeSeries) {
-      timeSeries = [
-        { name: "Bureau-5G", base: 6, cls: "b", v: [] },
-        { name: "Atelier  ", base: 3.6, cls: "g", v: [] },
-        { name: "Invités  ", base: 1.6, cls: "y", v: [] }
-      ];
-      for (var i = 0; i < N; i++) timeSeries.forEach(stepSeries);
-    }
-    var lines = timeSeries.map(function (s) {
-      return '<span class="dim">' + esc(s.name) + "</span> " + '<span class="' + s.cls + '">' +
-        s.v.map(function (x) { return BARS.charAt(Math.max(0, Math.min(7, Math.round(x)))); }).join("") + "</span>";
-    });
-    lines.push('<span class="dim">          -90 dBm ·········· -30 dBm</span>');
-    return lines.join("\n");
-  }
-  function stepSeries(s) {
-    var drop = s.name.indexOf("Atelier") === 0 && Math.random() < 0.08 ? -2.6 : 0; // an occasional drop-out
+  var LEVEL_CHARS = "_.,-~*'^";
+  var series = [
+    { name: "Maison-5G ", base: 6, cls: "b", v: [] },
+    { name: "Maison    ", base: 3.6, cls: "g", v: [] },
+    { name: "Voisin_2.4", base: 1.6, cls: "y", v: [] }
+  ];
+  function stepSeries(s, i) {
+    var drop = i === 1 && Math.random() < 0.08 ? -2.6 : 0; // an occasional drop-out
     s.v.push(s.base + (Math.random() - 0.5) * 1.1 + drop);
     if (s.v.length > 22) s.v.shift();
   }
-
-  function renderArts() {
-    var c = document.getElementById("art-channels"); if (c) c.innerHTML = channelArt();
-    var h = document.getElementById("art-heat"); if (h) h.innerHTML = heatArt();
-    var t = document.getElementById("art-time"); if (t) t.innerHTML = timeArt();
+  for (var n = 0; n < 22; n++) series.forEach(stepSeries);
+  function timeArt() {
+    var lines = series.map(function (s) {
+      return '<span class="dim">' + esc(s.name) + '</span> <span class="' + s.cls + '">' +
+        s.v.map(function (x) { return LEVEL_CHARS.charAt(Math.max(0, Math.min(7, Math.round(x)))); }).join("") + "</span>";
+    });
+    lines.push('<span class="dim">           -90 dBm .......... -30 dBm</span>');
+    return lines.join("\n");
   }
 
-  (function animateTime() {
-    var el = document.getElementById("art-time");
-    if (!el || reduceMotion) return;
+  function setupArts() {
+    var c = document.getElementById("art-channels"); if (c) c.innerHTML = channelArt();
+    var h = document.getElementById("art-heat"); if (h) h.innerHTML = heatArt();
+    var t = document.getElementById("art-time");
+    if (!t) return;
+    t.innerHTML = timeArt();
+    if (reduceMotion) return;
     var shown = false;
-    if ("IntersectionObserver" in window) new IntersectionObserver(function (e) { shown = e[0].isIntersecting; }).observe(el);
+    if ("IntersectionObserver" in window) new IntersectionObserver(function (e) { shown = e[0].isIntersecting; }).observe(t);
     setInterval(function () {
       if (!shown || document.hidden) return;
-      timeSeries.forEach(stepSeries);
-      el.innerHTML = timeArt();
+      series.forEach(stepSeries);
+      t.innerHTML = timeArt();
     }, 700);
-  })();
+  }
 
-  /* ───────────────────────── downloads ───────────────────────── */
+  /* ───────────────────────── home: stats & downloads ───────────────────────── */
 
   function detectOs() {
     var ua = navigator.userAgent || "";
@@ -467,146 +537,243 @@
   function sizeText(bytes) {
     if (!bytes) return "";
     var mb = bytes / 1048576;
-    return mb >= 1 ? (Math.round(mb * 10) / 10).toString().replace(".", lang === "fr" ? "," : ".") + " " + D().mb
-      : Math.round(bytes / 1024) + " " + D().kb;
+    if (mb >= 1) {
+      var v = Math.round(mb * 10) / 10;
+      try { v = v.toLocaleString(locale()); } catch (e) { /* keep */ }
+      return v + " " + T("mb");
+    }
+    return Math.round(bytes / 1024) + " " + T("kb");
   }
 
   // Same rules as the app's update checker (shared/.../core/update/Releases.kt).
   function classify(assets) {
     var out = { android: [], windows: [], macos: [], linux: [] };
-    assets.forEach(function (a) {
+    (assets || []).forEach(function (a) {
       var n = a.name.toLowerCase();
       var f = { name: a.name, url: a.browser_download_url, size: a.size };
-      if (n.endsWith(".apk")) {
+      if (/\.apk$/.test(n)) {
         if (n.indexOf("debug") >= 0) return;
         var abi = ["arm64-v8a", "armeabi-v7a", "x86_64", "x86", "universal"].filter(function (x) { return n.indexOf(x) >= 0; })[0];
-        f.label = abi === "universal" || !abi ? D().universal : abi;
-        f.rank = abi === "universal" || !abi ? 0 : abi === "arm64-v8a" ? 1 : 2;
-        if (n.indexOf("unsigned") >= 0) f.rank += 10;
+        f.label = !abi || abi === "universal" ? T("universal") : abi;
+        f.rank = (!abi || abi === "universal" ? 0 : abi === "arm64-v8a" ? 1 : 2) + (n.indexOf("unsigned") >= 0 ? 10 : 0);
         out.android.push(f);
-      } else if (n.endsWith(".exe")) { f.label = D().installer + " .exe"; f.rank = 0; out.windows.push(f); }
-      else if (n.endsWith(".msi")) { f.label = D().installer + " .msi"; f.rank = 1; out.windows.push(f); }
-      else if (n.endsWith(".dmg")) { f.label = "disk image .dmg"; f.rank = 0; out.macos.push(f); }
-      else if (n.endsWith(".deb")) { f.label = D().pkg + " .deb (Debian, Ubuntu)"; f.rank = 0; out.linux.push(f); }
-      else if (n.endsWith(".rpm")) { f.label = D().pkg + " .rpm (Fedora, openSUSE)"; f.rank = 1; out.linux.push(f); }
-      else if (n.endsWith(".appimage")) { f.label = "AppImage"; f.rank = 2; out.linux.push(f); }
+      } else if (/\.exe$/.test(n)) { f.label = T("installer") + " .exe"; f.rank = 0; out.windows.push(f); }
+      else if (/\.msi$/.test(n)) { f.label = T("installer") + " .msi"; f.rank = 1; out.windows.push(f); }
+      else if (/\.dmg$/.test(n)) { f.label = T("diskImage") + " .dmg"; f.rank = 0; out.macos.push(f); }
+      else if (/\.deb$/.test(n)) { f.label = T("pkg") + " .deb (Debian, Ubuntu)"; f.rank = 0; out.linux.push(f); }
+      else if (/\.rpm$/.test(n)) { f.label = T("pkg") + " .rpm (Fedora, openSUSE)"; f.rank = 1; out.linux.push(f); }
+      else if (/\.appimage$/.test(n)) { f.label = "AppImage"; f.rank = 2; out.linux.push(f); }
     });
     Object.keys(out).forEach(function (k) { out[k].sort(function (a, b) { return a.rank - b.rank; }); });
     return out;
   }
 
-  function cmpVersion(a, b) {
-    function parts(v) {
-      v = v.replace(/^v/i, "").split("+")[0];
-      var core = v.split("-")[0].split(".").map(function (x) { return parseInt(x, 10) || 0; });
-      return { core: core, pre: v.indexOf("-") >= 0 ? v.slice(v.indexOf("-") + 1) : "" };
-    }
-    var pa = parts(a), pb = parts(b);
-    for (var i = 0; i < Math.max(pa.core.length, pb.core.length); i++) {
-      var d = (pa.core[i] || 0) - (pb.core[i] || 0);
-      if (d) return d;
-    }
-    if (pa.pre === pb.pre) return 0;
-    if (!pa.pre) return 1;
-    if (!pb.pre) return -1;
-    return pa.pre < pb.pre ? -1 : 1;
+  function countUp(el, value) {
+    if (reduceMotion) { el.textContent = number(value); return; }
+    var start = performance.now(), duration = 900;
+    (function frame(now) {
+      var k = Math.min(1, (now - start) / duration);
+      el.textContent = number(Math.round(value * (1 - Math.pow(1 - k, 3))));
+      if (k < 1) requestAnimationFrame(frame);
+    })(start);
   }
 
-  var release; // undefined = loading, null = none published, false = error
+  var homeData; // undefined = loading, false = failed, else { releases, stars }
 
-  function loadRelease() {
-    var cached = sessionStorage.getItem("release");
-    if (cached) {
-      try {
-        var c = JSON.parse(cached);
-        if (Date.now() - c.at < 10 * 60 * 1000) { release = c.r; renderDownloads(); return; }
-      } catch (e) { /* ignore */ }
-    }
-    fetch(API, { headers: { Accept: "application/vnd.github+json" } })
-      .then(function (r) {
-        if (r.status === 404) return [];
-        if (!r.ok) throw new Error(r.status);
-        return r.json();
-      })
-      .then(function (list) {
-        var usable = list.filter(function (r) { return !r.draft && r.tag_name; });
-        var stable = usable.filter(function (r) { return !r.prerelease; });
-        var pool = stable.length ? stable : usable;
-        pool.sort(function (a, b) { return cmpVersion(b.tag_name, a.tag_name); });
-        var r = pool[0];
-        release = r ? {
-          version: r.tag_name.replace(/^v/i, ""),
-          date: (r.published_at || "").slice(0, 10),
-          url: r.html_url,
-          pre: !!r.prerelease,
-          assets: (r.assets || []).map(function (a) { return { name: a.name, browser_download_url: a.browser_download_url, size: a.size }; })
-        } : null;
-        sessionStorage.setItem("release", JSON.stringify({ at: Date.now(), r: release }));
-        renderDownloads();
-      })
-      .catch(function () { release = false; renderDownloads(); });
+  function setupHome() {
+    setupField();
+    setupArts();
+    revealLogo();
+    renderers.push(renderDownloads, function () { renderStats(false); });
+    Promise.all([loadReleases(), getJson(API).catch(function () { return null; })])
+      .then(function (r) { homeData = { releases: r[0], stars: r[1] ? r[1].stargazers_count : null }; })
+      .catch(function () { homeData = false; })
+      .then(function () { renderDownloads(); renderStats(true); });
   }
 
-  function formatDate(iso) {
-    if (!iso) return "";
-    try {
-      return new Date(iso + "T12:00:00Z").toLocaleDateString(lang === "fr" ? "fr-FR" : "en-GB", { day: "numeric", month: "long", year: "numeric" });
-    } catch (e) { return iso; }
+  function renderStats(animate) {
+    var stars = document.getElementById("stat-stars");
+    if (!stars || homeData === undefined) return;
+    var version = document.getElementById("stat-version");
+    var downloads = document.getElementById("stat-downloads");
+    if (!homeData) { stars.textContent = version.textContent = downloads.textContent = "—"; return; }
+    var latest = newestStable(homeData.releases);
+    var total = totalDownloads(homeData.releases);
+    version.textContent = latest ? "v" + latest.tag_name.replace(/^v/i, "") : "—";
+    if (animate) {
+      if (homeData.stars != null) countUp(stars, homeData.stars); else stars.textContent = "—";
+      countUp(downloads, total);
+    } else {
+      stars.textContent = homeData.stars != null ? number(homeData.stars) : "—";
+      downloads.textContent = number(total);
+    }
   }
 
   function renderDownloads() {
     var status = document.getElementById("dl-status");
+    if (!status) return;
     var osEl = document.getElementById("dl-os");
     var primary = document.getElementById("dl-primary");
     var meta = document.getElementById("dl-meta");
-    if (!status) return;
-
-    osEl.textContent = os === "ios" ? D().ios : OS_NAMES[os] || D().unknown;
+    osEl.textContent = os === "ios" ? T("ios") : OS_NAMES[os] || T("unknown");
     document.querySelectorAll(".platform").forEach(function (el) {
       el.classList.toggle("is-current", el.getAttribute("data-os") === os);
     });
-    if (release === undefined) return; // still loading: keep the HTML defaults
+    if (homeData === undefined) return; // still loading: keep the HTML defaults
 
     var lists = document.querySelectorAll("[data-files]");
-    if (release === null || release === false) {
-      status.textContent = release === null ? D().none : D().failed;
-      meta.textContent = release === null ? D().noneBody : D().failedBody;
-      primary.textContent = D().follow;
-      primary.href = release === null ? "https://github.com/" + REPO : RELEASES;
+    var release = homeData ? newestStable(homeData.releases) : null;
+    if (!release) {
+      var none = homeData !== false;
+      status.textContent = none ? T("none") : T("failed");
+      meta.textContent = none ? T("noneBody") : T("failedBody");
+      primary.textContent = T("follow");
+      primary.href = none ? "https://github.com/" + REPO : RELEASES_PAGE;
       lists.forEach(function (ul) {
-        ul.innerHTML = release === null
-          ? '<li class="dim">' + esc(D().soon) + '</li><li><a href="' + BUILDING + '" rel="noopener">' + esc(D().build) + "</a></li>"
-          : '<li><a href="' + RELEASES + '" rel="noopener">github releases</a></li>';
+        ul.innerHTML = none
+          ? '<li class="dim">' + esc(T("soon")) + '</li><li><a href="' + BUILDING_DOC + '" rel="noopener">' + esc(T("build")) + "</a></li>"
+          : '<li><a href="' + RELEASES_PAGE + '" rel="noopener">github releases</a></li>';
       });
       return;
     }
-
     var files = classify(release.assets);
-    status.textContent = D().latest(release.version, release.pre ? D().beta : "");
-    meta.textContent = release.date ? D().published(formatDate(release.date)) : "";
+    status.textContent = T("latest")(release.tag_name.replace(/^v/i, ""), release.prerelease ? T("beta") : "");
+    meta.textContent = release.published_at ? T("published")(formatDate(release.published_at)) : "";
     var mine = files[os] && files[os][0];
     if (mine) {
-      var kind = "." + mine.name.split(".").pop().toLowerCase();
-      primary.textContent = D().downloadFor(OS_NAMES[os], kind, sizeText(mine.size));
+      primary.textContent = T("downloadFor")(OS_NAMES[os], "." + mine.name.split(".").pop().toLowerCase(), sizeText(mine.size));
       primary.href = mine.url;
     } else {
-      primary.textContent = lang === "en" ? EN.dlAll : FR.dlAll;
-      primary.href = release.url || RELEASES;
+      primary.textContent = T("dlAll");
+      primary.href = "releases.html";
     }
     lists.forEach(function (ul) {
       var fs = files[ul.getAttribute("data-files")];
       ul.innerHTML = fs.length ? fs.map(function (f) {
-        return '<li><a href="' + f.url + '" rel="noopener">' + esc(f.label) + '</a> <span class="size">' + esc(sizeText(f.size)) + "</span></li>";
-      }).join("") : '<li class="dim">' + esc(D().noFile) + "</li>";
+        return '<li><a href="' + esc(f.url) + '" rel="noopener">' + esc(f.label) + '</a> <span class="size">' + esc(sizeText(f.size)) + "</span></li>";
+      }).join("") : '<li class="dim">' + esc(T("noFile")) + "</li>";
     });
+  }
+
+  /* ───────────────────────── releases page ───────────────────────── */
+
+  // Minimal Markdown for release notes: headings, lists, paragraphs, bold, code, links.
+  function markdown(md) {
+    function inline(s) {
+      return esc(s)
+        .replace(/`([^`]+)`/g, "<code>$1</code>")
+        .replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>")
+        .replace(/\[([^\]]+)\]\((https?:\/\/[^)\s"]+)\)/g, '<a href="$2" rel="noopener">$1</a>');
+    }
+    var html = "", inList = false, para = [];
+    function flushPara() { if (para.length) { html += "<p>" + inline(para.join(" ")) + "</p>"; para = []; } }
+    function closeList() { if (inList) { html += "</ul>"; inList = false; } }
+    String(md || "").replace(/\r/g, "").split("\n").forEach(function (line) {
+      var t = line.trim();
+      var h = /^#{1,6}\s+(.*)$/.exec(t);
+      var li = /^[-*+]\s+(.*)$/.exec(t);
+      if (!t) { flushPara(); closeList(); }
+      else if (h) { flushPara(); closeList(); html += "<h4>" + inline(h[1]) + "</h4>"; }
+      else if (li) { flushPara(); if (!inList) { html += "<ul>"; inList = true; } html += "<li>" + inline(li[1]) + "</li>"; }
+      else { closeList(); para.push(t); }
+    });
+    flushPara(); closeList();
+    return html;
+  }
+
+  // A Wi-Fi symbol whose arcs have faded out: no release yet.
+  var EMPTY_ART =
+    " .-~~~~~~~~~-.\n" +
+    "'   .-~~~-.   '\n" +
+    "   '   .   '\n" +
+    "       ·\n";
+
+  function setupReleases() {
+    var list = document.getElementById("list");
+    var summary = document.getElementById("summary");
+    var data; // undefined = loading, false = failed
+    function render() {
+      if (data === undefined) return;
+      if (data === false) { summary.textContent = ""; list.innerHTML = '<p class="dim">' + esc(T("relFailed")) + "</p>"; return; }
+      if (!data.length) {
+        summary.textContent = "";
+        list.innerHTML = '<div class="empty"><pre class="dim" lang="en">' + esc(EMPTY_ART) + "</pre><p><b>" + esc(T("relNone")) + "</b></p><p>" +
+          esc(T("relNoneBody")) + '</p><p><a class="btn" href="commits.html">' + esc(T("navCommits")) + "</a></p></div>";
+        return;
+      }
+      summary.textContent = T("relSummary")(data.length, totalDownloads(data));
+      var latest = newestStable(data);
+      list.innerHTML = data.map(function (r) {
+        var count = totalDownloads([r]);
+        var badges = (r === latest ? '<span class="badge latest">' + esc(T("relLatest")) + "</span>" : "") +
+          (r.prerelease ? '<span class="badge beta">' + esc(T("beta")) + "</span>" : "");
+        var files = (r.assets || []).map(function (a) {
+          return '<li><a href="' + esc(a.browser_download_url) + '" rel="noopener">' + esc(a.name) + '</a> <span class="size">' +
+            esc(sizeText(a.size)) + " · " + esc(T("relDownloads")(a.download_count || 0)) + "</span></li>";
+        }).join("");
+        return '<article class="frame release"><h2 class="frame-title">' + esc(r.tag_name) + badges + "</h2>" +
+          '<p class="release-meta">' + esc(formatDate(r.published_at)) + " · " + esc(T("relDownloads")(count)) +
+          ' · <a href="' + esc(r.html_url) + '" rel="noopener">github ↗</a></p>' +
+          '<div class="notes">' + (r.body ? markdown(r.body) : '<p class="dim">' + esc(T("relNoNotes")) + "</p>") + "</div>" +
+          (files ? '<h4 class="dim small">' + esc(T("relFiles")) + '</h4><ul class="files">' + files + "</ul>" : "") +
+          "</article>";
+      }).join("");
+    }
+    renderers.push(render);
+    loadReleases().then(function (r) { data = r; }).catch(function () { data = false; }).then(render);
+  }
+
+  /* ───────────────────────── commits page ───────────────────────── */
+
+  function setupCommits() {
+    var list = document.getElementById("list");
+    var more = document.getElementById("more");
+    var commits = [], pageNo = 1, done = false, failed = false, PER_PAGE = 30;
+
+    function render() {
+      if (failed && !commits.length) { list.innerHTML = '<p class="dim">' + esc(T("commitsFailed")) + "</p>"; more.hidden = true; return; }
+      var html = "", lastDay = "";
+      commits.forEach(function (c) {
+        var when = (c.commit.author && c.commit.author.date) || (c.commit.committer && c.commit.committer.date) || "";
+        var day = formatDate(when);
+        if (day !== lastDay) { html += '<h2 class="day">' + esc(day) + "</h2>"; lastDay = day; }
+        var first = (c.commit.message || "").split("\n")[0];
+        var m = /^([a-z]+)(\([^)]*\))?(!?):\s*(.*)$/i.exec(first);
+        var msg = m ? '<span class="type">' + esc(m[1] + (m[2] || "") + m[3]) + ":</span> " + esc(m[4]) : esc(first);
+        var author = (c.commit.author && c.commit.author.name) || (c.author && c.author.login) || "";
+        html += '<div class="commit"><a class="sha" href="' + esc(c.html_url) + '" rel="noopener">' + esc(c.sha.slice(0, 7)) + "</a>" +
+          '<span class="msg">' + msg + "</span>" +
+          '<span class="meta">' + esc(T("commitsBy")) + " " + esc(author) + " · " + esc(formatDate(when, true)) + "</span></div>";
+      });
+      if (done && commits.length) html += '<p class="dim small">— ' + esc(T("commitsEnd")) + " —</p>";
+      list.innerHTML = html;
+      more.hidden = done || failed;
+    }
+
+    function load() {
+      more.disabled = true;
+      getJson(API + "/commits?per_page=" + PER_PAGE + "&page=" + pageNo).then(function (batch) {
+        batch = batch || [];
+        commits = commits.concat(batch);
+        if (batch.length < PER_PAGE) done = true;
+        pageNo++;
+      }).catch(function () { failed = true; }).then(function () { more.disabled = false; render(); });
+    }
+
+    more.addEventListener("click", load);
+    renderers.push(render);
+    load();
   }
 
   /* ───────────────────────── start ───────────────────────── */
 
   readPalette();
+  setupLangSelect();
   applyLang();
-  renderArts();
-  var startField = function () { field.init(); };
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(startField); else startField();
-  loadRelease();
+  runLoader();
+  setupScrambles();
+  setupSpectrums();
+  if (page === "home") setupHome();
+  else if (page === "releases") setupReleases();
+  else if (page === "commits") setupCommits();
 })();

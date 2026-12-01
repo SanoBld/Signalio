@@ -9,6 +9,10 @@
 # Changelog
 
 ## [Unreleased]
+- Nouveaux outils : Latence (ping continu vers la box et vers Internet, gigue, pertes, note), Comparer (référence avant / après, écart de chaque réseau, export CSV), Journal de connexion (changements de borne, coupures, changements de canal, signal faible, export CSV).
+- Bureau : barre de titre refaite (logo, réseau connecté en direct, boutons natifs, pastilles sur macOS, barre atténuée quand la fenêtre n'a pas le focus), plein écran F11 / Échap avec barre qui réapparaît en haut, bords de redimensionnement seulement quand la fenêtre est flottante, agrandissement par le système pris en compte.
+- Site : pages Versions et Pushs, compteurs (favoris, dernière version, téléchargements), 7 langues dont l'arabe, dessins ASCII en lettres et chiffres.
+- Code : commentaires restants traduits en anglais.
 - Mises à jour : nouvelle page Réglages › Mises à jour (version installée, dernière version, notes, téléchargement du bon fichier pour Android, Windows, macOS, Linux deb/rpm), bandeau dans l'app, pastille sur l'onglet Réglages et notification système (Android, Windows/macOS/Linux) une fois par version. Recherche automatique au démarrage puis toutes les 12 h, option bêta, « ignorer cette version ».
 - Version unique : `appVersion` dans `gradle.properties` (ou le tag `v*` en CI) alimente l'app Android, le desktop et le vérificateur de mises à jour.
 - Mémoire : cache de tuiles de carte en LRU limité à 64 tuiles (~16 Mo au lieu de ~75 Mo) et vidé en arrière-plan / sur `onTrimMemory` ; base OUI en tableaux triés (~320 Ko au lieu de ~3,5 Mo) ; plan d'étage affiché plafonné à 4096 px ; desktop : réglages JVM pour petite empreinte (SerialGC, en-têtes compacts, restitution du tas) et libération à la réduction de la fenêtre. Mesuré : ~395 → ~296 Mo de mémoire privée au repos sur Windows.

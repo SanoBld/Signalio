@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="fr" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Signalio · versions</title>
+  <meta name="description" content="Signalio : analyseur Wi-Fi libre et gratuit pour Android, Windows, macOS et Linux. Réseaux, canaux, carte thermique, test de débit, latence.">
+  <meta name="theme-color" content="#0a0c0b">
+  <meta property="og:title" content="Signalio · analyseur Wi-Fi libre">
+  <meta property="og:description" content="Voir les réseaux Wi-Fi autour de vous, trouver le canal le plus calme, cartographier la couverture et mesurer le débit.">
+  <meta property="og:image" content="assets/img/logo-512.png">
+  <meta property="og:type" content="website">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/img/logo-32.png">
+  <link rel="apple-touch-icon" href="assets/img/logo-180.png">
+  <link rel="preload" href="assets/fonts/maple-mono-regular.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/css/style.css">
+  <script src="assets/js/boot.js"></script>
+</head>
+<body data-page="releases">
+  <div class="loader" id="loader" aria-hidden="true"><pre lang="en"><span class="bars" id="loader-bars">....</span>
+<span id="loader-text">chargement</span></pre></div>
+  <script>if (sessionStorage.getItem("seen")) document.getElementById("loader").remove();</script>
+  <a class="skip" href="#main" data-i18n="skip">aller au contenu</a>
+
+  <header class="top">
+    <div class="wrap top-row">
+      <a class="brand" href="index.html" aria-label="Signalio">
+        <img src="assets/img/logo-64.png" width="22" height="22" alt="">
+        <span>signalio</span>
+      </a>
+      <nav class="nav" aria-label="Navigation">
+        <a href="index.html#features" data-i18n="navFeatures">[fonctions]</a>
+        <a href="index.html#download" data-i18n="navDownload">[télécharger]</a>
+        <a href="releases.html" aria-current="page" data-i18n="navVersions">[versions]</a>
+        <a href="commits.html" data-i18n="navCommits">[pushs]</a>
+        <a href="https://github.com/SanoBld/Signalio" rel="noopener">[github ↗]</a>
+      </nav>
+      <div class="toggles">
+        <select class="lang-select" id="lang-select" aria-label="Language"></select>
+        <button class="btn-link" id="theme-toggle" type="button">[clair]</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" class="page wrap">
+    <h1 class="page-title"><span class="bars-mark" lang="en" aria-hidden="true"><i>.</i><i>:</i><i>|</i><i>#</i></span><span data-i18n="relTitle" data-scramble>versions</span></h1>
+    <p class="section-lead" data-i18n="relLead">Toutes les versions publiées de Signalio, avec leurs notes et leurs fichiers.</p>
+    <p class="summary" id="summary">…</p>
+    <div id="list" aria-live="polite"></div>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap">
+      <pre class="foot-rule" aria-hidden="true">────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────</pre>
+      <p>© 2026 Sano Bld · <span data-i18n="footLicense">logiciel libre GPL-3.0</span></p>
+      <nav class="foot-nav" aria-label="Footer">
+        <a href="releases.html" data-i18n="footReleases">[versions]</a>
+        <a href="commits.html" data-i18n="footCommits">[pushs]</a>
+        <a href="index.html#download" data-i18n="footDownload">[télécharger]</a>
+        <a href="https://github.com/SanoBld/Signalio/issues/new/choose" rel="noopener" data-i18n="footBug">[signaler un bug]</a>
+        <a href="https://github.com/SanoBld/Signalio/blob/main/LICENSE" rel="noopener" data-i18n="footLicenseLink">[licence]</a>
+        <a href="https://github.com/SanoBld/Signalio" rel="noopener">[github]</a>
+      </nav>
+      <p class="dim small" data-i18n="footCredits">Police Maple Mono (OFL) · logo ASCII en ANSI Shadow · données de l'API GitHub</p>
+    </div>
+  </footer>
+
+  <script src="assets/js/i18n.js" defer></script>
+  <script src="assets/js/main.js" defer></script>
+</body>
+</html>
