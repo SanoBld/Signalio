@@ -23,7 +23,7 @@ okhttp = "5.5.1"
 timber = "5.0.1"
 desugaring = "2.1.5"
 junit4 = "4.13.2"
-robolectric = "4.18"
+robolectric = "4.18.1"
 ktlintGradle = "14.2.0"
 
 [libraries]
