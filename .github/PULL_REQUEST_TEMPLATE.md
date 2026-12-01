@@ -1,7 +1,7 @@
-## Description
+## What changed
 
-## Tests
+## How it was tested
 
-- [ ] ktlint
+- [ ] `./gradlew ktlintCheck :shared:desktopTest`
 - [ ] Android
-- [ ] Desktop
+- [ ] Desktop (Windows / macOS / Linux)

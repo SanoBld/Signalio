@@ -1,6 +1,9 @@
 [Desktop Entry]
 Name=Signalio
+Comment=Free and open source Wi-Fi analyzer
+Comment[fr]=Analyseur Wi-Fi libre et gratuit
 Exec=Signalio
 Icon=signalio
 Type=Application
 Categories=Network;Utility;
+Keywords=wifi;wlan;network;signal;channel;

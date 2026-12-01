@@ -1,8 +1,15 @@
-name: Fonctionnalité
-description: Proposer une idée
+name: Feature request
+description: Suggest an idea for Signalio
 labels: [enhancement]
 body:
   - type: textarea
     id: what
-    attributes: {label: Idée}
+    attributes:
+      label: Idea
+      description: What would you like Signalio to do?
     validations: {required: true}
+  - type: textarea
+    id: why
+    attributes:
+      label: Why
+      description: The problem it solves or the situation where you need it.

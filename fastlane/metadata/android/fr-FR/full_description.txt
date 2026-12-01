@@ -1,1 +1,10 @@
-Signalio est un analyseur Wi-Fi moderne en Material 3 Expressive.
+Signalio est un analyseur Wi-Fi libre et gratuit.
+
+• Réseaux : force du signal, canal, largeur, bande 2,4 / 5 / 6 GHz, sécurité, fabricant et distance estimée, avec recherche, filtres et alerte de signal faible.
+• Canaux : graphes pour chaque bande, note de chaque canal, chevauchements et canaux autorisés dans votre pays.
+• Carte thermique : importez un plan, placez des mesures et voyez la couverture, ou utilisez un fond de carte en extérieur.
+• Débit et latence : débit descendant et montant, latence et gigue, et un ping continu vers la box et vers Internet.
+• Outils : comparaison avant / après, journal de connexion, exports PDF / CSV / JSON, sauvegarde et restauration.
+• Couleurs Material You, thèmes clair / sombre / noir, sept langues.
+
+Pas de compte, pas de publicité, pas de statistiques d'usage. Signalio est un logiciel libre sous licence GPL-3.0.

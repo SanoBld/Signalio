@@ -1,8 +1,33 @@
-name: Bug
-description: Signaler un bug
+name: Bug report
+description: Something does not work as expected
 labels: [bug]
 body:
   - type: textarea
     id: what
-    attributes: {label: Description}
+    attributes:
+      label: What happened?
+      description: What you did, what you expected and what happened instead.
     validations: {required: true}
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Platform
+      options: [Android, Windows, macOS, Linux]
+    validations: {required: true}
+  - type: input
+    id: version
+    attributes:
+      label: Signalio version
+      description: Settings › About.
+      placeholder: "0.1.0"
+    validations: {required: true}
+  - type: input
+    id: system
+    attributes:
+      label: Device and system version
+      placeholder: "Pixel 8, Android 16 / Windows 11 24H2 / Ubuntu 24.04"
+  - type: textarea
+    id: extra
+    attributes:
+      label: Screenshots or exports
+      description: Optional. Remove network names you do not want to share.

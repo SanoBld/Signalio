@@ -1,36 +1,72 @@
-## Unreleased
-
-- Settings: backup / restore (JSON), clear speed history.
-- Heatmap: floor plan import with real-scale calibration, zoom/pan, per-AP view from one survey, coverage view with threshold, stats, SVG / CSV (all APs) / project export.
-- Exports: UTC + epoch timestamps, UTF-8 BOM for CSV, speed history JSON, PDF no longer truncates lines and has page numbers.
-- Device page: adapter rows no longer squeezed by the info button.
-- macOS 14.4+: Wi-Fi scan fallback via `system_profiler` (the `airport` tool was removed by Apple).
-
 # Changelog
 
+All notable changes to Signalio are listed here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and versions follow
+[Semantic Versioning](https://semver.org/).
+
 ## [Unreleased]
-- Nouveaux outils : Latence (ping continu vers la box et vers Internet, gigue, pertes, note), Comparer (référence avant / après, écart de chaque réseau, export CSV), Journal de connexion (changements de borne, coupures, changements de canal, signal faible, export CSV).
-- Bureau : barre de titre refaite (logo, réseau connecté en direct, boutons natifs, pastilles sur macOS, barre atténuée quand la fenêtre n'a pas le focus), plein écran F11 / Échap avec barre qui réapparaît en haut, bords de redimensionnement seulement quand la fenêtre est flottante, agrandissement par le système pris en compte.
-- Site : pages Versions et Pushs, compteurs (favoris, dernière version, téléchargements), 7 langues dont l'arabe, dessins ASCII en lettres et chiffres.
-- Code : commentaires restants traduits en anglais.
-- Mises à jour : nouvelle page Réglages › Mises à jour (version installée, dernière version, notes, téléchargement du bon fichier pour Android, Windows, macOS, Linux deb/rpm), bandeau dans l'app, pastille sur l'onglet Réglages et notification système (Android, Windows/macOS/Linux) une fois par version. Recherche automatique au démarrage puis toutes les 12 h, option bêta, « ignorer cette version ».
-- Version unique : `appVersion` dans `gradle.properties` (ou le tag `v*` en CI) alimente l'app Android, le desktop et le vérificateur de mises à jour.
-- Mémoire : cache de tuiles de carte en LRU limité à 64 tuiles (~16 Mo au lieu de ~75 Mo) et vidé en arrière-plan / sur `onTrimMemory` ; base OUI en tableaux triés (~320 Ko au lieu de ~3,5 Mo) ; plan d'étage affiché plafonné à 4096 px ; desktop : réglages JVM pour petite empreinte (SerialGC, en-têtes compacts, restitution du tas) et libération à la réduction de la fenêtre. Mesuré : ~395 → ~296 Mo de mémoire privée au repos sur Windows.
-- Site web (GitHub Pages) dans `site/`.
-- Bureau : barre de titre intégrée au thème de l'app (suit couleur d'accent et mode clair/sombre), couleurs du système (Windows, macOS, GNOME, KDE) lues au démarrage et au retour de focus, onglets de la rail latérale centrés verticalement.
-- Réglages › Analyse : fréquence d'actualisation de « Instantané » à 5 min (puces + curseur), pause automatique quand l'app est réduite ou en arrière-plan.
-- Petits « i » avec le détail technique (signal, canal, largeur, sécurité, fréquence d'actualisation…) pour garder les écrans lisibles.
-- Économie de batterie : vagues des barres de signal statiques (plus de redessin à chaque image), commandes système lancées hors du thread appelant, plancher de 250 ms entre deux analyses.
-- Canaux autorisés par pays (porté de WiFiAnalyzer) : nouvelle vue « Pays » dans Canaux (2,4 / 5 / 6 GHz par largeur de canal) et réglage du pays dans Analyse.
-- Nouveau logo dans le style Google Workspace (trois bandes bleu / vert / jaune en aplats dégradés, sans ombre) ; icônes Android, desktop (PNG, ICO, ICNS) et fastlane régénérées par `scripts/generate-icons.py`.
-- Réglages › Mon appareil : fabricant, modèle, système, processeur, carte graphique, RAM, stockage, écran, batterie, capacités Wi-Fi (Android), et toutes les cartes réseau (Ethernet, Wi-Fi…) avec état, débit de liaison, MAC, adresses IP et pilote. Boutons Actualiser et Copier/Partager.
-- Bureau : modules `java.management` et `jdk.management` ajoutés au runtime empaqueté pour la lecture de la mémoire.
-- Design Material 3 Expressive : boutons et cartes qui se déforment à l'appui, sélecteurs en groupes de boutons connectés (Canaux, fond de carte, unités), chips en boutons à bascule, formes « cookie » sur les icônes.
-- Nouvelles icônes d'onglets : carte (Carte thermique) et compteur de vitesse (Débit).
-- Réglages refondus : accueil par catégories, page Apparence dédiée, pages Unités, Analyse, Débit, Données, À propos, page des licences open source.
-- Nouvelles options : réduire les animations, cartes réseau compactes, afficher le fabricant, historique des tests, fond de carte par défaut (mémorisé).
-- Écran Débit : jauge avec graduations et tête lumineuse, halo cookie animé, cartes Download/Upload en direct, note de qualité.
-- Licences : textes Apache-2.0 et Google Sans Flex (OFL) ajoutés, lien WaveScope corrigé, mention GPL-3.0 pour le travail dérivé de Metrolist.
-- À vérifier : les conditions d'Esri pour l'imagerie satellite avant une large distribution.
-- Scanners Android/Windows/Linux/macOS, écran Réseaux, analyse de canaux.
-- Squelette initial du projet.
+
+### Added
+- **Latency tool** (Speed tab): continuous ping to the router and to the Internet, with jitter, loss,
+  min / max and a grade. Falls back to timed TCP connections where the system `ping` is unavailable.
+- **Compare tool** (Networks tab): save a reference scan (averaged over 5 scans, kept across restarts),
+  then see each network's signal difference, new and missing networks; CSV export.
+- **Connection log** (Networks tab): connections, disconnections, roaming between access points, channel
+  changes and the signal crossing the alert threshold; CSV export.
+- **Updates**: Settings › Updates page (installed and latest version, release notes, download of the right
+  file for Android, Windows, macOS, Linux deb / rpm), in-app banner, badge on the Settings tab and a system
+  notification once per version. Checks at launch then every 12 hours; beta option; "skip this version".
+- Website on GitHub Pages (`site/`): features, downloads picked for the visitor's system, Releases and
+  Commits pages, stars / latest version / downloads counters, seven languages including Arabic, ASCII art
+  made of letters and digits.
+- Settings › My device: manufacturer, model, system, CPU, GPU, RAM, storage, display, battery, Wi-Fi
+  capabilities (Android) and every network adapter with state, link speed, MAC, IP addresses and driver.
+- Channels allowed per country (ported from WiFiAnalyzer): "Country" view in Channels and a country
+  setting in Scanning.
+- Heatmap: floor plan import with real-scale calibration, zoom / pan, per-access-point view from one
+  survey, coverage view with threshold, statistics, SVG / CSV / project export.
+- Settings: backup and restore (JSON), clear speed history.
+- Small "i" buttons with technical details (signal, channel, width, security, refresh rate…).
+- Options: reduce motion, compact network cards, show vendor, test history, default map background.
+- Speed screen: gauge with ticks and glowing head, live download / upload cards, quality grade.
+- Desktop: keyboard shortcuts (Ctrl+1…5, Ctrl+Tab), window snapping, rounded window corners.
+
+### Changed
+- **Desktop title bar** rebuilt: app logo, live connected network (name, signal bars, strength), native
+  buttons only (minimize, maximize / restore, close), traffic lights on macOS, dimmed when the window is
+  not focused. Fullscreen with F11 / Esc, the bar slides back in at the top edge. Resize borders only exist
+  while the window floats; a maximize done by the system is followed.
+- **Memory**: map tile cache is a 64-tile LRU (about 16 MB instead of up to 75 MB) and is emptied in the
+  background and on `onTrimMemory`; the OUI database uses sorted int arrays (about 320 KB instead of
+  3.5 MB); floor plans are displayed at 4096 px at most; desktop JVM tuned for a small footprint (Serial
+  GC, compact object headers, heap returned to the system, collection when minimized). Measured on
+  Windows at idle: private memory from about 395 MB to about 296 MB.
+- One version number: `appVersion` in `gradle.properties` (or the `v*` tag in CI) feeds Android, desktop
+  and the update checker.
+- Desktop: `run` and packaging use the JDK 25 toolchain instead of whatever `JAVA_HOME` points to.
+- Desktop title bar follows the accent colour and light / dark mode; system colours (Windows, macOS,
+  GNOME, KDE) are read at launch and when the window regains focus.
+- Scanning: "Instant" to 5 minutes refresh rate (chips and slider), automatic pause when the app is
+  minimized or in the background, 250 ms floor between two scans.
+- Battery: static signal-bar waves (no redraw on every frame), system commands run off the caller thread.
+- Material 3 Expressive design: shape-morphing buttons and cards, connected button groups, toggle chips,
+  "cookie" icon shapes; new logo and regenerated icons (`scripts/generate-icons.py`).
+- Settings reorganized into categories: Appearance, Units, Scanning, Speed, Data, My device, Updates,
+  About, open source licences.
+- Exports: UTC and epoch timestamps, UTF-8 BOM for CSV, speed history JSON, paginated PDF.
+- Code comments are now all in English.
+
+### Fixed
+- macOS 14.4 and later: Wi-Fi scan through `system_profiler` (Apple removed the `airport` tool).
+- Device page: adapter rows no longer squeezed by the info button.
+- Channel chart and time graph positions no longer overflow.
+- Licences: Apache-2.0 and Google Sans Flex (OFL) texts added, WaveScope link fixed, GPL-3.0 notice for
+  the work derived from Metrolist.
+
+### To check before a wide release
+- Esri's terms of use for the satellite imagery.
+
+## [0.1.0]
+- Initial project: scanners for Android, Windows, Linux and macOS, Networks screen, channel analysis.
+
+[Unreleased]: https://github.com/SanoBld/Signalio/commits/main
