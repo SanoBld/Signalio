@@ -119,6 +119,18 @@ class AppSettings(val store: KeyValueStore = MemoryStore()) {
     val speedDuration = intPref("speed_duration", 8)
     val customDownloadUrl = stringPref("custom_download_url", "")
     val customUploadUrl = stringPref("custom_upload_url", "")
+    /** Look for a new Signalio release at launch (then twice a day while the app stays open). */
+    val updateAutoCheck = boolPref("update_auto_check", true)
+    /** Also offer pre-releases (beta builds). */
+    val updatePrereleases = boolPref("update_prereleases", false)
+    /** Show a system notification (Android notification, desktop toast) when a new version is found. */
+    val updateNotify = boolPref("update_notify", true)
+    /** Version the user chose to skip: no banner or notification for it. */
+    val updateSkipped = stringPref("update_skipped", "")
+    /** Last version a system notification was shown for, so each release notifies once. */
+    val updateNotified = stringPref("update_notified", "")
+    /** Epoch millis of the last successful check. */
+    val updateLastCheck = Pref(store, "update_last_check", 0L, { it.toLongOrNull() }, { it.toString() })
     val favorites = Pref<Set<String>>(
         store, "favorites", emptySet(),
         { runCatching { Json.decodeFromString<Set<String>>(it) }.getOrNull() },
@@ -163,6 +175,7 @@ class AppSettings(val store: KeyValueStore = MemoryStore()) {
         "unit_signal", "unit_distance", "unit_speed", "scan_interval", "show_hidden", "history_size", "default_band",
         "reduce_motion", "network_sort", "alert_enabled", "alert_threshold", "compact_cards", "show_vendor",
         "save_speed_history", "pause_in_background", "map_style", "speed_server", "speed_duration", "custom_download_url", "custom_upload_url",
+        "update_auto_check", "update_prereleases", "update_notify",
         "favorites", "speed_history",
     )
 
@@ -177,6 +190,7 @@ class AppSettings(val store: KeyValueStore = MemoryStore()) {
         showVendor.load("show_vendor"); saveSpeedHistory.load("save_speed_history"); mapStyle.load("map_style")
         speedServer.load("speed_server"); speedDuration.load("speed_duration")
         customDownloadUrl.load("custom_download_url"); customUploadUrl.load("custom_upload_url")
+        updateAutoCheck.load("update_auto_check"); updatePrereleases.load("update_prereleases"); updateNotify.load("update_notify")
         favorites.load("favorites"); speedHistory.load("speed_history")
     }
 
@@ -186,5 +200,6 @@ class AppSettings(val store: KeyValueStore = MemoryStore()) {
         signalUnit.reset(); distanceUnit.reset(); speedUnit.reset()
         scanIntervalSec.reset(); pauseInBackground.reset(); showHidden.reset(); historySize.reset(); defaultBand.reset(); countryCode.reset()
         speedServer.reset(); speedDuration.reset(); customDownloadUrl.reset(); customUploadUrl.reset()
+        updateAutoCheck.reset(); updatePrereleases.reset(); updateNotify.reset(); updateSkipped.reset()
     }
 }

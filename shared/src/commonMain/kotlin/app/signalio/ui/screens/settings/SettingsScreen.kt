@@ -51,6 +51,7 @@ import androidx.compose.material3.Slider
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -67,6 +68,9 @@ import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import app.signalio.core.model.WifiBand
+import app.signalio.core.util.APP_VERSION
+import app.signalio.core.update.UpdateState
+import app.signalio.ui.screens.updates.UpdatesPage
 import app.signalio.data.map.MapStyle
 import app.signalio.data.prefs.Accent
 import app.signalio.data.prefs.AppLanguage
@@ -118,17 +122,31 @@ import app.signalio.ui.theme.toKolor
 import com.materialkolor.material3.dynamicColorScheme
 import org.koin.compose.koinInject
 
-const val APP_VERSION = "0.1.0"
-
 private enum class Dlg { Server, ClearFavorites, ClearSpeed, Reset, Country, ImportOk, ImportFail }
 
 /** Settings pages. [rank] drives the slide direction: deeper pages slide in from the right. */
-private enum class Page(val rank: Int) { Appearance(1), Units(1), Scanning(1), Speed(1), Data(1), Device(1), About(1), Licenses(2) }
+private enum class Page(val rank: Int) { Appearance(1), Units(1), Scanning(1), Speed(1), Data(1), Device(1), Updates(1), About(1), Licenses(2) }
 
+/**
+ * @param openUpdates set by the update banner: opens Settings › Updates, then [onUpdatesOpened] is called.
+ */
 @Composable
-fun SettingsScreen(modifier: Modifier = Modifier, s: AppSettings = koinInject()) {
+fun SettingsScreen(
+    modifier: Modifier = Modifier,
+    s: AppSettings = koinInject(),
+    updates: UpdateState = koinInject(),
+    openUpdates: Boolean = false,
+    onUpdatesOpened: () -> Unit = {},
+) {
     val t = LocalStrings.current
-    var page by remember { mutableStateOf<Page?>(null) }
+    var page by remember { mutableStateOf<Page?>(if (openUpdates) Page.Updates else null) }
+    LaunchedEffect(openUpdates) {
+        if (openUpdates) {
+            page = Page.Updates
+            onUpdatesOpened()
+        }
+    }
+    val hasUpdate by updates.hasUpdate.collectAsState()
     var dlg by remember { mutableStateOf<Dlg?>(null) }
     val favs by s.favorites.state.collectAsState()
     val serverId by s.speedServer.state.collectAsState()
@@ -156,7 +174,7 @@ fun SettingsScreen(modifier: Modifier = Modifier, s: AppSettings = koinInject())
         label = "settingsPage",
     ) { p ->
         when (p) {
-            null -> SettingsHub(onOpen = { page = it })
+            null -> SettingsHub(hasUpdate, onOpen = { page = it })
             Page.Appearance -> PageScaffold(t.secAppearance, { page = null }) { AppearancePage(s) }
             Page.Units -> PageScaffold(t.secUnits, { page = null }) { UnitsPage(s) }
             Page.Scanning -> PageScaffold(t.secScanning, { page = null }) { ScanningPage(s) { dlg = Dlg.Country } }
@@ -168,6 +186,7 @@ fun SettingsScreen(modifier: Modifier = Modifier, s: AppSettings = koinInject())
                 onImported = { n -> importedCount = n; dlg = if (n >= 0) Dlg.ImportOk else Dlg.ImportFail },
             ) }
             Page.Device -> PageScaffold(t.secDevice, { page = null }) { DevicePage() }
+            Page.Updates -> PageScaffold(t.secUpdates, { page = null }) { UpdatesPage(updates, s) }
             Page.About -> PageScaffold(t.secAbout, { page = null }) {
                 AboutPage(onLicenses = { page = Page.Licenses }, onReset = { dlg = Dlg.Reset })
             }
@@ -238,7 +257,7 @@ private fun PageScaffold(title: String, onBack: () -> Unit, content: @Composable
 // ---------------------------------------------------------------- hub
 
 @Composable
-private fun SettingsHub(onOpen: (Page) -> Unit) {
+private fun SettingsHub(hasUpdate: Boolean, onOpen: (Page) -> Unit) {
     val t = LocalStrings.current
     val cs = MaterialTheme.colorScheme
     Column(
@@ -269,6 +288,10 @@ private fun SettingsHub(onOpen: (Page) -> Unit) {
                 SettingRow(t.secSpeed, t.catSpeedDesc, Res.drawable.ic_speed, onClick = { onOpen(Page.Speed) }, chevron = true),
                 SettingRow(t.secData, t.catDataDesc, Res.drawable.ic_star, onClick = { onOpen(Page.Data) }, chevron = true),
                 SettingRow(t.secDevice, t.catDeviceDesc, Res.drawable.ic_devices, onClick = { onOpen(Page.Device) }, chevron = true),
+                SettingRow(
+                    t.secUpdates, t.catUpdatesDesc, Res.drawable.ic_download,
+                    value = if (hasUpdate) "●" else null, onClick = { onOpen(Page.Updates) }, chevron = true,
+                ),
                 SettingRow(t.secAbout, t.catAboutDesc, Res.drawable.ic_info_outline, onClick = { onOpen(Page.About) }, chevron = true),
             ),
         )

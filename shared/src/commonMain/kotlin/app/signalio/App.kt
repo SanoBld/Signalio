@@ -22,6 +22,10 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import app.signalio.core.update.UpdateState
+import app.signalio.data.map.TileCache
+import app.signalio.ui.screens.updates.updateNotification
 import androidx.compose.ui.graphics.Color
 import app.signalio.core.util.UnitPrefs
 import app.signalio.data.prefs.AppLanguage
@@ -43,6 +47,8 @@ import org.koin.compose.koinInject
 fun App(
     settings: AppSettings = koinInject(),
     repo: ScanRepository = koinInject(),
+    updates: UpdateState = koinInject(),
+    tiles: TileCache = koinInject(),
     windowChrome: @Composable (content: @Composable () -> Unit) -> Unit = { it() },
 ) {
     val mode by settings.themeMode.state.collectAsState()
@@ -70,8 +76,13 @@ fun App(
         if (scanning) repo.start(interval * 1000L)
     }
     DisposableEffect(Unit) { onDispose { repo.stop() } }
+    // In the background (minimized window, app not visible) the map tiles are only memory: drop them.
+    LaunchedEffect(foreground) { if (!foreground) tiles.trim() }
     val units = remember(sUnit, dUnit, vUnit) { UnitPrefs(sUnit, dUnit, vUnit) }
     val strings = resolveStrings(lang)
+    // Update checks: at launch then every 12 h, a single small request each time.
+    val currentStrings by rememberUpdatedState(strings)
+    LaunchedEffect(Unit) { updates.runAutoChecks { r -> currentStrings.updateNotification(r) } }
     CompositionLocalProvider(LocalUnits provides units, LocalStrings provides strings) {
         SignalioTheme(dark, dynamic, black, Color(accent.argb), style, font, reduceMotion) { windowChrome {
             // Mirror the whole layout for right-to-left languages (the window chrome stays as is).

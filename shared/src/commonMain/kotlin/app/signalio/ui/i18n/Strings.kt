@@ -319,6 +319,38 @@ interface Strings {
     val secSpeed: String
     val secData: String
     val secAbout: String
+    // Updates
+    val secUpdates: String
+    val catUpdatesDesc: String
+    val updInstalled: String
+    val updLatest: String
+    val updChecking: String
+    val updUpToDate: String
+    val updNoRelease: String
+    val updFailed: String
+    val updRateLimited: String
+    fun updAvailable(version: String): String
+    val updCheckNow: String
+    fun updDownload(platform: String): String
+    val updOpenReleases: String
+    val updSkip: String
+    val updSkipped: String
+    val updUnskip: String
+    val updLater: String
+    val updDetails: String
+    val updNotes: String
+    val updNoAsset: String
+    val updHowToAndroid: String
+    val updHowToDesktop: String
+    val updAuto: String
+    val updAutoDesc: String
+    val updPrerelease: String
+    val updPrereleaseDesc: String
+    val updNotify: String
+    val updNotifyDesc: String
+    fun updLastCheck(time: String): String
+    val updNotifText: String
+    val updPrereleaseTag: String
     val back: String
     val catAppearanceDesc: String
     val catUnitsDesc: String
@@ -770,6 +802,37 @@ object EnStrings : Strings {
     override val secSpeed = "Speed test"
     override val secData = "Data"
     override val secAbout = "About"
+    override val secUpdates = "Updates"
+    override val catUpdatesDesc = "New versions, notifications"
+    override val updInstalled = "Installed version"
+    override val updLatest = "Latest version"
+    override val updChecking = "Checking for updates…"
+    override val updUpToDate = "Signalio is up to date"
+    override val updNoRelease = "No version has been published yet"
+    override val updFailed = "Could not reach GitHub. Check your connection and try again."
+    override val updRateLimited = "GitHub is limiting requests from this network. Try again in an hour."
+    override fun updAvailable(version: String) = "Signalio $version is available"
+    override val updCheckNow = "Check now"
+    override fun updDownload(platform: String) = "Download for $platform"
+    override val updOpenReleases = "See all versions"
+    override val updSkip = "Skip this version"
+    override val updSkipped = "You skipped this version: no banner or notification for it."
+    override val updUnskip = "Show it again"
+    override val updLater = "Later"
+    override val updDetails = "Details"
+    override val updNotes = "What's new"
+    override val updNoAsset = "No installer for this system in this release: open the release page."
+    override val updHowToAndroid = "The APK downloads in your browser. Install it over the current app: your settings and history are kept."
+    override val updHowToDesktop = "Run the installer: it replaces the current version and keeps your settings."
+    override val updAuto = "Check automatically"
+    override val updAutoDesc = "At launch, then every 12 hours. One small request to GitHub, nothing in the background."
+    override val updPrerelease = "Beta versions"
+    override val updPrereleaseDesc = "Also offer pre-releases"
+    override val updNotify = "System notification"
+    override val updNotifyDesc = "Notify once per new version, even when the app is in the background"
+    override fun updLastCheck(time: String) = "Last check: $time"
+    override val updNotifText = "Click to download the update."
+    override val updPrereleaseTag = "Beta"
     override val back = "Back"
     override val catAppearanceDesc = "Theme, colors, font, language, motion"
     override val catUnitsDesc = "Signal, distance and speed units"
@@ -1241,6 +1304,37 @@ object FrStrings : Strings {
     override val secSpeed = "Test de débit"
     override val secData = "Données"
     override val secAbout = "À propos"
+    override val secUpdates = "Mises à jour"
+    override val catUpdatesDesc = "Nouvelles versions, notifications"
+    override val updInstalled = "Version installée"
+    override val updLatest = "Dernière version"
+    override val updChecking = "Recherche de mises à jour…"
+    override val updUpToDate = "Signalio est à jour"
+    override val updNoRelease = "Aucune version publiée pour le moment"
+    override val updFailed = "Impossible de joindre GitHub. Vérifiez la connexion puis réessayez."
+    override val updRateLimited = "GitHub limite les requêtes depuis ce réseau. Réessayez dans une heure."
+    override fun updAvailable(version: String) = "Signalio $version est disponible"
+    override val updCheckNow = "Rechercher maintenant"
+    override fun updDownload(platform: String) = "Télécharger pour $platform"
+    override val updOpenReleases = "Voir toutes les versions"
+    override val updSkip = "Ignorer cette version"
+    override val updSkipped = "Version ignorée : plus de bandeau ni de notification pour elle."
+    override val updUnskip = "La réafficher"
+    override val updLater = "Plus tard"
+    override val updDetails = "Détails"
+    override val updNotes = "Nouveautés"
+    override val updNoAsset = "Pas d'installateur pour ce système dans cette version : ouvrez la page de la version."
+    override val updHowToAndroid = "L'APK se télécharge dans le navigateur. Installez-le par-dessus l'app actuelle : réglages et historique sont conservés."
+    override val updHowToDesktop = "Lancez l'installateur : il remplace la version actuelle et garde vos réglages."
+    override val updAuto = "Recherche automatique"
+    override val updAutoDesc = "Au démarrage puis toutes les 12 h. Une seule petite requête à GitHub, rien en arrière-plan."
+    override val updPrerelease = "Versions bêta"
+    override val updPrereleaseDesc = "Proposer aussi les pré-versions"
+    override val updNotify = "Notification système"
+    override val updNotifyDesc = "Prévenir une fois par nouvelle version, même app en arrière-plan"
+    override fun updLastCheck(time: String) = "Dernière vérification : $time"
+    override val updNotifText = "Cliquez pour télécharger la mise à jour."
+    override val updPrereleaseTag = "Bêta"
     override val back = "Retour"
     override val catAppearanceDesc = "Thème, couleurs, police, langue, animations"
     override val catUnitsDesc = "Unités de signal, distance et débit"

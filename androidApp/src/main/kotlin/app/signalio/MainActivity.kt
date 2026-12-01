@@ -20,11 +20,13 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+import app.signalio.data.map.TileCache
 import app.signalio.data.repository.ScanRepository
 import org.koin.android.ext.android.inject
 
 class MainActivity : ComponentActivity() {
     private val scanRepo: ScanRepository by inject()
+    private val tiles: TileCache by inject()
     private val permissions = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -33,7 +35,10 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         val perms = buildList {
             add(Manifest.permission.ACCESS_FINE_LOCATION)
-            if (Build.VERSION.SDK_INT >= 33) add(Manifest.permission.NEARBY_WIFI_DEVICES)
+            if (Build.VERSION.SDK_INT >= 33) {
+                add(Manifest.permission.NEARBY_WIFI_DEVICES)
+                add(Manifest.permission.POST_NOTIFICATIONS) // update notifications
+            }
         }
         permissions.launch(perms.toTypedArray())
         setContent { App() }
@@ -48,5 +53,12 @@ class MainActivity : ComponentActivity() {
     override fun onStop() {
         scanRepo.setForeground(false)
         super.onStop()
+    }
+
+    // The system asks for memory back (app in the background or device short of RAM): drop cached map tiles,
+    // they are fetched again when the heatmap is shown.
+    override fun onTrimMemory(level: Int) {
+        super.onTrimMemory(level)
+        if (level >= android.content.ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN) tiles.trim()
     }
 }

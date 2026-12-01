@@ -14,6 +14,7 @@ package app.signalio.data.map
 
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import app.signalio.core.util.APP_VERSION
 import java.net.HttpURLConnection
 import java.net.URL
 
@@ -23,7 +24,7 @@ class HttpTileFetcher : TileFetcher {
             val c = URL(url).openConnection() as HttpURLConnection
             c.connectTimeout = 8_000
             c.readTimeout = 8_000
-            c.setRequestProperty("User-Agent", "Signalio/0.1 (https://github.com/SanoBld/Signalio)")
+            c.setRequestProperty("User-Agent", "Signalio/$APP_VERSION (https://github.com/SanoBld/Signalio)")
             if (c.responseCode in 200..299) c.inputStream.use { it.readBytes() } else null
         } catch (_: Exception) {
             null

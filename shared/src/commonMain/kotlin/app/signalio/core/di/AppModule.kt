@@ -41,4 +41,5 @@ val appModule = module {
     single { app.signalio.data.map.TileCache(get(), get()) }
     single { HeatmapState(get(), get(), get()) }
     single { SpeedTestState(get(), get(), get(), get()) }
+    single { app.signalio.core.update.UpdateState(get(), get()) }
 }

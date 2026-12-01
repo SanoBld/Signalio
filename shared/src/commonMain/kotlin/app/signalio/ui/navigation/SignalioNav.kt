@@ -41,6 +41,13 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Badge
+import androidx.compose.material3.BadgedBox
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.runtime.collectAsState
+import app.signalio.core.update.UpdateState
+import app.signalio.ui.screens.updates.UpdateBanner
+import org.koin.compose.koinInject
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.LargeTopAppBar
@@ -96,6 +103,10 @@ private val RailBreakpoint = 600.dp
 fun SignalioNav() {
     val strings = LocalStrings.current
     var tab by remember { mutableStateOf(Tab.Networks) }
+    val updates: UpdateState = koinInject()
+    val announced by updates.announced.collectAsState()
+    val hasUpdate by updates.hasUpdate.collectAsState()
+    var openUpdates by remember { mutableStateOf(false) }
     val reduce = LocalReduceMotion.current
     BoxWithConstraints(
         Modifier.fillMaxSize().onPreviewKeyEvent { e ->
@@ -129,7 +140,7 @@ fun SignalioNav() {
                                 NavigationRailItem(
                                     selected = t == tab,
                                     onClick = { tab = t },
-                                    icon = { NavIcon(t, t == tab) },
+                                    icon = { NavIcon(t, t == tab, badge = hasUpdate && t == Tab.Settings) },
                                     label = { Text(strings.tab(t)) },
                                     alwaysShowLabel = true,
                                 )
@@ -148,7 +159,7 @@ fun SignalioNav() {
                                 NavigationBarItem(
                                     selected = t == tab,
                                     onClick = { tab = t },
-                                    icon = { NavIcon(t, t == tab) },
+                                    icon = { NavIcon(t, t == tab, badge = hasUpdate && t == Tab.Settings) },
                                     label = { Text(strings.tab(t)) },
                                 )
                             }
@@ -156,27 +167,45 @@ fun SignalioNav() {
                     }
                 },
             ) { pad ->
-                BoxWithConstraints(Modifier.padding(pad).fillMaxSize()) {
-                    val wide = maxWidth >= 840.dp
-                    CompositionLocalProvider(LocalIsWide provides wide) {
-                        AnimatedContent(
-                            targetState = tab,
-                            transitionSpec = {
-                                if (reduce) EnterTransition.None togetherWith ExitTransition.None
-                                else (fadeIn(tween(260, delayMillis = 50)) + slideInVertically(tween(300)) { it / 18 }) togetherWith fadeOut(tween(110))
-                            },
-                            label = "tab",
-                            // Avoid animating the container size while screens swap.
-                            contentAlignment = Alignment.TopCenter,
-                        ) { t ->
-                            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
-                                Box(Modifier.widthIn(max = maxContentWidth(t)).fillMaxSize()) {
-                                    when (t) {
-                                        Tab.Networks -> NetworksScreen()
-                                        Tab.Channels -> ChannelsHubScreen()
-                                        Tab.Heatmap -> HeatmapScreen()
-                                        Tab.Speed -> SpeedtestScreen()
-                                        Tab.Settings -> SettingsScreen()
+                Column(Modifier.padding(pad).fillMaxSize()) {
+                    // In-app update notification, above every tab until dismissed.
+                    // Keeps the last release so the banner keeps its content while it animates out.
+                    val lastAnnounced = remember { arrayOfNulls<app.signalio.core.update.ReleaseInfo>(1) }
+                    if (announced != null) lastAnnounced[0] = announced
+                    val bannerRelease = announced ?: lastAnnounced[0]
+                    AnimatedVisibility(announced != null && tab != Tab.Settings) {
+                        bannerRelease?.let { r ->
+                            Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
+                                UpdateBanner(
+                                    r, updates,
+                                    onDetails = { tab = Tab.Settings; openUpdates = true },
+                                    modifier = Modifier.widthIn(max = 760.dp).padding(horizontal = 16.dp).padding(bottom = 8.dp),
+                                )
+                            }
+                        }
+                    }
+                    BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
+                        val wide = maxWidth >= 840.dp
+                        CompositionLocalProvider(LocalIsWide provides wide) {
+                            AnimatedContent(
+                                targetState = tab,
+                                transitionSpec = {
+                                    if (reduce) EnterTransition.None togetherWith ExitTransition.None
+                                    else (fadeIn(tween(260, delayMillis = 50)) + slideInVertically(tween(300)) { it / 18 }) togetherWith fadeOut(tween(110))
+                                },
+                                label = "tab",
+                                // Avoid animating the container size while screens swap.
+                                contentAlignment = Alignment.TopCenter,
+                            ) { t ->
+                                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+                                    Box(Modifier.widthIn(max = maxContentWidth(t)).fillMaxSize()) {
+                                        when (t) {
+                                            Tab.Networks -> NetworksScreen()
+                                            Tab.Channels -> ChannelsHubScreen()
+                                            Tab.Heatmap -> HeatmapScreen()
+                                            Tab.Speed -> SpeedtestScreen()
+                                            Tab.Settings -> SettingsScreen(openUpdates = openUpdates, onUpdatesOpened = { openUpdates = false })
+                                        }
                                     }
                                 }
                             }
@@ -190,13 +219,15 @@ fun SignalioNav() {
 
 /** Tab icon that pops with a spring when it becomes selected. */
 @Composable
-private fun NavIcon(t: Tab, selected: Boolean) {
+private fun NavIcon(t: Tab, selected: Boolean, badge: Boolean = false) {
     val scale by animateFloatAsState(
         if (selected) 1.18f else 1f,
         fastSpatial(),
         label = "navIcon",
     )
-    SIcon(t.icon, modifier = Modifier.graphicsLayer { scaleX = scale; scaleY = scale })
+    BadgedBox(badge = { if (badge) Badge() }) {
+        SIcon(t.icon, modifier = Modifier.graphicsLayer { scaleX = scale; scaleY = scale })
+    }
 }
 
 /** Compact, original header: tonal cookie badge with the tab icon, small brand label and a bold title. */
