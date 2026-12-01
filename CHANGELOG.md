@@ -6,6 +6,8 @@ All notable changes to Signalio are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-01
+
 ### Added
 - **Latency tool** (Speed tab): continuous ping to the router and to the Internet, with jitter, loss,
   min / max and a grade. Falls back to timed TCP connections where the system `ping` is unavailable.
@@ -69,4 +71,5 @@ All notable changes to Signalio are listed here. The format follows
 ## [0.1.0]
 - Initial project: scanners for Android, Windows, Linux and macOS, Networks screen, channel analysis.
 
-[Unreleased]: https://github.com/SanoBld/Signalio/commits/main
+[Unreleased]: https://github.com/SanoBld/Signalio/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/SanoBld/Signalio/releases/tag/v0.2.0
