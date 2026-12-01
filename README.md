@@ -114,9 +114,9 @@ See [docs/architecture.md](docs/architecture.md) for how the pieces fit together
 
 ## Releasing
 
-1. Optionally update `appVersion` in `gradle.properties` (CI takes the version from the tag anyway).
-2. Push a tag: `git tag v0.2.0 && git push --tags`.
-3. The Release workflow builds the APKs and the desktop installers and publishes them.
+1. Write the changes under `## [Unreleased]` in `CHANGELOG.md`; they become the release notes.
+2. Open Actions › Release › Run workflow and type the version, for example `0.1.0`.
+3. The workflow builds the signed APKs and the desktop installers, creates the tag and publishes the release.
 4. The website and the app (Settings › Updates) then offer the new version automatically.
 
 ## Website

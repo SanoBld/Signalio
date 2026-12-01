@@ -36,18 +36,13 @@ jobs:
           cat notes.md
       - uses: actions/upload-artifact@v4
         with: {name: release-notes, path: notes.md}
-  android:
+  build:
     needs: prepare
-    uses: ./.github/workflows/build-android.yml
-    with: {version: '${{ needs.prepare.outputs.version }}'}
-    secrets: inherit
-  desktop:
-    needs: prepare
-    uses: ./.github/workflows/build-desktop.yml
-    with: {version: '${{ needs.prepare.outputs.version }}'}
+    uses: ./.github/workflows/build.yml
+    with: {version: '${{ needs.prepare.outputs.version }}', release: true}
     secrets: inherit
   publish:
-    needs: [prepare, android, desktop]
+    needs: [prepare, build]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4

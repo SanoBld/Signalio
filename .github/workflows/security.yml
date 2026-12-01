@@ -1,7 +1,11 @@
-name: CodeQL
-on: workflow_dispatch
+name: Security
+# CodeQL analysis, once a week and on demand.
+on:
+  schedule: [{cron: '0 3 * * 1'}]
+  workflow_dispatch:
+
 jobs:
-  analyze:
+  codeql:
     runs-on: ubuntu-latest
     permissions: {security-events: write, contents: read}
     steps:

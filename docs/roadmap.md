@@ -3,7 +3,7 @@
 Ideas and planned work, roughly in order. Suggestions are welcome in the issues.
 
 ## Next
-- First public release (`v0.2.0`) with signed Android and desktop builds.
+- First public release (`v0.1.0`) with signed Android and desktop builds.
 - Translations of the latest screens (latency, comparison, connection log, updates) into Spanish,
   Portuguese, Chinese, Hindi and Arabic.
 - Screenshots for the website and the store listings.

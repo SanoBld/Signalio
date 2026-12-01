@@ -36,11 +36,13 @@ installer version is `1.0.<run number>` so that Windows upgrades and macOS (majo
 
 | Workflow | When | What |
 |---|---|---|
-| `ci.yml` | every push and pull request | ktlint, shared tests |
-| `test-build.yml` | every push and pull request | Android debug APK, desktop installers on Windows, macOS, Linux |
-| `release.yml` | `v*` tags | signed APKs and installers attached to a GitHub release |
-| `nightly.yml` | every night | Android and desktop builds |
+| `ci.yml` | every push and pull request | ktlint, tests, then a debug build of every platform through `build.yml`; dependency review on pull requests |
+| `build.yml` | called by the others | Android APKs and desktop installers (Windows, macOS, Linux) |
+| `release.yml` | manual run with a version, or a `v*` tag | signed build, then a GitHub release with the changelog as notes |
 | `pages.yml` | pushes touching `site/` | deploys the website to GitHub Pages |
+| `security.yml` | weekly, or manual | CodeQL analysis |
+
+To release, open Actions › Release › Run workflow and type the version (for example `0.2.0`).
 
 ## Previewing screens without a window
 
