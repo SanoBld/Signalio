@@ -12,10 +12,10 @@
  */
 package app.signalio.data.device
 
-/** Rubriques de la page « Mon appareil ». */
+/** Sections of the "My device" page. */
 enum class DeviceSectionKind { SYSTEM, PROCESSOR, GRAPHICS, MEMORY, STORAGE, DISPLAY, BATTERY, NETWORK }
 
-/** Libellés connus ; un [DeviceItem] peut aussi porter un nom libre (disque, carte réseau…). */
+/** Known labels; a [DeviceItem] can also carry a free-form name (disk, network adapter…). */
 enum class DeviceField {
     DEVICE, MANUFACTURER, MODEL, OS, OS_VERSION, ARCHITECTURE, KERNEL, HOSTNAME, SECURITY_PATCH, BOARD, BIOS,
     CPU, CORES, THREADS, MAX_FREQ, SOC,
@@ -30,7 +30,7 @@ data class DeviceItem(val field: DeviceField? = null, val name: String? = null, 
 
 data class DeviceSection(val kind: DeviceSectionKind, val items: List<DeviceItem>)
 
-/** Une carte réseau (Ethernet, Wi-Fi, autre) avec ses caractéristiques. */
+/** A network adapter (Ethernet, Wi-Fi, other) and its properties. */
 data class NetworkAdapter(
     val name: String,
     val description: String = "",
@@ -46,7 +46,7 @@ data class NetworkAdapter(
 enum class AdapterType { ETHERNET, WIFI, CELLULAR, BLUETOOTH, OTHER }
 
 data class DeviceInfo(val sections: List<DeviceSection>, val adapters: List<NetworkAdapter>) {
-    /** Résumé en texte brut, pour le bouton « Copier ». */
+    /** Plain-text summary, for the "Copy" button. */
     fun toPlainText(label: (DeviceSection) -> String, itemLabel: (DeviceItem) -> String, adapterType: (AdapterType) -> String, state: (Boolean) -> String): String =
         buildString {
             sections.filter { it.items.isNotEmpty() }.forEach { s ->
@@ -68,7 +68,7 @@ data class DeviceInfo(val sections: List<DeviceSection>, val adapters: List<Netw
         }.trim()
 }
 
-/** Collecte bloquante : à appeler depuis `Dispatchers.Default`/IO. Ne lève jamais d'exception. */
+/** Blocking collection: call it from `Dispatchers.Default` / IO. Never throws. */
 expect fun collectDeviceInfo(): DeviceInfo
 
 internal fun formatBytes(bytes: Long): String {
@@ -85,7 +85,7 @@ internal fun fmt1(v: Double): String {
 internal fun formatMbps(mbps: Long): String =
     if (mbps <= 0) "" else if (mbps >= 1000 && mbps % 1000 == 0L) "${mbps / 1000} Gbps" else if (mbps >= 1000) "${fmt1(mbps / 1000.0)} Gbps" else "$mbps Mbps"
 
-/** Nom commercial d'une norme 802.11 (ex. « ax » -> « Wi-Fi 6 (ax) »). */
+/** Marketing name of an 802.11 standard (e.g. "ax" -> "Wi-Fi 6 (ax)"). */
 internal fun wifiStandardName(tok: String): String? = when (tok.lowercase().removePrefix("802.11")) {
     "a", "b", "g" -> "802.11${tok.lowercase().removePrefix("802.11")}"
     "n" -> "Wi-Fi 4 (n)"

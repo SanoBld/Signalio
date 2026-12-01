@@ -47,7 +47,7 @@ import app.signalio.ui.components.SettingsGroup
 import app.signalio.ui.i18n.LocalStrings
 import org.koin.compose.koinInject
 
-/** Canaux Wi-Fi autorisés dans le pays choisi, par bande et par largeur (porté de WiFiAnalyzer). */
+/** Wi-Fi channels allowed in the chosen country, per band and width (ported from WiFiAnalyzer). */
 @Composable
 fun ChannelAvailableScreen(modifier: Modifier = Modifier, prefs: AppSettings = koinInject()) {
     val t = LocalStrings.current
@@ -77,7 +77,7 @@ fun ChannelAvailableScreen(modifier: Modifier = Modifier, prefs: AppSettings = k
     }
 }
 
-/** Liste de sélection du pays (utilisée par la vue Pays et par les réglages). */
+/** Country picker (used by the Country view and by the settings). */
 @Composable
 fun CountryPickerDialog(selected: String, onSelect: (String) -> Unit, onDismiss: () -> Unit) {
     val t = LocalStrings.current

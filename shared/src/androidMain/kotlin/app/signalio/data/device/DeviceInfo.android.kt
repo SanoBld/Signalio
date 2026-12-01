@@ -119,7 +119,7 @@ private fun battery(ctx: Context): DeviceSection = DeviceSection(
     },
 )
 
-/** Normes, bandes, fonctions Wi-Fi et cellulaire (support matériel + connexion en cours). */
+/** Wi-Fi and cellular standards, bands and features (hardware support + current connection). */
 @Suppress("DEPRECATION")
 private fun wifiCaps(ctx: Context): DeviceSection = DeviceSection(
     DeviceSectionKind.NETWORK,
@@ -138,7 +138,7 @@ private fun wifiCaps(ctx: Context): DeviceSection = DeviceSection(
             val bands = buildList { add("2.4 GHz"); if (wm.is5GHzBandSupported) add("5 GHz"); if (wm.is6GHzBandSupported) add("6 GHz") }
             add(DeviceItem(DeviceField.WIFI_BANDS, value = bands.joinToString(", ")))
         }
-        // connexion Wi-Fi en cours (norme réellement négociée, débit)
+        // current Wi-Fi connection (standard actually negotiated, link speed)
         if (wm != null) safe(Unit) {
             val ci = wm.connectionInfo
             if (ci != null && ci.networkId != -1) {
@@ -163,14 +163,14 @@ private fun wifiCaps(ctx: Context): DeviceSection = DeviceSection(
     },
 )
 
-// Constantes ScanResult.WIFI_STANDARD_*
+// ScanResult.WIFI_STANDARD_* constants
 private object ScanResultStd {
     const val LEGACY = 1; const val N = 4; const val AC = 5; const val AX = 6; const val BE = 8
 }
 
 private fun adapters(ctx: Context): List<NetworkAdapter> = safe(emptyList()) {
     val cm = ctx.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
-    // interface -> transport/débit annoncé par le système pour les réseaux actifs
+    // interface -> transport / bandwidth reported by the system for active networks
     val live = HashMap<String, Pair<NetworkCapabilities?, List<String>>>()
     @Suppress("DEPRECATION")
     cm.allNetworks.forEach { n ->

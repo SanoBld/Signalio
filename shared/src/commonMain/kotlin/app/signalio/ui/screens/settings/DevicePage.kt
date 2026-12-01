@@ -63,7 +63,7 @@ import app.signalio.ui.i18n.LocalStrings
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-/** « Mon appareil » : caractéristiques matérielles, système et cartes réseau (Ethernet, Wi-Fi…). */
+/** "My device": hardware, system and network adapters (Ethernet, Wi-Fi…). */
 @Composable
 internal fun DevicePage() {
     val t = LocalStrings.current
@@ -121,7 +121,7 @@ internal fun DevicePage() {
         }) { SIcon(Res.drawable.ic_share, size = 18.dp); Text(t.deviceShare, Modifier.padding(start = 8.dp)) }
     }
 
-    // Cartes réseau d'abord : c'est ce qui intéresse le plus pour un analyseur Wi-Fi.
+    // Network adapters first: that is what matters most in a Wi-Fi analyzer.
     SettingsGroup(
         t.networkAdapters,
         if (data.adapters.isEmpty()) listOf(SettingRow(t.noEthernet, icon = Res.drawable.ic_devices, dense = true))

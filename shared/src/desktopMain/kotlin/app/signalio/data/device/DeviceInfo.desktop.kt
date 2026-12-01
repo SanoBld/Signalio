@@ -40,7 +40,7 @@ actual fun collectDeviceInfo(): DeviceInfo {
 
 // ---------------------------------------------------------------- helpers
 
-/** Exécute un script PowerShell qui affiche des lignes `clé=valeur` ; `---` sépare les enregistrements. */
+/** Runs a PowerShell script that prints `key=value` lines; `---` separates records. */
 private fun psRecords(script: String): List<Map<String, String>> {
     val out = runCommand("powershell", "-NoProfile", "-NonInteractive", "-Command", script, timeoutSec = 20)
     return out.split("---").map { block ->
@@ -248,7 +248,7 @@ private fun collectAdapters(): List<NetworkAdapter> {
     return nis.mapNotNull { ni ->
         val mac = macOf(ni)
         val win = byMac[mac]
-        if (isWin && win == null) return@mapNotNull null   // ignore VPN/virtuel/Hyper-V
+        if (isWin && win == null) return@mapNotNull null   // skip VPN / virtual / Hyper-V adapters
         if (!isWin && (ni.isVirtual || ni.name.startsWith("docker") || ni.name.startsWith("veth") || ni.name.startsWith("br-") || ni.name.startsWith("virbr") || ni.name.startsWith("utun") || ni.name.startsWith("awdl") || ni.name.startsWith("llw") || ni.name.startsWith("bridge"))) return@mapNotNull null
 
         val sys = "/sys/class/net/${ni.name}"
@@ -284,7 +284,7 @@ private fun collectAdapters(): List<NetworkAdapter> {
     }.sortedWith(compareBy({ it.type != AdapterType.ETHERNET }, { !it.connected }, { it.name }))
 }
 
-/** Nom du contrôleur PCI/USB d'une interface Linux (ex. « Intel I219-V Ethernet »), via lspci si présent. */
+/** PCI / USB controller name of a Linux interface (e.g. "Intel I219-V Ethernet"), through lspci when present. */
 private fun pciName(iface: String): String = safe("") {
     val dev = File("/sys/class/net/$iface/device")
     if (!dev.exists()) return@safe ""
@@ -292,7 +292,7 @@ private fun pciName(iface: String): String = safe("") {
     runCommand("lspci", "-s", slot).substringAfter(": ", "").trim()
 }
 
-/** Normes et bandes de la carte Wi-Fi (Windows : netsh ; ailleurs : non disponible sans outil dédié). */
+/** Standards and bands of the Wi-Fi adapter (Windows: netsh; elsewhere: unavailable without a dedicated tool). */
 private fun wifiCaps(): DeviceSection {
     if (!isWin) return DeviceSection(DeviceSectionKind.NETWORK, emptyList())
     val tok = Regex("802\\.11[a-z]{1,2}")

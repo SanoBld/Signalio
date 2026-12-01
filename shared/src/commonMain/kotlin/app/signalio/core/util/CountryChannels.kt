@@ -16,8 +16,8 @@ import app.signalio.core.model.ChannelWidth
 import app.signalio.core.model.WifiBand
 
 /**
- * Canaux Wi-Fi autorisés par pays. Données portées de WiFiAnalyzer (GPL-3.0+, VREM Software Development) :
- * indicatives, la réglementation évolue — se référer à l'autorité locale (ANFR, FCC, etc.).
+ * Wi-Fi channels allowed per country. Data ported from WiFiAnalyzer (GPL-3.0+, VREM Software Development):
+ * for guidance only, regulations change; refer to the local authority (ANFR, FCC, etc.).
  */
 data class Country(val code: String, val en: String, val fr: String)
 
@@ -59,7 +59,7 @@ object CountryChannels {
 
     private fun ch(first: Int, last: Int, step: Int) = (first..last step step).toList()
 
-    /** Canaux actifs par largeur (numérotation WiFiAnalyzer : canal central). */
+    /** Active channels per width (WiFiAnalyzer numbering: centre channel). */
     private val active: Map<WifiBand, Map<ChannelWidth, List<Int>>> = mapOf(
         WifiBand.GHZ_2_4 to mapOf(
             ChannelWidth.MHZ_20 to range(1..13),
@@ -91,10 +91,10 @@ object CountryChannels {
         else -> null
     }.orEmpty()
 
-    /** Tous les canaux autorisés dans [country] pour une bande (toutes largeurs confondues). */
+    /** Every channel allowed in [country] for a band (all widths together). */
     fun channels(band: WifiBand, country: String): List<Int> = allChannels(band).filterNot { it in excluded(band, country.uppercase()) }
 
-    /** Canaux autorisés pour une largeur donnée. */
+    /** Channels allowed for a given width. */
     fun channels(band: WifiBand, width: ChannelWidth, country: String): List<Int> {
         val ok = channels(band, country).toSet()
         return active[band]?.get(width).orEmpty().filter { it in ok }

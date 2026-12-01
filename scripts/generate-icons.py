@@ -1,8 +1,8 @@
-# Régénère assets/logo + icônes desktop/Android/fastlane.
-# Style Google Workspace 2026 : glyphe seul (sans tuile), aplats francs bleu / vert / jaune,
-# fondus doux lavande / ciel / rose aux extrémités, bouts arrondis, pas d'ombre.
-# Dépendances : pip install cairosvg pillow
-# Usage : python3 scripts/generate-icons.py   (depuis la racine du dépôt)
+# Regenerates assets/logo and the desktop / Android / fastlane icons.
+# Google Workspace 2026 style: glyph only (no tile), flat blue / green / yellow fills,
+# soft lavender / sky / pink fades at the ends, rounded caps, no shadow.
+# Dependencies: pip install cairosvg pillow
+# Usage: python3 scripts/generate-icons.py   (from the repository root)
 import io, os
 import cairosvg
 from PIL import Image
@@ -26,7 +26,7 @@ SVG = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108">
 <path d="M54,78 L45.16,69.16 A12.5,12.5 0 0 1 62.84,69.16 Z" fill="url(#y)" stroke="url(#y)" stroke-width="6" stroke-linejoin="round"/>
 </svg>'''
 
-BIG = 4320  # 40 px / unité
+BIG = 4320  # 40 px per unit
 def render():
     return Image.open(io.BytesIO(cairosvg.svg2png(bytestring=SVG.encode(), output_width=BIG, output_height=BIG))).convert("RGBA")
 

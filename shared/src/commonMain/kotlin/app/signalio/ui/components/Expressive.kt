@@ -159,7 +159,7 @@ fun <T> ExpressiveButtonGroup(
     label: (T) -> String,
     modifier: Modifier = Modifier,
     icon: ((T) -> DrawableResource?)? = null,
-    /** Petits écrans : boutons à largeur naturelle dans une rangée que l'on fait glisser. */
+    /** Small screens: buttons keep their natural width in a row that scrolls sideways. */
     scrollable: Boolean = false,
 ) {
     Row(
