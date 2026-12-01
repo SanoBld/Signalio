@@ -12,10 +12,9 @@
  */
 package app.signalio.ui.theme
 
-import androidx.compose.runtime.Composable
 import androidx.compose.material3.Typography
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.text.TextStyle
-import org.jetbrains.compose.resources.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import app.signalio.data.prefs.FontOption
@@ -26,25 +25,30 @@ import app.signalio.shared.res.inter_regular
 import app.signalio.shared.res.inter_semibold
 import app.signalio.shared.res.maple_mono_bold
 import app.signalio.shared.res.maple_mono_regular
+import org.jetbrains.compose.resources.Font
 
 @Composable
-fun appFontFamily(option: FontOption): FontFamily = when (option) {
-    FontOption.SYSTEM -> FontFamily.Default
-    FontOption.INTER -> FontFamily(
-        Font(Res.font.inter_regular, FontWeight.Normal),
-        Font(Res.font.inter_semibold, FontWeight.SemiBold),
-        Font(Res.font.inter_bold, FontWeight.Bold),
-    )
-    FontOption.FLEX -> FontFamily(Font(Res.font.flex_regular, FontWeight.Normal))
-    FontOption.MAPLE_MONO -> FontFamily(
-        Font(Res.font.maple_mono_regular, FontWeight.Normal),
-        Font(Res.font.maple_mono_bold, FontWeight.Bold),
-    )
-}
+fun appFontFamily(option: FontOption): FontFamily =
+    when (option) {
+        FontOption.SYSTEM -> FontFamily.Default
+        FontOption.INTER ->
+            FontFamily(
+                Font(Res.font.inter_regular, FontWeight.Normal),
+                Font(Res.font.inter_semibold, FontWeight.SemiBold),
+                Font(Res.font.inter_bold, FontWeight.Bold),
+            )
+        FontOption.FLEX -> FontFamily(Font(Res.font.flex_regular, FontWeight.Normal))
+        FontOption.MAPLE_MONO ->
+            FontFamily(
+                Font(Res.font.maple_mono_regular, FontWeight.Normal),
+                Font(Res.font.maple_mono_bold, FontWeight.Bold),
+            )
+    }
 
 /** Same scale as Metrolist: bold display/headline, semi-bold titles and labels. */
 fun signalioTypography(family: FontFamily): Typography {
     val b = Typography()
+
     fun TextStyle.f(w: FontWeight? = null) = copy(fontFamily = family, fontWeight = w ?: fontWeight)
     return Typography(
         displayLarge = b.displayLarge.f(FontWeight.Bold),

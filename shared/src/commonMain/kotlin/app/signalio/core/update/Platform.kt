@@ -13,7 +13,10 @@
 package app.signalio.core.update
 
 /** Result of a plain HTTP GET: [code] is -1 when the network failed. */
-class HttpText(val code: Int, val body: String)
+class HttpText(
+    val code: Int,
+    val body: String,
+)
 
 /** Platform hooks used by the update checker. */
 interface UpdatePlatform {
@@ -28,7 +31,11 @@ interface UpdatePlatform {
      * Shows a system notification (Android notification, desktop tray toast) that opens [url] when clicked.
      * Best effort: does nothing if the system refuses (permission denied, no tray...).
      */
-    fun notify(title: String, text: String, url: String)
+    fun notify(
+        title: String,
+        text: String,
+        url: String,
+    )
 }
 
 expect fun createUpdatePlatform(): UpdatePlatform

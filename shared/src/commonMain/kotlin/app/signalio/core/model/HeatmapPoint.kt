@@ -15,7 +15,9 @@ package app.signalio.core.model
 /** One measurement: position in metres plus the RSSI of every access point heard there (bssid -> dBm). */
 @kotlinx.serialization.Serializable
 data class HeatmapPoint(
-    val x: Float, val y: Float, val rssi: Int,
+    val x: Float,
+    val y: Float,
+    val rssi: Int,
     val readings: Map<String, Int> = emptyMap(),
     val ts: Long = 0L,
 ) {

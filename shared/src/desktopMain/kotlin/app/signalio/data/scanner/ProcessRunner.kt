@@ -14,11 +14,15 @@ package app.signalio.data.scanner
 
 import java.util.concurrent.TimeUnit
 
-internal fun runCommand(vararg cmd: String, timeoutSec: Long = 15): String = try {
-    val p = ProcessBuilder(*cmd).redirectErrorStream(true).start()
-    val out = p.inputStream.bufferedReader().readText()
-    p.waitFor(timeoutSec, TimeUnit.SECONDS)
-    out
-} catch (_: Exception) {
-    ""
-}
+internal fun runCommand(
+    vararg cmd: String,
+    timeoutSec: Long = 15,
+): String =
+    try {
+        val p = ProcessBuilder(*cmd).redirectErrorStream(true).start()
+        val out = p.inputStream.bufferedReader().readText()
+        p.waitFor(timeoutSec, TimeUnit.SECONDS)
+        out
+    } catch (_: Exception) {
+        ""
+    }

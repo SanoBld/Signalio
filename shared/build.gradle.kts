@@ -18,10 +18,12 @@ compose.resources {
 }
 
 // Single source for the app version (gradle.properties, or the release tag in CI).
-val appVersion: Provider<String> = providers.gradleProperty("appVersion")
-    .map { it.trim().removePrefix("v") }
-    .filter { it.isNotBlank() }
-    .orElse("0.0.0")
+val appVersion: Provider<String> =
+    providers
+        .gradleProperty("appVersion")
+        .map { it.trim().removePrefix("v") }
+        .filter { it.isNotBlank() }
+        .orElse("0.0.0")
 
 val generateAppInfo by tasks.registering {
     val version = appVersion

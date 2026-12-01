@@ -31,13 +31,15 @@ All notable changes to Signalio are listed here. The format follows
 - Small "i" buttons with technical details (signal, channel, width, security, refresh rate…).
 - Options: reduce motion, compact network cards, show vendor, test history, default map background.
 - Speed screen: gauge with ticks and glowing head, live download / upload cards, quality grade.
-- Desktop: keyboard shortcuts (Ctrl+1…5, Ctrl+Tab), window snapping, rounded window corners.
+- Desktop: keyboard shortcuts (Ctrl+1…5, Ctrl+Tab) and fullscreen with F11 / Esc.
 
 ### Changed
-- **Desktop title bar** rebuilt: app logo, live connected network (name, signal bars, strength), native
-  buttons only (minimize, maximize / restore, close), traffic lights on macOS, dimmed when the window is
-  not focused. Fullscreen with F11 / Esc, the bar slides back in at the top edge. Resize borders only exist
-  while the window floats; a maximize done by the system is followed.
+- **Desktop window** uses the system title bar and borders. Windows snap layouts, Aero Snap, tiling on
+  Linux and the macOS window buttons all work, because the operating system manages the window.
+- Compare, Connection log and Latency use the same components as the rest of the app: connected cards,
+  cookie badges and equal-width value tiles whose text shrinks to fit instead of overflowing.
+- Continuous integration reduced to `ci.yml`, `build.yml`, `release.yml`, `pages.yml` and `security.yml`.
+  Releases are started by hand with a version number and use the changelog as release notes.
 - **Memory**: map tile cache is a 64-tile LRU (about 16 MB instead of up to 75 MB) and is emptied in the
   background and on `onTrimMemory`; the OUI database uses sorted int arrays (about 320 KB instead of
   3.5 MB); floor plans are displayed at 4096 px at most; desktop JVM tuned for a small footprint (Serial
@@ -46,8 +48,7 @@ All notable changes to Signalio are listed here. The format follows
 - One version number: `appVersion` in `gradle.properties` (or the `v*` tag in CI) feeds Android, desktop
   and the update checker.
 - Desktop: `run` and packaging use the JDK 25 toolchain instead of whatever `JAVA_HOME` points to.
-- Desktop title bar follows the accent colour and light / dark mode; system colours (Windows, macOS,
-  GNOME, KDE) are read at launch and when the window regains focus.
+- System accent colour (Windows, macOS, GNOME, KDE) is read at launch and when the window regains focus.
 - Scanning: "Instant" to 5 minutes refresh rate (chips and slider), automatic pause when the app is
   minimized or in the background, 250 ms floor between two scans.
 - Battery: static signal-bar waves (no redraw on every frame), system commands run off the caller thread.

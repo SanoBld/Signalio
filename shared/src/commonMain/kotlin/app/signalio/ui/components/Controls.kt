@@ -12,6 +12,7 @@
  */
 package app.signalio.ui.components
 
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -45,13 +46,21 @@ import app.signalio.shared.res.ic_search
 import app.signalio.shared.res.ic_share
 import app.signalio.shared.res.ic_sort
 import app.signalio.ui.theme.defaultEffects
-import androidx.compose.animation.animateColorAsState
 import org.jetbrains.compose.resources.DrawableResource
 
-class MenuAction(val label: String, val icon: DrawableResource? = null, val selected: Boolean = false, val onClick: () -> Unit)
+class MenuAction(
+    val label: String,
+    val icon: DrawableResource? = null,
+    val selected: Boolean = false,
+    val onClick: () -> Unit,
+)
 
 @Composable
-fun MenuIconButton(icon: DrawableResource, actions: List<MenuAction>, modifier: Modifier = Modifier) {
+fun MenuIconButton(
+    icon: DrawableResource,
+    actions: List<MenuAction>,
+    modifier: Modifier = Modifier,
+) {
     var open by remember { mutableStateOf(false) }
     Box(modifier) {
         IconButton({ open = true }) { SIcon(icon) }
@@ -60,8 +69,23 @@ fun MenuIconButton(icon: DrawableResource, actions: List<MenuAction>, modifier: 
                 DropdownMenuItem(
                     text = { Text(a.label) },
                     leadingIcon = a.icon?.let { ic -> { SIcon(ic) } },
-                    trailingIcon = if (a.selected) ({ SIcon(Res.drawable.ic_check, tint = MaterialTheme.colorScheme.primary) }) else null,
-                    onClick = { open = false; a.onClick() },
+                    trailingIcon =
+                        if (a.selected) {
+                            (
+                                {
+                                    SIcon(
+                                        Res.drawable.ic_check,
+                                        tint = MaterialTheme.colorScheme.primary,
+                                    )
+                                }
+                            )
+                        } else {
+                            null
+                        },
+                    onClick = {
+                        open = false
+                        a.onClick()
+                    },
                 )
             }
         }
@@ -69,31 +93,51 @@ fun MenuIconButton(icon: DrawableResource, actions: List<MenuAction>, modifier: 
 }
 
 @Composable
-fun ShareMenuButton(actions: List<MenuAction>, modifier: Modifier = Modifier) = MenuIconButton(Res.drawable.ic_share, actions, modifier)
+fun ShareMenuButton(
+    actions: List<MenuAction>,
+    modifier: Modifier = Modifier,
+) = MenuIconButton(Res.drawable.ic_share, actions, modifier)
 
 @Composable
-fun SortMenuButton(actions: List<MenuAction>, modifier: Modifier = Modifier) = MenuIconButton(Res.drawable.ic_sort, actions, modifier)
+fun SortMenuButton(
+    actions: List<MenuAction>,
+    modifier: Modifier = Modifier,
+) = MenuIconButton(Res.drawable.ic_sort, actions, modifier)
 
 /** Rounded Material You search field. */
 @Composable
-fun SearchField(value: String, onChange: (String) -> Unit, hint: String, modifier: Modifier = Modifier) {
+fun SearchField(
+    value: String,
+    onChange: (String) -> Unit,
+    hint: String,
+    modifier: Modifier = Modifier,
+) {
     val cs = MaterialTheme.colorScheme
     TextField(
-        value, onChange,
+        value,
+        onChange,
         modifier = modifier.fillMaxWidth().height(56.dp),
         singleLine = true,
         placeholder = { Text(hint) },
         leadingIcon = { SIcon(Res.drawable.ic_search) },
-        trailingIcon = if (value.isNotEmpty()) ({
-            IconButton({ onChange("") }) { SIcon(Res.drawable.ic_close) }
-        }) else null,
+        trailingIcon =
+            if (value.isNotEmpty()) {
+                (
+                    {
+                        IconButton({ onChange("") }) { SIcon(Res.drawable.ic_close) }
+                    }
+                )
+            } else {
+                null
+            },
         shape = CircleShape,
-        colors = TextFieldDefaults.colors(
-            focusedContainerColor = cs.surfaceContainerHigh,
-            unfocusedContainerColor = cs.surfaceContainerHigh,
-            focusedIndicatorColor = androidx.compose.ui.graphics.Color.Transparent,
-            unfocusedIndicatorColor = androidx.compose.ui.graphics.Color.Transparent,
-        ),
+        colors =
+            TextFieldDefaults.colors(
+                focusedContainerColor = cs.surfaceContainerHigh,
+                unfocusedContainerColor = cs.surfaceContainerHigh,
+                focusedIndicatorColor = androidx.compose.ui.graphics.Color.Transparent,
+                unfocusedIndicatorColor = androidx.compose.ui.graphics.Color.Transparent,
+            ),
     )
 }
 
@@ -109,19 +153,42 @@ fun <T> PillSegmented(
 ) {
     val cs = MaterialTheme.colorScheme
     Row(
-        modifier.fillMaxWidth().clip(CircleShape).background(cs.surfaceContainerHigh).padding(4.dp),
+        modifier
+            .fillMaxWidth()
+            .clip(CircleShape)
+            .background(cs.surfaceContainerHigh)
+            .padding(4.dp),
         horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         options.forEach { o ->
             val on = o == selected
-            val bg by animateColorAsState(if (on) cs.secondaryContainer else androidx.compose.ui.graphics.Color.Transparent, defaultEffects(), label = "seg")
+            val bg by animateColorAsState(
+                if (on) cs.secondaryContainer else androidx.compose.ui.graphics.Color.Transparent,
+                defaultEffects(),
+                label = "seg",
+            )
             Row(
-                Modifier.weight(1f).height(40.dp).clip(CircleShape).background(bg).clickable { onSelect(o) },
+                Modifier
+                    .weight(1f)
+                    .height(40.dp)
+                    .clip(CircleShape)
+                    .background(bg)
+                    .clickable { onSelect(o) },
                 horizontalArrangement = Arrangement.Center,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                if (icon != null) { SIcon(icon(o), size = 18.dp, tint = if (on) cs.onSecondaryContainer else cs.onSurfaceVariant); Box(Modifier.size(6.dp)) }
-                Text(label(o), style = MaterialTheme.typography.labelLarge, color = if (on) cs.onSecondaryContainer else cs.onSurfaceVariant, maxLines = 1)
+                if (icon !=
+                    null
+                ) {
+                    SIcon(icon(o), size = 18.dp, tint = if (on) cs.onSecondaryContainer else cs.onSurfaceVariant)
+                    Box(Modifier.size(6.dp))
+                }
+                Text(
+                    label(o),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = if (on) cs.onSecondaryContainer else cs.onSurfaceVariant,
+                    maxLines = 1,
+                )
             }
         }
     }

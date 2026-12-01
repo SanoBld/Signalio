@@ -24,9 +24,14 @@ fun rememberSeriesPalette(): List<Color> {
     val cs = MaterialTheme.colorScheme
     return remember(cs) {
         listOf(
-            cs.primary, cs.tertiary, cs.secondary, cs.error,
-            lerp(cs.primary, cs.tertiary, 0.5f), lerp(cs.secondary, cs.error, 0.5f),
-            lerp(cs.tertiary, cs.error, 0.5f), lerp(cs.primary, cs.secondary, 0.5f),
+            cs.primary,
+            cs.tertiary,
+            cs.secondary,
+            cs.error,
+            lerp(cs.primary, cs.tertiary, 0.5f),
+            lerp(cs.secondary, cs.error, 0.5f),
+            lerp(cs.tertiary, cs.error, 0.5f),
+            lerp(cs.primary, cs.secondary, 0.5f),
         )
     }
 }
@@ -34,6 +39,7 @@ fun rememberSeriesPalette(): List<Color> {
 /** Stable color per network for the whole session. */
 object SeriesIndex {
     private val map = HashMap<String, Int>()
+
     fun of(key: String): Int = map.getOrPut(key) { map.size }
 }
 

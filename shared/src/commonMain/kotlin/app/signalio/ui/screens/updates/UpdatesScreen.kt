@@ -76,7 +76,10 @@ fun Strings.updateNotification(r: ReleaseInfo): Pair<String, String> = updAvaila
 
 /** Content of Settings › Updates. Checks once when opened if nothing is known yet. */
 @Composable
-fun ColumnScope.UpdatesPage(updates: UpdateState, settings: AppSettings) {
+fun ColumnScope.UpdatesPage(
+    updates: UpdateState,
+    settings: AppSettings,
+) {
     val t = LocalStrings.current
     val status by updates.status.collectAsState()
     val skipped by settings.updateSkipped.state.collectAsState()
@@ -84,7 +87,13 @@ fun ColumnScope.UpdatesPage(updates: UpdateState, settings: AppSettings) {
     val auto by settings.updateAutoCheck.state.collectAsState()
     val beta by settings.updatePrereleases.state.collectAsState()
     val notify by settings.updateNotify.state.collectAsState()
-    LaunchedEffect(Unit) { if (status == UpdateStatus.Idle || status is UpdateStatus.Failed) updates.check(manual = true) }
+    LaunchedEffect(Unit) {
+        if (status == UpdateStatus.Idle ||
+            status is UpdateStatus.Failed
+        ) {
+            updates.check(manual = true)
+        }
+    }
 
     StatusCard(status, updates, skipped)
 
@@ -101,48 +110,74 @@ fun ColumnScope.UpdatesPage(updates: UpdateState, settings: AppSettings) {
         t.secUpdates,
         listOf(
             SettingRow(
-                t.updAuto, t.updAutoDesc, Res.drawable.ic_reset,
+                t.updAuto,
+                t.updAutoDesc,
+                Res.drawable.ic_reset,
                 onClick = { settings.updateAutoCheck.value = !auto },
                 trailing = { Switch(auto, { settings.updateAutoCheck.value = it }) },
             ),
             SettingRow(
-                t.updNotify, t.updNotifyDesc, Res.drawable.ic_info_outline,
+                t.updNotify,
+                t.updNotifyDesc,
+                Res.drawable.ic_info_outline,
                 onClick = { settings.updateNotify.value = !notify },
                 trailing = { Switch(notify, { settings.updateNotify.value = it }) },
             ),
             SettingRow(
-                t.updPrerelease, t.updPrereleaseDesc, Res.drawable.ic_star,
-                onClick = { settings.updatePrereleases.value = !beta; updates.check(manual = true) },
-                trailing = { Switch(beta, { settings.updatePrereleases.value = it; updates.check(manual = true) }) },
+                t.updPrerelease,
+                t.updPrereleaseDesc,
+                Res.drawable.ic_star,
+                onClick = {
+                    settings.updatePrereleases.value = !beta
+                    updates.check(manual = true)
+                },
+                trailing = {
+                    Switch(beta, {
+                        settings.updatePrereleases.value = it
+                        updates.check(manual = true)
+                    })
+                },
             ),
         ),
     )
 }
 
 @Composable
-private fun StatusCard(status: UpdateStatus, updates: UpdateState, skipped: String) {
+private fun StatusCard(
+    status: UpdateStatus,
+    updates: UpdateState,
+    skipped: String,
+) {
     val t = LocalStrings.current
     val cs = MaterialTheme.colorScheme
     val uri = LocalUriHandler.current
     val available = status as? UpdateStatus.Available
     ExpressiveCard(
         Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(
-            containerColor = if (available != null) cs.primaryContainer else cs.surfaceContainerHigh,
-            contentColor = if (available != null) cs.onPrimaryContainer else cs.onSurface,
-        ),
+        colors =
+            CardDefaults.cardColors(
+                containerColor = if (available != null) cs.primaryContainer else cs.surfaceContainerHigh,
+                contentColor = if (available != null) cs.onPrimaryContainer else cs.onSurface,
+            ),
     ) {
         Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                 Box(
-                    Modifier.size(56.dp).clip(ExpressiveShapes.cookie9)
+                    Modifier
+                        .size(56.dp)
+                        .clip(ExpressiveShapes.cookie9)
                         .background(if (available != null) cs.primary else cs.secondaryContainer),
                     contentAlignment = Alignment.Center,
                 ) {
                     when (status) {
                         UpdateStatus.Checking -> LoadingIndicator(Modifier.size(36.dp))
                         is UpdateStatus.Available -> SIcon(Res.drawable.ic_download, tint = cs.onPrimary, size = 28.dp)
-                        UpdateStatus.UpToDate -> SIcon(Res.drawable.ic_check, tint = cs.onSecondaryContainer, size = 28.dp)
+                        UpdateStatus.UpToDate ->
+                            SIcon(
+                                Res.drawable.ic_check,
+                                tint = cs.onSecondaryContainer,
+                                size = 28.dp,
+                            )
                         else -> SIcon(Res.drawable.ic_info_outline, tint = cs.onSecondaryContainer, size = 28.dp)
                     }
                 }
@@ -176,13 +211,20 @@ private fun StatusCard(status: UpdateStatus, updates: UpdateState, skipped: Stri
             if (available != null) {
                 val r = available.release
                 val asset = available.asset
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
                     if (asset != null) {
                         ExpressiveButton({ uri.openUri(asset.url) }) {
                             SIcon(Res.drawable.ic_download, size = 18.dp)
                             Spacer(Modifier.width(8.dp))
                             val size = formatSize(asset.sizeBytes)
-                            Text("${t.updDownload(updates.platformName)} (${assetKind(asset)}${if (size.isNotBlank()) " · $size" else ""})")
+                            Text(
+                                "${t.updDownload(
+                                    updates.platformName,
+                                )} (${assetKind(asset)}${if (size.isNotBlank()) " · $size" else ""})",
+                            )
                         }
                     }
                     ExpressiveOutlinedButton({ uri.openUri(r.pageUrl) }) {
@@ -209,7 +251,10 @@ private fun StatusCard(status: UpdateStatus, updates: UpdateState, skipped: Stri
                 }
                 if (r.notes.isNotBlank()) ReleaseNotes(r.notes)
             } else {
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
                     ExpressiveButton({ updates.check(manual = true) }, enabled = status != UpdateStatus.Checking) {
                         SIcon(Res.drawable.ic_reset, size = 18.dp)
                         Spacer(Modifier.width(8.dp))
@@ -229,7 +274,12 @@ private fun ReleaseNotes(markdown: String) {
     var expanded by remember { mutableStateOf(false) }
     val text = remember(markdown) { plainNotes(markdown) }
     Column(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(cs.surface.copy(alpha = 0.6f)).padding(14.dp),
+        Modifier
+            .fillMaxWidth()
+            .clip(
+                RoundedCornerShape(18.dp),
+            ).background(cs.surface.copy(alpha = 0.6f))
+            .padding(14.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         Text(t.updNotes, style = MaterialTheme.typography.labelLarge, color = cs.primary)
@@ -247,24 +297,33 @@ private fun ReleaseNotes(markdown: String) {
 }
 
 /** GitHub release notes are Markdown: keep the text, drop the markup. */
-private fun plainNotes(md: String): String = md.lineSequence()
-    .map { line ->
-        line.trimEnd()
-            .replace(Regex("^#{1,6}\\s*"), "")
-            .replace(Regex("^\\s*[-*+]\\s+"), "• ")
-            .replace(Regex("\\[([^\\]]+)]\\([^)]*\\)"), "$1")
-            .replace("**", "").replace("__", "").replace("`", "")
-    }
-    .joinToString("\n")
-    .replace(Regex("\n{3,}"), "\n\n")
-    .trim()
+private fun plainNotes(md: String): String =
+    md
+        .lineSequence()
+        .map { line ->
+            line
+                .trimEnd()
+                .replace(Regex("^#{1,6}\\s*"), "")
+                .replace(Regex("^\\s*[-*+]\\s+"), "• ")
+                .replace(Regex("\\[([^\\]]+)]\\([^)]*\\)"), "$1")
+                .replace("**", "")
+                .replace("__", "")
+                .replace("`", "")
+        }.joinToString("\n")
+        .replace(Regex("\n{3,}"), "\n\n")
+        .trim()
 
 /**
  * In-app notification shown on top of every tab when a new version is out.
  * [onDetails] opens Settings › Updates.
  */
 @Composable
-fun UpdateBanner(release: ReleaseInfo, updates: UpdateState, onDetails: () -> Unit, modifier: Modifier = Modifier) {
+fun UpdateBanner(
+    release: ReleaseInfo,
+    updates: UpdateState,
+    onDetails: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val t = LocalStrings.current
     val cs = MaterialTheme.colorScheme
     val status by updates.status.collectAsState()
@@ -290,7 +349,9 @@ fun UpdateBanner(release: ReleaseInfo, updates: UpdateState, onDetails: () -> Un
                 overflow = TextOverflow.Ellipsis,
             )
             if (asset != null) {
-                ExpressiveButton({ uri.openUri(asset.url) }) { Text(t.updDownload(updates.platformName).substringBefore(' ')) }
+                ExpressiveButton(
+                    { uri.openUri(asset.url) },
+                ) { Text(t.updDownload(updates.platformName).substringBefore(' ')) }
             } else {
                 ExpressiveTextButton(onDetails) { Text(t.updDetails) }
             }

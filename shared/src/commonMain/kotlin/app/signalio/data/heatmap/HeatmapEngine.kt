@@ -16,17 +16,33 @@ import app.signalio.core.model.HeatmapPoint
 import kotlin.math.pow
 import kotlin.math.sqrt
 
-class Bounds(val minX: Float, val minY: Float, val maxX: Float, val maxY: Float) {
+class Bounds(
+    val minX: Float,
+    val minY: Float,
+    val maxX: Float,
+    val maxY: Float,
+) {
     val width: Float get() = maxX - minX
     val height: Float get() = maxY - minY
 }
 
 /** dbm and nearest (distance to the closest sample, in plan units) per cell, row-major from the top. */
-class HeatGrid(val cols: Int, val rows: Int, val dbm: FloatArray, val nearest: FloatArray)
+class HeatGrid(
+    val cols: Int,
+    val rows: Int,
+    val dbm: FloatArray,
+    val nearest: FloatArray,
+)
 
 /** Inverse-distance-weighted interpolation on a metric plan. Concept inspired by wifi-heatmapper (MIT). */
 class HeatmapEngine {
-    fun interpolate(points: List<HeatmapPoint>, bounds: Bounds, cols: Int, rows: Int, power: Float = 2f): HeatGrid {
+    fun interpolate(
+        points: List<HeatmapPoint>,
+        bounds: Bounds,
+        cols: Int,
+        rows: Int,
+        power: Float = 2f,
+    ): HeatGrid {
         val dbm = FloatArray(cols * rows) { Float.NaN }
         val nearest = FloatArray(cols * rows) { Float.MAX_VALUE }
         if (points.isEmpty()) return HeatGrid(cols, rows, dbm, nearest)

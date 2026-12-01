@@ -49,37 +49,56 @@ import org.koin.compose.koinInject
 
 /** Wi-Fi channels allowed in the chosen country, per band and width (ported from WiFiAnalyzer). */
 @Composable
-fun ChannelAvailableScreen(modifier: Modifier = Modifier, prefs: AppSettings = koinInject()) {
+fun ChannelAvailableScreen(
+    modifier: Modifier = Modifier,
+    prefs: AppSettings = koinInject(),
+) {
     val t = LocalStrings.current
     val code by prefs.countryCode.state.collectAsState()
     var picker by remember { mutableStateOf(false) }
     val country = CountryChannels.find(code)
     if (picker) CountryPickerDialog(code, { prefs.countryCode.value = it }) { picker = false }
 
-    Column(modifier.verticalScroll(rememberScrollState()).padding(horizontal = 16.dp).padding(bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(20.dp)) {
+    Column(
+        modifier.verticalScroll(rememberScrollState()).padding(horizontal = 16.dp).padding(bottom = 24.dp),
+        verticalArrangement = Arrangement.spacedBy(20.dp),
+    ) {
         SettingsGroup(
             "",
             listOf(
                 SettingRow(
-                    t.countryTitle, country?.let { t.countryName(it) } ?: code, Res.drawable.ic_location_on,
-                    value = code, onClick = { picker = true }, chevron = true,
+                    t.countryTitle,
+                    country?.let { t.countryName(it) } ?: code,
+                    Res.drawable.ic_location_on,
+                    value = code,
+                    onClick = { picker = true },
+                    chevron = true,
                 ),
             ),
         )
         listOf(WifiBand.GHZ_2_4, WifiBand.GHZ_5, WifiBand.GHZ_6).forEach { band ->
-            val rows = CountryChannels.widths(band).mapNotNull { w ->
-                val list = CountryChannels.channels(band, w, code)
-                if (list.isEmpty()) null else SettingRow("${w.mhz} MHz", list.joinToString(", "), dense = true)
-            }
+            val rows =
+                CountryChannels.widths(band).mapNotNull { w ->
+                    val list = CountryChannels.channels(band, w, code)
+                    if (list.isEmpty()) null else SettingRow("${w.mhz} MHz", list.joinToString(", "), dense = true)
+                }
             SettingsGroup(band.label, rows.ifEmpty { listOf(SettingRow(t.noChannelsAllowed, dense = true)) })
         }
-        Text(t.countryNote, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(
+            t.countryNote,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }
 
 /** Country picker (used by the Country view and by the settings). */
 @Composable
-fun CountryPickerDialog(selected: String, onSelect: (String) -> Unit, onDismiss: () -> Unit) {
+fun CountryPickerDialog(
+    selected: String,
+    onSelect: (String) -> Unit,
+    onDismiss: () -> Unit,
+) {
     val t = LocalStrings.current
     val sorted = remember(t) { CountryChannels.countries.sortedBy { t.countryName(it).lowercase() } }
     AlertDialog(
@@ -89,10 +108,18 @@ fun CountryPickerDialog(selected: String, onSelect: (String) -> Unit, onDismiss:
             LazyColumn(Modifier.heightIn(max = 420.dp)) {
                 items(sorted, key = { it.code }) { c ->
                     Row(
-                        Modifier.fillMaxWidth().clickable { onSelect(c.code); onDismiss() }.padding(vertical = 2.dp),
+                        Modifier
+                            .fillMaxWidth()
+                            .clickable {
+                                onSelect(c.code)
+                                onDismiss()
+                            }.padding(vertical = 2.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        RadioButton(c.code == selected, { onSelect(c.code); onDismiss() })
+                        RadioButton(c.code == selected, {
+                            onSelect(c.code)
+                            onDismiss()
+                        })
                         Text("${t.countryName(c)} (${c.code})", style = MaterialTheme.typography.bodyLarge)
                     }
                 }

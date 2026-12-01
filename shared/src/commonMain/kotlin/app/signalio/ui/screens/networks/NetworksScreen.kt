@@ -12,9 +12,6 @@
  */
 package app.signalio.ui.screens.networks
 
-import app.signalio.core.export.reportLines
-import app.signalio.core.export.buildPdf
-import app.signalio.core.export.networksJson
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -45,8 +42,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import app.signalio.core.export.buildPdf
 import app.signalio.core.export.networksCsv
+import app.signalio.core.export.networksJson
 import app.signalio.core.export.networksText
+import app.signalio.core.export.reportLines
 import app.signalio.core.model.WifiBand
 import app.signalio.core.share.rememberShareActions
 import app.signalio.data.prefs.AppSettings
@@ -116,22 +116,42 @@ fun NetworksScreen(
     val insights = remember(all, connected) { insightEngine.analyze(all, connected) }
     val connNetwork = conn?.let { c -> all.firstOrNull { it.bssid.equals(c.bssid, true) } }
     val sel = open?.let { b -> all.firstOrNull { it.bssid == b } }
-    val sortLabels = listOf(
-        NetworkSort.SIGNAL_DESC to t.sortSignalDesc, NetworkSort.SIGNAL_ASC to t.sortSignalAsc,
-        NetworkSort.NAME to t.sortNameAsc, NetworkSort.CHANNEL to t.sortChannelAsc, NetworkSort.BAND to t.sortBandAsc,
-    )
+    val sortLabels =
+        listOf(
+            NetworkSort.SIGNAL_DESC to t.sortSignalDesc,
+            NetworkSort.SIGNAL_ASC to t.sortSignalAsc,
+            NetworkSort.NAME to t.sortNameAsc,
+            NetworkSort.CHANNEL to t.sortChannelAsc,
+            NetworkSort.BAND to t.sortBandAsc,
+        )
 
     val listUi: @Composable (Modifier) -> Unit = { m ->
-        LazyColumn(m, contentPadding = PaddingValues(bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+        LazyColumn(
+            m,
+            contentPadding = PaddingValues(bottom = 24.dp),
+            verticalArrangement = Arrangement.spacedBy(3.dp),
+        ) {
             item(key = "connection") {
-                ConnectionCard(conn, connNetwork, onClick = connNetwork?.let { n -> { open = n.bssid } }, modifier = Modifier.padding(bottom = 9.dp))
+                ConnectionCard(
+                    conn,
+                    connNetwork,
+                    onClick =
+                        connNetwork?.let { n ->
+                            { open = n.bssid }
+                        },
+                    modifier = Modifier.padding(bottom = 9.dp),
+                )
             }
             val connRssi = conn?.rssi
             if (alertOn && connRssi != null && connRssi < alertThr) {
                 item(key = "alert") {
                     Card(
                         Modifier.fillMaxWidth().padding(bottom = 9.dp),
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer, contentColor = MaterialTheme.colorScheme.onErrorContainer),
+                        colors =
+                            CardDefaults.cardColors(
+                                containerColor = MaterialTheme.colorScheme.errorContainer,
+                                contentColor = MaterialTheme.colorScheme.onErrorContainer,
+                            ),
                     ) {
                         Column(Modifier.padding(16.dp)) {
                             Text(t.alertBelow, style = MaterialTheme.typography.titleSmall)
@@ -146,7 +166,18 @@ fun NetworksScreen(
                     SettingsGroup(
                         t.insightsTitle,
                         insights.take(4).map {
-                            SettingRow(title = t.insightTitle(it), description = t.insightDetail(it), value = if (it.severity == Severity.WARNING) t.warning else null)
+                            SettingRow(
+                                title = t.insightTitle(it),
+                                description = t.insightDetail(it),
+                                value =
+                                    if (it.severity ==
+                                        Severity.WARNING
+                                    ) {
+                                        t.warning
+                                    } else {
+                                        null
+                                    },
+                            )
                         },
                         Modifier.padding(bottom = 12.dp),
                     )
@@ -155,29 +186,68 @@ fun NetworksScreen(
             // Sticky controls: always visible while scrolling the list.
             stickyHeader(key = "controls") {
                 Column(
-                    Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface).padding(top = 4.dp, bottom = 8.dp),
+                    Modifier
+                        .fillMaxWidth()
+                        .background(
+                            MaterialTheme.colorScheme.surface,
+                        ).padding(top = 4.dp, bottom = 8.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         SearchField(query, state::setQuery, t.searchNetworks, Modifier.weight(1f))
-                        SortMenuButton(sortLabels.map { (k, l) -> MenuAction(l, selected = k == sort) { state.setSort(k) } })
+                        SortMenuButton(
+                            sortLabels.map { (k, l) ->
+                                MenuAction(l, selected = k == sort) { state.setSort(k) }
+                            },
+                        )
                         ShareMenuButton(
                             listOf(
-                                MenuAction(t.shareText, Res.drawable.ic_share) { share.shareText("Signalio", networksText(list, t, repo.latest.value.timestampMs)) },
-                                MenuAction(t.shareCsv, Res.drawable.ic_share) { share.shareText("Signalio CSV", networksCsv(list)) },
-                                MenuAction(t.saveCsv, Res.drawable.ic_download) { share.saveFile("signalio-networks.csv", "text/csv", networksCsv(list)) },
+                                MenuAction(t.shareText, Res.drawable.ic_share) {
+                                    share.shareText("Signalio", networksText(list, t, repo.latest.value.timestampMs))
+                                },
+                                MenuAction(
+                                    t.shareCsv,
+                                    Res.drawable.ic_share,
+                                ) { share.shareText("Signalio CSV", networksCsv(list)) },
+                                MenuAction(t.saveCsv, Res.drawable.ic_download) {
+                                    share.saveFile("signalio-networks.csv", "text/csv", networksCsv(list))
+                                },
                                 MenuAction(t.savePdf, Res.drawable.ic_download) {
                                     val now = repo.latest.value.timestampMs
-                                    val pdf = buildPdf(reportLines(all, conn, analyzer, insights, speedHist.firstOrNull(), t, u, now))
+                                    val pdf =
+                                        buildPdf(
+                                            reportLines(
+                                                all,
+                                                conn,
+                                                analyzer,
+                                                insights,
+                                                speedHist.firstOrNull(),
+                                                t,
+                                                u,
+                                                now,
+                                            ),
+                                        )
                                     share.saveFile("signalio-report.pdf", "application/pdf", pdf)
                                 },
-                                MenuAction(t.shareJson, Res.drawable.ic_share) { share.shareText("Signalio JSON", networksJson(list)) },
-                                MenuAction(t.saveJson, Res.drawable.ic_download) { share.saveFile("signalio-networks.json", "application/json", networksJson(list)) },
+                                MenuAction(
+                                    t.shareJson,
+                                    Res.drawable.ic_share,
+                                ) { share.shareText("Signalio JSON", networksJson(list)) },
+                                MenuAction(t.saveJson, Res.drawable.ic_download) {
+                                    share.saveFile("signalio-networks.json", "application/json", networksJson(list))
+                                },
                             ),
                         )
                     }
                     LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        item { ExpressiveChip(band == null && !favOnly && secF == null && minR == null, { state.setBand(null); state.setFavoritesOnly(false); state.setSecurity(null); state.setMinRssi(null) }, t.all) }
+                        item {
+                            ExpressiveChip(band == null && !favOnly && secF == null && minR == null, {
+                                state.setBand(null)
+                                state.setFavoritesOnly(false)
+                                state.setSecurity(null)
+                                state.setMinRssi(null)
+                            }, t.all)
+                        }
                         item { ExpressiveChip(favOnly, { state.setFavoritesOnly(!favOnly) }, t.favorites) }
                         items(listOf(WifiBand.GHZ_2_4, WifiBand.GHZ_5, WifiBand.GHZ_6)) { b ->
                             ExpressiveChip(band == b, { state.setBand(if (band == b) null else b) }, b.label)
@@ -192,7 +262,13 @@ fun NetworksScreen(
                 }
             }
             if (list.isEmpty()) {
-                item(key = "empty") { Text(if (query.isNotBlank()) t.noSearchResult else t.noMatch, Modifier.padding(16.dp), color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                item(key = "empty") {
+                    Text(
+                        if (query.isNotBlank()) t.noSearchResult else t.noMatch,
+                        Modifier.padding(16.dp),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
             }
             itemsIndexed(list, key = { _, n -> n.bssid }) { i, n ->
                 NetworkCard(
@@ -221,7 +297,9 @@ fun NetworksScreen(
                 if (sel != null) {
                     Box(Modifier.verticalScroll(rememberScrollState()).padding(20.dp)) {
                         NetworkDetailContent(
-                            n = sel, all = all, history = history,
+                            n = sel,
+                            all = all,
+                            history = history,
                             favorite = favoriteKey(sel) in favs,
                             connected = sel.bssid.equals(connected, true),
                             onFavorite = { settings.toggleFavorite(sel) },
@@ -239,7 +317,9 @@ fun NetworksScreen(
         listUi(modifier.padding(horizontal = 16.dp))
         if (sel != null) {
             NetworkDetailSheet(
-                n = sel, all = all, history = history,
+                n = sel,
+                all = all,
+                history = history,
                 favorite = favoriteKey(sel) in favs,
                 connected = sel.bssid.equals(connected, true),
                 onFavorite = { settings.toggleFavorite(sel) },

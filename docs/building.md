@@ -46,7 +46,7 @@ To release, open Actions › Release › Run workflow and type the version (for 
 
 ## Previewing screens without a window
 
-`shared/src/desktopTest/.../PreviewRenderer.kt` renders the title bar and the latency, comparison and log
+`shared/src/desktopTest/.../PreviewRenderer.kt` renders the latency, comparison and log
 screens to PNG files with fake data:
 
 ```bash

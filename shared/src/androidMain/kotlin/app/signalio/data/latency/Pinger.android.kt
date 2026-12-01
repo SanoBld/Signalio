@@ -25,31 +25,48 @@ private object AndroidPinger : Pinger {
     /** Set when the device has no usable ping binary: TCP probes are used from then on. */
     @Volatile private var noSystemPing = false
 
-    override suspend fun ping(host: String, timeoutMs: Int): Float? = withContext(Dispatchers.IO) {
-        if (!noSystemPing) {
-            val out = runCatching {
-                val p = ProcessBuilder("/system/bin/ping", "-c", "1", "-W", ((timeoutMs + 999) / 1000).toString(), host)
-                    .redirectErrorStream(true).start()
-                val text = p.inputStream.bufferedReader().readText()
-                p.waitFor(3, TimeUnit.SECONDS)
-                text
-            }.getOrNull()
-            if (!out.isNullOrBlank() && !out.contains("not permitted", ignoreCase = true) &&
-                !out.contains("permission denied", ignoreCase = true)
-            ) {
-                return@withContext parsePingOutput(out)
+    override suspend fun ping(
+        host: String,
+        timeoutMs: Int,
+    ): Float? =
+        withContext(Dispatchers.IO) {
+            if (!noSystemPing) {
+                val out =
+                    runCatching {
+                        val p =
+                            ProcessBuilder(
+                                "/system/bin/ping",
+                                "-c",
+                                "1",
+                                "-W",
+                                ((timeoutMs + 999) / 1000).toString(),
+                                host,
+                            ).redirectErrorStream(true)
+                                .start()
+                        val text = p.inputStream.bufferedReader().readText()
+                        p.waitFor(3, TimeUnit.SECONDS)
+                        text
+                    }.getOrNull()
+                if (!out.isNullOrBlank() &&
+                    !out.contains("not permitted", ignoreCase = true) &&
+                    !out.contains("permission denied", ignoreCase = true)
+                ) {
+                    return@withContext parsePingOutput(out)
+                }
+                noSystemPing = true
             }
-            noSystemPing = true
+            tcpProbe(host, timeoutMs)
         }
-        tcpProbe(host, timeoutMs)
-    }
 
     // The scanner already reads the gateway from DHCP (ConnectionInfo.gateway); nothing better here.
     override suspend fun defaultGateway(): String? = null
 }
 
 /** Round trip measured with a TCP connection attempt; a refused connection still measures latency. */
-private fun tcpProbe(host: String, timeoutMs: Int): Float? {
+private fun tcpProbe(
+    host: String,
+    timeoutMs: Int,
+): Float? {
     for (port in intArrayOf(53, 80, 443)) {
         val start = System.nanoTime()
         try {

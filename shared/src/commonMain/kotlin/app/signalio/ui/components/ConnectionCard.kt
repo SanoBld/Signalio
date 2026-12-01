@@ -38,7 +38,12 @@ import app.signalio.ui.i18n.LocalStrings
 import app.signalio.ui.theme.LocalUnits
 
 @Composable
-fun ConnectionCard(conn: ConnectionInfo?, network: WifiNetwork?, onClick: (() -> Unit)?, modifier: Modifier = Modifier) {
+fun ConnectionCard(
+    conn: ConnectionInfo?,
+    network: WifiNetwork?,
+    onClick: (() -> Unit)?,
+    modifier: Modifier = Modifier,
+) {
     val t = LocalStrings.current
     val u = LocalUnits.current
     val cs = MaterialTheme.colorScheme
@@ -48,7 +53,11 @@ fun ConnectionCard(conn: ConnectionInfo?, network: WifiNetwork?, onClick: (() ->
             shape = MaterialTheme.shapes.large,
             colors = CardDefaults.cardColors(containerColor = cs.surfaceContainerHigh),
         ) {
-            Row(Modifier.padding(20.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+            Row(
+                Modifier.padding(20.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(16.dp),
+            ) {
                 SIcon(Res.drawable.ic_signal_wifi_0_bar, tint = cs.onSurfaceVariant, size = 32.dp)
                 Column {
                     Text(t.notConnected, style = MaterialTheme.typography.titleMedium)
@@ -62,22 +71,27 @@ fun ConnectionCard(conn: ConnectionInfo?, network: WifiNetwork?, onClick: (() ->
     val strength = rssi?.let { Rssi.strength(it) } ?: SignalStrength.TWO
     val freq = conn.frequencyMhz ?: network?.frequencyMhz
     val standard = conn.standard.ifBlank { network?.standard.orEmpty() }
-    val subtitle = listOfNotNull(
-        standard.takeIf { it.isNotBlank() }?.let { shortStandard(it) },
-        freq?.let { Channels.bandOf(it).label },
-        (conn.channel ?: network?.channel)?.let { "${t.channelShort} $it" },
-        network?.let { "${it.width.mhz} MHz" },
-    ).joinToString(" - ")
-    val rows = listOfNotNull(
-        conn.linkSpeedMbps?.let { t.linkSpeed to "$it Mbps" },
-        if (conn.txMbps != null && conn.rxMbps != null) t.linkSpeed to t.txRx(conn.txMbps, conn.rxMbps) else null,
-        conn.ip.takeIf { it.isNotBlank() }?.let { t.ipAddress to it },
-        conn.gateway.takeIf { it.isNotBlank() }?.let { t.gateway to it },
-        conn.dns.takeIf { it.isNotBlank() }?.let { t.dns to it },
-        conn.security.ifBlank { network?.security.orEmpty() }.takeIf { it.isNotBlank() }?.let { t.security to it },
-        network?.vendor?.takeIf { it.isNotBlank() }?.let { t.vendor to it },
-        conn.bssid.takeIf { it.isNotBlank() }?.let { t.bssid to it },
-    )
+    val subtitle =
+        listOfNotNull(
+            standard.takeIf { it.isNotBlank() }?.let { shortStandard(it) },
+            freq?.let { Channels.bandOf(it).label },
+            (conn.channel ?: network?.channel)?.let { "${t.channelShort} $it" },
+            network?.let { "${it.width.mhz} MHz" },
+        ).joinToString(" - ")
+    val rows =
+        listOfNotNull(
+            conn.linkSpeedMbps?.let { t.linkSpeed to "$it Mbps" },
+            if (conn.txMbps != null && conn.rxMbps != null) t.linkSpeed to t.txRx(conn.txMbps, conn.rxMbps) else null,
+            conn.ip.takeIf { it.isNotBlank() }?.let { t.ipAddress to it },
+            conn.gateway.takeIf { it.isNotBlank() }?.let { t.gateway to it },
+            conn.dns.takeIf { it.isNotBlank() }?.let { t.dns to it },
+            conn.security
+                .ifBlank { network?.security.orEmpty() }
+                .takeIf { it.isNotBlank() }
+                ?.let { t.security to it },
+            network?.vendor?.takeIf { it.isNotBlank() }?.let { t.vendor to it },
+            conn.bssid.takeIf { it.isNotBlank() }?.let { t.bssid to it },
+        )
     ExpressiveCard(
         modifier = modifier.fillMaxWidth(),
         onClick = onClick,
@@ -101,7 +115,11 @@ fun ConnectionCard(conn: ConnectionInfo?, network: WifiNetwork?, onClick: (() ->
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 rows.forEach { (k, v) ->
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                        Text(k, style = MaterialTheme.typography.labelLarge, color = cs.onPrimaryContainer.copy(alpha = 0.75f))
+                        Text(
+                            k,
+                            style = MaterialTheme.typography.labelLarge,
+                            color = cs.onPrimaryContainer.copy(alpha = 0.75f),
+                        )
                         Text(v, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(start = 12.dp))
                     }
                 }

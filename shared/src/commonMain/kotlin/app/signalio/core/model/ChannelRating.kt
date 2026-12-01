@@ -12,4 +12,9 @@
  */
 package app.signalio.core.model
 
-data class ChannelRating(val channel: Int, val band: WifiBand, val apCount: Int, val score: Float)
+data class ChannelRating(
+    val channel: Int,
+    val band: WifiBand,
+    val apCount: Int,
+    val score: Float,
+)

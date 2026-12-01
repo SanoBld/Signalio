@@ -22,8 +22,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import app.signalio.core.model.SignalStrength
 import app.signalio.shared.res.Res
-import app.signalio.shared.res.ic_check
-import app.signalio.shared.res.ic_expand_more
 import app.signalio.shared.res.ic_lock
 import app.signalio.shared.res.ic_lock_open
 import app.signalio.shared.res.ic_signal_wifi_0_bar
@@ -35,16 +33,23 @@ import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
 
 @Composable
-fun SIcon(res: DrawableResource, modifier: Modifier = Modifier, tint: Color = LocalContentColor.current, size: Dp = 24.dp) {
+fun SIcon(
+    res: DrawableResource,
+    modifier: Modifier = Modifier,
+    tint: Color = LocalContentColor.current,
+    size: Dp = 24.dp,
+) {
     Icon(painterResource(res), contentDescription = null, modifier = modifier.size(size), tint = tint)
 }
 
-fun signalIconFor(s: SignalStrength): DrawableResource = when (s) {
-    SignalStrength.ZERO -> Res.drawable.ic_signal_wifi_0_bar
-    SignalStrength.ONE -> Res.drawable.ic_signal_wifi_1_bar
-    SignalStrength.TWO -> Res.drawable.ic_signal_wifi_2_bar
-    SignalStrength.THREE -> Res.drawable.ic_signal_wifi_3_bar
-    SignalStrength.FOUR -> Res.drawable.ic_signal_wifi_4_bar
-}
+fun signalIconFor(s: SignalStrength): DrawableResource =
+    when (s) {
+        SignalStrength.ZERO -> Res.drawable.ic_signal_wifi_0_bar
+        SignalStrength.ONE -> Res.drawable.ic_signal_wifi_1_bar
+        SignalStrength.TWO -> Res.drawable.ic_signal_wifi_2_bar
+        SignalStrength.THREE -> Res.drawable.ic_signal_wifi_3_bar
+        SignalStrength.FOUR -> Res.drawable.ic_signal_wifi_4_bar
+    }
 
-fun lockIconFor(security: String): DrawableResource = if (security.equals("Open", true)) Res.drawable.ic_lock_open else Res.drawable.ic_lock
+fun lockIconFor(security: String): DrawableResource =
+    if (security.equals("Open", true)) Res.drawable.ic_lock_open else Res.drawable.ic_lock

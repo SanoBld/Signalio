@@ -15,7 +15,10 @@ package app.signalio.ui.i18n
 import app.signalio.core.util.Country
 import java.util.Locale
 
-actual fun localizedCountryName(c: Country, languageCode: String): String {
+actual fun localizedCountryName(
+    c: Country,
+    languageCode: String,
+): String {
     val name = Locale("", c.code).getDisplayCountry(Locale.forLanguageTag(languageCode))
     // Unknown codes come back as the code itself: keep the English name in that case.
     return if (name.isBlank() || name.equals(c.code, ignoreCase = true)) c.en else name

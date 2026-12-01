@@ -12,4 +12,7 @@
  */
 package app.signalio.ui.i18n
 
-actual fun systemLanguageCode(): String = java.util.Locale.getDefault().language
+actual fun systemLanguageCode(): String =
+    java.util.Locale
+        .getDefault()
+        .language

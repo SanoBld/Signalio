@@ -51,18 +51,27 @@ import app.signalio.shared.res.ic_delete
 import app.signalio.shared.res.ic_download
 import app.signalio.shared.res.ic_history
 import app.signalio.shared.res.ic_share
+import app.signalio.ui.components.CollapsibleGroup
 import app.signalio.ui.components.ExpressiveCard
 import app.signalio.ui.components.ExpressiveTextButton
 import app.signalio.ui.components.MenuAction
 import app.signalio.ui.components.SettingRow
-import app.signalio.ui.components.CollapsibleGroup
 import app.signalio.ui.components.ShareMenuButton
 import app.signalio.ui.i18n.Strings
 
 @Composable
-internal fun SpeedHistory(settings: AppSettings, history: List<SpeedResult>, u: UnitPrefs, t: Strings) {
+internal fun SpeedHistory(
+    settings: AppSettings,
+    history: List<SpeedResult>,
+    u: UnitPrefs,
+    t: Strings,
+) {
     if (history.isEmpty()) {
-        Text(t.historyEmpty, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(
+            t.historyEmpty,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
         return
     }
     val share = rememberShareActions()
@@ -70,13 +79,32 @@ internal fun SpeedHistory(settings: AppSettings, history: List<SpeedResult>, u: 
     var detail by remember { mutableStateOf<Long?>(null) }
     val shown = if (all) history else history.take(5)
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Text(t.historyTitle, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f).padding(start = 4.dp))
+        Text(
+            t.historyTitle,
+            style = MaterialTheme.typography.titleMedium,
+            modifier = Modifier.weight(1f).padding(start = 4.dp),
+        )
         ShareMenuButton(
             listOf(
-                MenuAction(t.shareText, Res.drawable.ic_share) { share.shareText("Signalio", speedHistoryText(history, u, t)) },
-                MenuAction(t.shareCsv, Res.drawable.ic_share) { share.shareText("Signalio CSV", speedHistoryCsv(history)) },
-                MenuAction(t.saveCsv, Res.drawable.ic_download) { share.saveFile("signalio-speed-history.csv", "text/csv", speedHistoryCsv(history)) },
-                MenuAction(t.saveJson, Res.drawable.ic_download) { share.saveFile("signalio-speed-history.json", "application/json", app.signalio.core.export.speedHistoryJson(history)) },
+                MenuAction(
+                    t.shareText,
+                    Res.drawable.ic_share,
+                ) { share.shareText("Signalio", speedHistoryText(history, u, t)) },
+                MenuAction(
+                    t.shareCsv,
+                    Res.drawable.ic_share,
+                ) { share.shareText("Signalio CSV", speedHistoryCsv(history)) },
+                MenuAction(t.saveCsv, Res.drawable.ic_download) {
+                    share.saveFile("signalio-speed-history.csv", "text/csv", speedHistoryCsv(history))
+                },
+                MenuAction(t.saveJson, Res.drawable.ic_download) {
+                    share.saveFile(
+                        "signalio-speed-history.json",
+                        "application/json",
+                        app.signalio.core.export
+                            .speedHistoryJson(history),
+                    )
+                },
             ),
         )
     }
@@ -108,11 +136,20 @@ internal fun SpeedHistory(settings: AppSettings, history: List<SpeedResult>, u: 
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun SpeedDetailSheet(r: SpeedResult, u: UnitPrefs, t: Strings, onDismiss: () -> Unit, onDelete: () -> Unit) {
+private fun SpeedDetailSheet(
+    r: SpeedResult,
+    u: UnitPrefs,
+    t: Strings,
+    onDismiss: () -> Unit,
+    onDelete: () -> Unit,
+) {
     val cs = MaterialTheme.colorScheme
     val share = rememberShareActions()
     val text = speedResultText(r, u, t)
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+    ) {
         Column(
             Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 16.dp).padding(bottom = 32.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
@@ -120,12 +157,19 @@ private fun SpeedDetailSheet(r: SpeedResult, u: UnitPrefs, t: Strings, onDismiss
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     Text(t.secSpeedDetails, style = MaterialTheme.typography.headlineSmall)
-                    Text(formatFullDateTime(r.ts), style = MaterialTheme.typography.bodyMedium, color = cs.onSurfaceVariant)
+                    Text(
+                        formatFullDateTime(r.ts),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = cs.onSurfaceVariant,
+                    )
                 }
                 ShareMenuButton(
                     listOf(
                         MenuAction(t.shareText, Res.drawable.ic_share) { share.shareText("Signalio", text) },
-                        MenuAction(t.saveFile, Res.drawable.ic_download) { share.saveFile("signalio-speed-${r.ts}.txt", "text/plain", text) },
+                        MenuAction(
+                            t.saveFile,
+                            Res.drawable.ic_download,
+                        ) { share.saveFile("signalio-speed-${r.ts}.txt", "text/plain", text) },
                         MenuAction(t.deleteEntry, Res.drawable.ic_delete) { onDelete() },
                     ),
                 )
@@ -133,7 +177,11 @@ private fun SpeedDetailSheet(r: SpeedResult, u: UnitPrefs, t: Strings, onDismiss
             ExpressiveCard(
                 Modifier.fillMaxWidth(),
                 restingCorner = 32.dp,
-                colors = CardDefaults.cardColors(containerColor = cs.tertiaryContainer, contentColor = cs.onTertiaryContainer),
+                colors =
+                    CardDefaults.cardColors(
+                        containerColor = cs.tertiaryContainer,
+                        contentColor = cs.onTertiaryContainer,
+                    ),
             ) {
                 Row(Modifier.padding(20.dp)) {
                     Column(Modifier.weight(1f)) {
@@ -151,22 +199,43 @@ private fun SpeedDetailSheet(r: SpeedResult, u: UnitPrefs, t: Strings, onDismiss
             if (r.downSamples.size > 1 || r.upSamples.size > 1) {
                 SpeedChart(r.downSamples, r.upSamples, cs.primary, cs.tertiary, Modifier.fillMaxWidth().height(90.dp))
             }
-            val rows = buildList {
-                add(SettingRow(t.server, value = r.server, dense = true))
-                if (r.serverHost.isNotBlank()) add(SettingRow(t.serverHost, value = r.serverHost, dense = true))
-                if (r.serverColo.isNotBlank()) add(SettingRow(t.serverLocation, value = r.serverColo, dense = true))
-                if (r.publicIp.isNotBlank()) add(SettingRow(t.publicIp, value = r.publicIp, dense = true))
-                add(SettingRow(t.ping, value = "${r.pingMs} ms", dense = true))
-                add(SettingRow(t.jitter, value = "${r.jitterMs} ms", dense = true))
-                if (r.pingMin > 0) add(SettingRow(t.pingMin, value = "${r.pingMin} ms", dense = true))
-                if (r.pingAvg > 0) add(SettingRow(t.pingAvg, value = "${r.pingAvg} ms", dense = true))
-                if (r.pingMax > 0) add(SettingRow(t.pingMax, value = "${r.pingMax} ms", dense = true))
-                if (r.downPeak > 0f) add(SettingRow("${t.download} - ${t.peakSpeed}", value = u.speed(r.downPeak), dense = true))
-                if (r.downBytes > 0L) add(SettingRow("${t.download} - ${t.dataUsed}", value = t.dataSize(r.downBytes), dense = true))
-                if (r.upPeak > 0f) add(SettingRow("${t.upload} - ${t.peakSpeed}", value = u.speed(r.upPeak), dense = true))
-                if (r.upBytes > 0L) add(SettingRow("${t.upload} - ${t.dataUsed}", value = t.dataSize(r.upBytes), dense = true))
-                if (r.durationMs > 0L) add(SettingRow(t.totalTime, value = "${r.durationMs / 100 / 10.0} s", dense = true))
-            }
+            val rows =
+                buildList {
+                    add(SettingRow(t.server, value = r.server, dense = true))
+                    if (r.serverHost.isNotBlank()) add(SettingRow(t.serverHost, value = r.serverHost, dense = true))
+                    if (r.serverColo.isNotBlank()) add(SettingRow(t.serverLocation, value = r.serverColo, dense = true))
+                    if (r.publicIp.isNotBlank()) add(SettingRow(t.publicIp, value = r.publicIp, dense = true))
+                    add(SettingRow(t.ping, value = "${r.pingMs} ms", dense = true))
+                    add(SettingRow(t.jitter, value = "${r.jitterMs} ms", dense = true))
+                    if (r.pingMin > 0) add(SettingRow(t.pingMin, value = "${r.pingMin} ms", dense = true))
+                    if (r.pingAvg > 0) add(SettingRow(t.pingAvg, value = "${r.pingAvg} ms", dense = true))
+                    if (r.pingMax > 0) add(SettingRow(t.pingMax, value = "${r.pingMax} ms", dense = true))
+                    if (r.downPeak >
+                        0f
+                    ) {
+                        add(SettingRow("${t.download} - ${t.peakSpeed}", value = u.speed(r.downPeak), dense = true))
+                    }
+                    if (r.downBytes >
+                        0L
+                    ) {
+                        add(SettingRow("${t.download} - ${t.dataUsed}", value = t.dataSize(r.downBytes), dense = true))
+                    }
+                    if (r.upPeak >
+                        0f
+                    ) {
+                        add(SettingRow("${t.upload} - ${t.peakSpeed}", value = u.speed(r.upPeak), dense = true))
+                    }
+                    if (r.upBytes >
+                        0L
+                    ) {
+                        add(SettingRow("${t.upload} - ${t.dataUsed}", value = t.dataSize(r.upBytes), dense = true))
+                    }
+                    if (r.durationMs >
+                        0L
+                    ) {
+                        add(SettingRow(t.totalTime, value = "${r.durationMs / 100 / 10.0} s", dense = true))
+                    }
+                }
             CollapsibleGroup(t.secSpeedDetails, rows)
             if (r.ssid.isNotBlank() || r.bssid.isNotBlank()) {
                 CollapsibleGroup(

@@ -16,8 +16,15 @@ import java.util.prefs.Preferences
 
 class PreferencesStore : KeyValueStore {
     private val node: Preferences = Preferences.userRoot().node("app/signalio")
+
     override fun get(key: String): String? = node.get(key, null)
-    override fun put(key: String, value: String) = node.put(key, value)
+
+    override fun put(
+        key: String,
+        value: String,
+    ) = node.put(key, value)
+
     override fun clear() = node.clear()
+
     override fun all(): Map<String, String> = node.keys().mapNotNull { k -> node.get(k, null)?.let { k to it } }.toMap()
 }

@@ -38,7 +38,13 @@ import app.signalio.ui.i18n.LocalStrings
  * The main screens stay readable; the expert-level detail is one tap away.
  */
 @Composable
-fun InfoTip(title: String, body: String, modifier: Modifier = Modifier, buttonSize: Dp = 40.dp, iconSize: Dp = 20.dp) {
+fun InfoTip(
+    title: String,
+    body: String,
+    modifier: Modifier = Modifier,
+    buttonSize: Dp = 40.dp,
+    iconSize: Dp = 20.dp,
+) {
     val t = LocalStrings.current
     var open by remember { mutableStateOf(false) }
     IconButton(onClick = { open = true }, modifier = modifier.size(buttonSize)) {

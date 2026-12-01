@@ -24,9 +24,14 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 
 /** Minimal line chart of dBm samples (null = not seen). */
 @Composable
-fun Sparkline(values: List<Int?>, color: Color, modifier: Modifier = Modifier) {
+fun Sparkline(
+    values: List<Int?>,
+    color: Color,
+    modifier: Modifier = Modifier,
+) {
     Canvas(modifier) {
         val span = (values.size - 1).coerceAtLeast(1)
+
         fun y(v: Int) = size.height - ((v.coerceIn(-100, -30) + 100) / 70f) * size.height
         var seg = mutableListOf<Offset>()
         val segments = mutableListOf(seg)
@@ -41,21 +46,23 @@ fun Sparkline(values: List<Int?>, color: Color, modifier: Modifier = Modifier) {
             }
         }
         segments.filter { it.size >= 2 }.forEach { pts ->
-            val line = Path().apply {
-                moveTo(pts[0].x, pts[0].y)
-                for (i in 1 until pts.size) {
-                    val a = pts[i - 1]
-                    val b = pts[i]
-                    val mx = (a.x + b.x) / 2f
-                    cubicTo(mx, a.y, mx, b.y, b.x, b.y)
+            val line =
+                Path().apply {
+                    moveTo(pts[0].x, pts[0].y)
+                    for (i in 1 until pts.size) {
+                        val a = pts[i - 1]
+                        val b = pts[i]
+                        val mx = (a.x + b.x) / 2f
+                        cubicTo(mx, a.y, mx, b.y, b.x, b.y)
+                    }
                 }
-            }
-            val fill = Path().apply {
-                addPath(line)
-                lineTo(pts.last().x, size.height)
-                lineTo(pts.first().x, size.height)
-                close()
-            }
+            val fill =
+                Path().apply {
+                    addPath(line)
+                    lineTo(pts.last().x, size.height)
+                    lineTo(pts.first().x, size.height)
+                    close()
+                }
             drawPath(fill, Brush.verticalGradient(listOf(color.copy(alpha = 0.3f), color.copy(alpha = 0f))))
             drawPath(line, color, style = Stroke(width = 5f, cap = StrokeCap.Round))
         }

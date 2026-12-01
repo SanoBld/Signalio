@@ -6,9 +6,14 @@ plugins {
     alias(libs.plugins.kotlin.serialization)
 }
 
-val ksProps = Properties().apply {
-    rootProject.file("keystore.properties").takeIf { it.exists() }?.inputStream()?.use(::load)
-}
+val ksProps =
+    Properties().apply {
+        rootProject
+            .file("keystore.properties")
+            .takeIf { it.exists() }
+            ?.inputStream()
+            ?.use(::load)
+    }
 
 android {
     namespace = "app.signalio"
@@ -18,7 +23,13 @@ android {
         minSdk = 26
         targetSdk = 37
         versionCode = System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull() ?: 1
-        versionName = providers.gradleProperty("appVersion").get().trim().removePrefix("v").ifBlank { "0.0.0" }
+        versionName =
+            providers
+                .gradleProperty("appVersion")
+                .get()
+                .trim()
+                .removePrefix("v")
+                .ifBlank { "0.0.0" }
     }
     signingConfigs {
         getByName("debug") {
@@ -36,7 +47,10 @@ android {
         }
     }
     buildTypes {
-        debug { applicationIdSuffix = ".debug"; versionNameSuffix = "-debug" }
+        debug {
+            applicationIdSuffix = ".debug"
+            versionNameSuffix = "-debug"
+        }
         release {
             isMinifyEnabled = true
             isShrinkResources = true

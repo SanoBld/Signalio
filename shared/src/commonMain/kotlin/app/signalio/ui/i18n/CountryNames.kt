@@ -15,4 +15,7 @@ package app.signalio.ui.i18n
 import app.signalio.core.util.Country
 
 /** Country name in the given ISO 639-1 language, from the platform locale data (English name as fallback). */
-expect fun localizedCountryName(c: Country, languageCode: String): String
+expect fun localizedCountryName(
+    c: Country,
+    languageCode: String,
+): String

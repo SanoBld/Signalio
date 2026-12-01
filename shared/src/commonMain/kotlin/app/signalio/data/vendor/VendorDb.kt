@@ -65,6 +65,14 @@ class VendorDb {
             if (at >= 0) return names[nameIndex[at]]
         }
         val second = hex[1]
-        return if (second == '2' || second == '6' || second == 'A' || second == 'E') "Private (randomized address)" else ""
+        return if (second == '2' ||
+            second == '6' ||
+            second == 'A' ||
+            second == 'E'
+        ) {
+            "Private (randomized address)"
+        } else {
+            ""
+        }
     }
 }

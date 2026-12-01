@@ -49,13 +49,26 @@ data class SpeedResult(
     val down: Float,
     val up: Float,
     // Detailed fields (defaults keep older saved results readable).
-    val pingMin: Int = 0, val pingMax: Int = 0, val pingAvg: Int = 0,
-    val downPeak: Float = 0f, val upPeak: Float = 0f,
-    val downBytes: Long = 0L, val upBytes: Long = 0L, val durationMs: Long = 0L,
-    val serverHost: String = "", val serverColo: String = "", val publicIp: String = "",
-    val ssid: String = "", val bssid: String = "", val rssi: Int = 0, val band: String = "",
-    val channel: Int = 0, val linkMbps: Int = 0, val standard: String = "",
-    val downSamples: List<Float> = emptyList(), val upSamples: List<Float> = emptyList(),
+    val pingMin: Int = 0,
+    val pingMax: Int = 0,
+    val pingAvg: Int = 0,
+    val downPeak: Float = 0f,
+    val upPeak: Float = 0f,
+    val downBytes: Long = 0L,
+    val upBytes: Long = 0L,
+    val durationMs: Long = 0L,
+    val serverHost: String = "",
+    val serverColo: String = "",
+    val publicIp: String = "",
+    val ssid: String = "",
+    val bssid: String = "",
+    val rssi: Int = 0,
+    val band: String = "",
+    val channel: Int = 0,
+    val linkMbps: Int = 0,
+    val standard: String = "",
+    val downSamples: List<Float> = emptyList(),
+    val upSamples: List<Float> = emptyList(),
 )
 
 data class SpeedServer(
@@ -68,22 +81,36 @@ data class SpeedServer(
 )
 
 object SpeedServers {
-    val default = SpeedServer(
-        "cloudflare", "Cloudflare", "Global network",
-        "https://speed.cloudflare.com/__down?bytes=25000000", "https://speed.cloudflare.com/__up",
-        "https://speed.cloudflare.com/__down?bytes=0",
-    )
-    val builtIn = listOf(
-        default,
-        SpeedServer("ovh", "OVHcloud", "France", "https://proof.ovh.net/files/100Mb.dat"),
-        SpeedServer("hetzner-nbg", "Hetzner Nuremberg", "Germany", "https://nbg1-speed.hetzner.com/100MB.bin"),
-        SpeedServer("hetzner-fsn", "Hetzner Falkenstein", "Germany", "https://fsn1-speed.hetzner.com/100MB.bin"),
-        SpeedServer("tele2", "Tele2", "Sweden", "https://speedtest.tele2.net/100MB.zip", "https://speedtest.tele2.net/upload.php"),
-    )
+    val default =
+        SpeedServer(
+            "cloudflare",
+            "Cloudflare",
+            "Global network",
+            "https://speed.cloudflare.com/__down?bytes=25000000",
+            "https://speed.cloudflare.com/__up",
+            "https://speed.cloudflare.com/__down?bytes=0",
+        )
+    val builtIn =
+        listOf(
+            default,
+            SpeedServer("ovh", "OVHcloud", "France", "https://proof.ovh.net/files/100Mb.dat"),
+            SpeedServer("hetzner-nbg", "Hetzner Nuremberg", "Germany", "https://nbg1-speed.hetzner.com/100MB.bin"),
+            SpeedServer("hetzner-fsn", "Hetzner Falkenstein", "Germany", "https://fsn1-speed.hetzner.com/100MB.bin"),
+            SpeedServer(
+                "tele2",
+                "Tele2",
+                "Sweden",
+                "https://speedtest.tele2.net/100MB.zip",
+                "https://speedtest.tele2.net/upload.php",
+            ),
+        )
     val custom = SpeedServer("custom", "Custom server", "Your own URL", "")
     val all = builtIn + custom
 }
 
 interface SpeedTest {
-    fun run(server: SpeedServer, durationSec: Int): Flow<SpeedState>
+    fun run(
+        server: SpeedServer,
+        durationSec: Int,
+    ): Flow<SpeedState>
 }

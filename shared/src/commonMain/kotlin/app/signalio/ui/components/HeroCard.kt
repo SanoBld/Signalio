@@ -12,7 +12,6 @@
  */
 package app.signalio.ui.components
 
-import app.signalio.ui.theme.orSnap
 import androidx.compose.animation.core.animateIntAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Arrangement
@@ -23,7 +22,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -35,14 +33,18 @@ import app.signalio.core.model.WifiBand
 import app.signalio.core.model.WifiNetwork
 import app.signalio.core.util.Rssi
 import app.signalio.core.util.signal
-import app.signalio.ui.i18n.LocalStrings
-import app.signalio.ui.theme.LocalUnits
 import app.signalio.shared.res.Res
 import app.signalio.shared.res.ic_wifi_tethering
+import app.signalio.ui.i18n.LocalStrings
+import app.signalio.ui.theme.LocalUnits
+import app.signalio.ui.theme.orSnap
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-fun HeroCard(networks: List<WifiNetwork>, modifier: Modifier = Modifier) {
+fun HeroCard(
+    networks: List<WifiNetwork>,
+    modifier: Modifier = Modifier,
+) {
     val cs = MaterialTheme.colorScheme
     val u = LocalUnits.current
     val t = LocalStrings.current
@@ -71,7 +73,10 @@ fun HeroCard(networks: List<WifiNetwork>, modifier: Modifier = Modifier) {
                     SignalChip("${b.label}: $c")
                 }
             }
-            ProgressBar(progress = { (best?.let { Rssi.percent(it.rssi) } ?: 0) / 100f }, modifier = Modifier.fillMaxWidth())
+            ProgressBar(
+                progress = { (best?.let { Rssi.percent(it.rssi) } ?: 0) / 100f },
+                modifier = Modifier.fillMaxWidth(),
+            )
         }
     }
 }

@@ -33,13 +33,14 @@ class MainActivity : ComponentActivity() {
         installSplashScreen()
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        val perms = buildList {
-            add(Manifest.permission.ACCESS_FINE_LOCATION)
-            if (Build.VERSION.SDK_INT >= 33) {
-                add(Manifest.permission.NEARBY_WIFI_DEVICES)
-                add(Manifest.permission.POST_NOTIFICATIONS) // update notifications
+        val perms =
+            buildList {
+                add(Manifest.permission.ACCESS_FINE_LOCATION)
+                if (Build.VERSION.SDK_INT >= 33) {
+                    add(Manifest.permission.NEARBY_WIFI_DEVICES)
+                    add(Manifest.permission.POST_NOTIFICATIONS) // update notifications
+                }
             }
-        }
         permissions.launch(perms.toTypedArray())
         setContent { App() }
     }

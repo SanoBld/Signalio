@@ -25,14 +25,9 @@ Strength goes from red (weak, around -95 dBm) through amber to green (strong, -4
 
 ## Desktop window
 
-The window is undecorated and draws its own title bar so that it follows the app theme:
-- native buttons only: minimize, maximize / restore, close on Windows and Linux; traffic lights on macOS;
-- the connected network is shown live in the title bar;
-- dragging to the top edge maximizes, to a side edge snaps to half the screen; dragging a maximized
-  window restores it under the cursor;
-- F11 toggles fullscreen, Esc leaves it; the bar slides in when the pointer touches the top edge;
-- resize borders only exist while the window floats;
-- the bar is dimmed while the window is not focused.
+The window keeps the system title bar and borders. The operating system therefore handles snapping and
+snap layouts (Windows), tiling (Linux) and the window buttons (macOS). The app only sets a minimum size,
+the window icon and the F11 / Esc fullscreen shortcut.
 
 ## Website
 

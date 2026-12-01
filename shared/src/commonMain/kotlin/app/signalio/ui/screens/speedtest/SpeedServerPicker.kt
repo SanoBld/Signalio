@@ -18,7 +18,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import app.signalio.ui.components.ExpressiveTextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -30,15 +29,22 @@ import androidx.compose.ui.unit.dp
 import app.signalio.data.prefs.AppSettings
 import app.signalio.data.speedtest.SpeedServers
 import app.signalio.ui.components.ChoiceDialog
+import app.signalio.ui.components.ExpressiveTextButton
 import app.signalio.ui.i18n.LocalStrings
 
 @Composable
-fun SpeedServerPicker(settings: AppSettings, onDismiss: () -> Unit) {
+fun SpeedServerPicker(
+    settings: AppSettings,
+    onDismiss: () -> Unit,
+) {
     val t = LocalStrings.current
     val selected by settings.speedServer.state.collectAsState()
     var customOpen by remember { mutableStateOf(false) }
     if (customOpen) {
-        CustomServerDialog(settings) { customOpen = false; onDismiss() }
+        CustomServerDialog(settings) {
+            customOpen = false
+            onDismiss()
+        }
     } else {
         ChoiceDialog(
             title = t.testServer,
@@ -55,7 +61,10 @@ fun SpeedServerPicker(settings: AppSettings, onDismiss: () -> Unit) {
 }
 
 @Composable
-private fun CustomServerDialog(settings: AppSettings, onDismiss: () -> Unit) {
+private fun CustomServerDialog(
+    settings: AppSettings,
+    onDismiss: () -> Unit,
+) {
     val t = LocalStrings.current
     var down by remember { mutableStateOf(settings.customDownloadUrl.value) }
     var up by remember { mutableStateOf(settings.customUploadUrl.value) }
@@ -64,8 +73,16 @@ private fun CustomServerDialog(settings: AppSettings, onDismiss: () -> Unit) {
         title = { Text(t.customServer) },
         text = {
             Column {
-                OutlinedTextField(down, { down = it }, Modifier.fillMaxWidth(), singleLine = true, label = { Text(t.downloadUrlLabel) })
-                OutlinedTextField(up, { up = it }, Modifier.fillMaxWidth().padding(top = 12.dp), singleLine = true, label = { Text(t.uploadUrlLabel) })
+                OutlinedTextField(
+                    down,
+                    { down = it },
+                    Modifier.fillMaxWidth(),
+                    singleLine = true,
+                    label = { Text(t.downloadUrlLabel) },
+                )
+                OutlinedTextField(up, {
+                    up = it
+                }, Modifier.fillMaxWidth().padding(top = 12.dp), singleLine = true, label = { Text(t.uploadUrlLabel) })
             }
         },
         confirmButton = {

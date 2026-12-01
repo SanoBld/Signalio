@@ -37,8 +37,15 @@ private fun RoundedPolygon.toComposePath(): Path {
 }
 
 /** Compose [Shape] drawing a Material 3 Expressive polygon (cookie, burst, clover...) fitted to the component bounds. */
-class PolygonShape(private val polygon: RoundedPolygon, private val startAngle: Int = 0) : Shape {
-    override fun createOutline(size: Size, layoutDirection: LayoutDirection, density: Density): Outline {
+class PolygonShape(
+    private val polygon: RoundedPolygon,
+    private val startAngle: Int = 0,
+) : Shape {
+    override fun createOutline(
+        size: Size,
+        layoutDirection: LayoutDirection,
+        density: Density,
+    ): Outline {
         // A fresh path per call: the polygon helper must not share mutable paths between layers.
         val path = polygon.toComposePath()
         val b = path.getBounds()

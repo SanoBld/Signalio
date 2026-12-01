@@ -27,15 +27,23 @@ import kotlinx.coroutines.launch
 
 sealed interface UpdateStatus {
     data object Idle : UpdateStatus
+
     data object Checking : UpdateStatus
+
     data object UpToDate : UpdateStatus
 
     /** The repository has no published release yet. */
     data object NoRelease : UpdateStatus
-    data class Available(val release: ReleaseInfo, val asset: ReleaseAsset?) : UpdateStatus
+
+    data class Available(
+        val release: ReleaseInfo,
+        val asset: ReleaseAsset?,
+    ) : UpdateStatus
 
     /** [rateLimited] is true when GitHub refused because of too many requests from this network. */
-    data class Failed(val rateLimited: Boolean) : UpdateStatus
+    data class Failed(
+        val rateLimited: Boolean,
+    ) : UpdateStatus
 }
 
 /**
@@ -56,13 +64,16 @@ class UpdateState(
     val platformName: String get() = platform.platformName
 
     /** Release to advertise in the banner and as a badge: available, not skipped, not dismissed. */
-    val announced: StateFlow<ReleaseInfo?> = combine(_status, settings.updateSkipped.state, dismissed) { s, skipped, later ->
-        (s as? UpdateStatus.Available)?.release?.takeIf { it.version != skipped && it.version != later }
-    }.stateIn(scope, SharingStarted.Eagerly, null)
+    val announced: StateFlow<ReleaseInfo?> =
+        combine(_status, settings.updateSkipped.state, dismissed) { s, skipped, later ->
+            (s as? UpdateStatus.Available)?.release?.takeIf { it.version != skipped && it.version != later }
+        }.stateIn(scope, SharingStarted.Eagerly, null)
 
     /** True while a newer version exists, even if skipped (used for the settings badge). */
-    val hasUpdate: StateFlow<Boolean> = _status.map { it is UpdateStatus.Available }
-        .stateIn(scope, SharingStarted.Eagerly, false)
+    val hasUpdate: StateFlow<Boolean> =
+        _status
+            .map { it is UpdateStatus.Available }
+            .stateIn(scope, SharingStarted.Eagerly, false)
 
     private var job: Job? = null
 
@@ -70,38 +81,52 @@ class UpdateState(
      * Starts a check unless one is running. [notification] builds the (title, text) of the system
      * notification in the user's language; it is only used by automatic checks.
      */
-    fun check(manual: Boolean, notification: ((ReleaseInfo) -> Pair<String, String>)? = null): Job? {
+    fun check(
+        manual: Boolean,
+        notification: ((ReleaseInfo) -> Pair<String, String>)? = null,
+    ): Job? {
         if (job?.isActive == true) return job
-        job = scope.launch {
-            _status.value = UpdateStatus.Checking
-            val res = platform.get(RELEASES_API)
-            _status.value = when {
-                res.code == 200 -> runCatching { parseReleases(res.body) }.fold(
-                    onSuccess = { list ->
-                        settings.updateLastCheck.value = nowMs()
-                        val newest = newestRelease(list, settings.updatePrereleases.value)
-                        when {
-                            newest == null -> UpdateStatus.NoRelease
-                            compareVersions(newest.version, APP_VERSION) > 0 ->
-                                UpdateStatus.Available(newest, pickAsset(newest, platform.target))
-                            else -> UpdateStatus.UpToDate
-                        }
-                    },
-                    onFailure = { UpdateStatus.Failed(false) },
-                )
-                res.code == 404 -> UpdateStatus.NoRelease
-                res.code == 403 || res.code == 429 -> UpdateStatus.Failed(true)
-                else -> UpdateStatus.Failed(false)
+        job =
+            scope.launch {
+                _status.value = UpdateStatus.Checking
+                val res = platform.get(RELEASES_API)
+                _status.value =
+                    when {
+                        res.code == 200 ->
+                            runCatching { parseReleases(res.body) }.fold(
+                                onSuccess = { list ->
+                                    settings.updateLastCheck.value = nowMs()
+                                    val newest = newestRelease(list, settings.updatePrereleases.value)
+                                    when {
+                                        newest == null -> UpdateStatus.NoRelease
+                                        compareVersions(newest.version, APP_VERSION) > 0 ->
+                                            UpdateStatus.Available(newest, pickAsset(newest, platform.target))
+                                        else -> UpdateStatus.UpToDate
+                                    }
+                                },
+                                onFailure = { UpdateStatus.Failed(false) },
+                            )
+                        res.code == 404 -> UpdateStatus.NoRelease
+                        res.code == 403 || res.code == 429 -> UpdateStatus.Failed(true)
+                        else -> UpdateStatus.Failed(false)
+                    }
+                val s = _status.value
+                if (!manual && notification != null && s is UpdateStatus.Available) maybeNotify(s, notification)
             }
-            val s = _status.value
-            if (!manual && notification != null && s is UpdateStatus.Available) maybeNotify(s, notification)
-        }
         return job
     }
 
-    private fun maybeNotify(s: UpdateStatus.Available, text: (ReleaseInfo) -> Pair<String, String>) {
+    private fun maybeNotify(
+        s: UpdateStatus.Available,
+        text: (ReleaseInfo) -> Pair<String, String>,
+    ) {
         val v = s.release.version
-        if (!settings.updateNotify.value || v == settings.updateSkipped.value || v == settings.updateNotified.value) return
+        if (!settings.updateNotify.value ||
+            v == settings.updateSkipped.value ||
+            v == settings.updateNotified.value
+        ) {
+            return
+        }
         settings.updateNotified.value = v
         val (title, body) = text(s.release)
         platform.notify(title, body, s.asset?.url ?: s.release.pageUrl)
@@ -119,13 +144,22 @@ class UpdateState(
         }
     }
 
-    fun later(release: ReleaseInfo) { dismissed.value = release.version }
+    fun later(release: ReleaseInfo) {
+        dismissed.value = release.version
+    }
 
-    fun skip(release: ReleaseInfo) { settings.updateSkipped.value = release.version }
+    fun skip(release: ReleaseInfo) {
+        settings.updateSkipped.value = release.version
+    }
 
-    fun unskip() { settings.updateSkipped.value = "" }
+    fun unskip() {
+        settings.updateSkipped.value = ""
+    }
 
-    private fun nowMs(): Long = kotlin.time.Clock.System.now().toEpochMilliseconds()
+    private fun nowMs(): Long =
+        kotlin.time.Clock.System
+            .now()
+            .toEpochMilliseconds()
 
     companion object {
         private const val STARTUP_DELAY_MS = 4_000L

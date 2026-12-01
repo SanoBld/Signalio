@@ -13,6 +13,9 @@
 package app.signalio.ui.i18n
 
 import app.signalio.core.util.Country
+import app.signalio.data.device.AdapterType
+import app.signalio.data.device.DeviceField
+import app.signalio.data.device.DeviceSectionKind
 import app.signalio.data.prefs.AppLanguage
 import app.signalio.data.prefs.DistanceUnit
 import app.signalio.data.prefs.FontOption
@@ -20,9 +23,6 @@ import app.signalio.data.prefs.SignalUnit
 import app.signalio.data.prefs.SpeedUnit
 import app.signalio.data.prefs.ThemeMode
 import app.signalio.data.prefs.ThemePaletteStyle
-import app.signalio.data.device.AdapterType
-import app.signalio.data.device.DeviceField
-import app.signalio.data.device.DeviceSectionKind
 import app.signalio.domain.analysis.Insight
 import app.signalio.domain.analysis.InsightKind
 import app.signalio.ui.navigation.Tab
@@ -361,160 +361,229 @@ object ArStrings : Strings by EnStrings {
     override val wifiStandard = "معيار Wi-Fi"
     override val wps = "WPS"
     override val yes = "نعم"
-    override fun strongest(ssid: String, signal: String) = "الأقوى: $ssid ($signal)"
-    override fun txRx(tx: Int, rx: Int) = "إرسال $tx / استقبال $rx Mb/s"
-    override fun selectedInfo(ssid: String, dbm: Int, ch: Int, width: Int) = "$ssid - $dbm dBm - القناة $ch - $width MHz"
+
+    override fun strongest(
+        ssid: String,
+        signal: String,
+    ) = "الأقوى: $ssid ($signal)"
+
+    override fun txRx(
+        tx: Int,
+        rx: Int,
+    ) = "إرسال $tx / استقبال $rx Mb/s"
+
+    override fun selectedInfo(
+        ssid: String,
+        dbm: Int,
+        ch: Int,
+        width: Int,
+    ) = "$ssid - $dbm dBm - القناة $ch - $width MHz"
+
     override fun channelN(ch: Int) = "القناة $ch"
+
     override fun apCount(n: Int) = "$n نقطة وصول"
+
     override fun hmReady(acc: Int) = "دقة GPS: +/- $acc م. اضغط تسجيل وامشِ، أو المس لإضافة نقاط."
+
     override fun uploadFailed(reason: String) = "فشل الرفع: $reason"
+
     override fun samples(n: Int) = "$n قياسًا"
+
     override fun seconds(n: Int) = "$n ثانية"
+
     override fun importDoneBody(n: Int) = "تمت استعادة $n قيمة."
-    override fun bestChannel(ch: Int, aps: Int, score: Float) = "أفضل قناة: $ch ($aps نقطة وصول، التقييم ${score.r1()})"
+
+    override fun bestChannel(
+        ch: Int,
+        aps: Int,
+        score: Float,
+    ) = "أفضل قناة: $ch ($aps نقطة وصول، التقييم ${score.r1()})"
+
     override fun measurements(n: Int) = if (n <= 1) "قياس" else "قياسات"
+
     override fun savedCount(n: Int) = if (n <= 1) "$n محفوظة" else "$n محفوظة"
-    override fun refreshValue(sec: Int) = when {
-        sec <= 0 -> "فوري"
-        sec < 60 -> "$sec ث"
-        sec % 60 == 0 -> "${sec / 60} د"
-        else -> "${sec / 60} د ${sec % 60} ث"
-    }
-    override fun dataSize(bytes: Long) = if (bytes >= 1_000_000_000L) "${(bytes / 1e8).toFloat().div(10f).r1().replace('.', '.')} GB" else "${(bytes / 1e6).toFloat().r1().replace('.', '.')} MB"
-    override fun insightTitle(i: Insight) = when (i.kind) {
-        InsightKind.OPEN -> "شبكة مفتوحة: ${i.a}"
-        InsightKind.WEAK_SECURITY -> "أمان ضعيف: ${i.a}"
-        InsightKind.WEAK_CONNECTION -> "اتصال ضعيف"
-        InsightKind.CROWDED -> "قناة مزدحمة"
-        InsightKind.OVERLAP -> "قناة متداخلة"
-        InsightKind.HIDDEN -> "شبكات مخفية"
-        InsightKind.MULTIBAND -> "شبكات متعددة النطاقات"
-    }
-    override fun insightDetail(i: Insight) = when (i.kind) {
-        InsightKind.OPEN -> "بلا تشفير: يمكن للآخرين قراءة حركة البيانات."
-        InsightKind.WEAK_SECURITY -> "تستخدم ${i.b}. يُنصح بـ WPA2 أو WPA3."
-        InsightKind.WEAK_CONNECTION -> "إشارتك ${i.n} dBm. اقترب من الراوتر."
-        InsightKind.CROWDED -> "${i.n} شبكات أخرى تستخدم القناة ${i.a}. جرّب تبويب القنوات."
-        InsightKind.OVERLAP -> "القناة ${i.a} تتداخل مع القنوات المجاورة. القنوات 1 و6 و11 لا تتداخل."
-        InsightKind.HIDDEN -> "${i.n} شبكات لا تبثّ اسمها."
-        InsightKind.MULTIBAND -> "${i.n} شبكات متاحة على عدة نطاقات."
-    }
-    override fun tab(t: Tab) = when (t) {
-        Tab.Networks -> "الشبكات"
-        Tab.Channels -> "القنوات"
-        Tab.Heatmap -> "الخريطة"
-        Tab.Speed -> "السرعة"
-        Tab.Settings -> "الإعدادات"
-        else -> EnStrings.tab(t)
-    }
-    override fun deviceSection(k: DeviceSectionKind) = when (k) {
-        DeviceSectionKind.SYSTEM -> "النظام"
-        DeviceSectionKind.PROCESSOR -> "المعالج"
-        DeviceSectionKind.GRAPHICS -> "الرسوميات"
-        DeviceSectionKind.MEMORY -> "الذاكرة"
-        DeviceSectionKind.STORAGE -> "التخزين"
-        DeviceSectionKind.DISPLAY -> "الشاشة"
-        DeviceSectionKind.BATTERY -> "البطارية"
-        DeviceSectionKind.NETWORK -> "قدرات Wi-Fi"
-        else -> EnStrings.deviceSection(k)
-    }
-    override fun deviceField(f: DeviceField) = when (f) {
-        DeviceField.DEVICE -> "الجهاز"
-        DeviceField.MANUFACTURER -> "المصنّع"
-        DeviceField.MODEL -> "الطراز"
-        DeviceField.OS -> "نظام التشغيل"
-        DeviceField.OS_VERSION -> "الإصدار"
-        DeviceField.ARCHITECTURE -> "البنية"
-        DeviceField.KERNEL -> "النواة"
-        DeviceField.HOSTNAME -> "اسم الحاسوب"
-        DeviceField.SECURITY_PATCH -> "تحديث الأمان"
-        DeviceField.BOARD -> "اللوحة الأم"
-        DeviceField.BIOS -> "BIOS / البرنامج الثابت"
-        DeviceField.CPU -> "المعالج"
-        DeviceField.CORES -> "الأنوية"
-        DeviceField.THREADS -> "الخيوط"
-        DeviceField.MAX_FREQ -> "أقصى تردد"
-        DeviceField.SOC -> "الشريحة"
-        DeviceField.GPU -> "بطاقة الرسوميات"
-        DeviceField.DRIVER -> "برنامج التشغيل"
-        DeviceField.RAM_TOTAL -> "إجمالي RAM"
-        DeviceField.RAM_FREE -> "RAM المتاحة"
-        DeviceField.RESOLUTION -> "الدقة"
-        DeviceField.REFRESH_RATE -> "معدل التحديث"
-        DeviceField.DENSITY -> "الكثافة"
-        DeviceField.BATTERY_LEVEL -> "المستوى"
-        DeviceField.BATTERY_STATE -> "الحالة"
-        DeviceField.BATTERY_TEMP -> "درجة الحرارة"
-        DeviceField.BATTERY_TECH -> "التقنية"
-        DeviceField.WIFI_STANDARDS -> "المعايير المدعومة"
-        DeviceField.WIFI_BANDS -> "النطاقات المدعومة"
-        DeviceField.WIFI_CURRENT -> "الاتصال الحالي"
-        DeviceField.WIFI_LINK -> "سرعة الوصلة"
-        DeviceField.WIFI_FEATURES -> "ميزات Wi-Fi"
-        DeviceField.CELLULAR -> "الخلوي (4G/5G)"
-        else -> EnStrings.deviceField(f)
-    }
-    override fun adapterType(a: AdapterType) = when (a) {
-        AdapterType.ETHERNET -> "Ethernet"
-        AdapterType.WIFI -> "Wi-Fi"
-        AdapterType.CELLULAR -> "خلوي"
-        AdapterType.BLUETOOTH -> "Bluetooth"
-        AdapterType.OTHER -> "آخر"
-        else -> EnStrings.adapterType(a)
-    }
-    override fun themeModeLabel(m: ThemeMode) = when (m) {
-        ThemeMode.SYSTEM -> "حسب النظام"
-        ThemeMode.LIGHT -> "فاتحة"
-        ThemeMode.DARK -> "داكنة"
-        else -> EnStrings.themeModeLabel(m)
-    }
-    override fun paletteLabel(p: ThemePaletteStyle) = when (p) {
-        ThemePaletteStyle.TONAL_SPOT -> "نغمة لونية"
-        ThemePaletteStyle.VIBRANT -> "نابض"
-        ThemePaletteStyle.EXPRESSIVE -> "تعبيري"
-        ThemePaletteStyle.RAINBOW -> "قوس قزح"
-        ThemePaletteStyle.FRUIT_SALAD -> "سلطة فواكه"
-        ThemePaletteStyle.MONOCHROME -> "أحادي اللون"
-        ThemePaletteStyle.NEUTRAL -> "محايد"
-        ThemePaletteStyle.CONTENT -> "المحتوى"
-        else -> EnStrings.paletteLabel(p)
-    }
-    override fun signalUnitLabel(u: SignalUnit) = when (u) {
-        SignalUnit.DBM -> "dBm"
-        SignalUnit.PERCENT -> "نسبة مئوية"
-        else -> EnStrings.signalUnitLabel(u)
-    }
-    override fun distanceUnitLabel(u: DistanceUnit) = when (u) {
-        DistanceUnit.METERS -> "أمتار"
-        DistanceUnit.FEET -> "أقدام"
-        else -> EnStrings.distanceUnitLabel(u)
-    }
-    override fun speedUnitLabel(u: SpeedUnit) = when (u) {
-        SpeedUnit.MBPS -> "ميغابت في الثانية (Mb/s)"
-        SpeedUnit.MBYTES -> "ميغابايت في الثانية (MB/s)"
-        else -> EnStrings.speedUnitLabel(u)
-    }
+
+    override fun refreshValue(sec: Int) =
+        when {
+            sec <= 0 -> "فوري"
+            sec < 60 -> "$sec ث"
+            sec % 60 == 0 -> "${sec / 60} د"
+            else -> "${sec / 60} د ${sec % 60} ث"
+        }
+
+    override fun dataSize(bytes: Long) =
+        if (bytes >=
+            1_000_000_000L
+        ) {
+            "${(bytes / 1e8).toFloat().div(10f).r1().replace('.', '.')} GB"
+        } else {
+            "${(bytes / 1e6).toFloat().r1().replace('.', '.')} MB"
+        }
+
+    override fun insightTitle(i: Insight) =
+        when (i.kind) {
+            InsightKind.OPEN -> "شبكة مفتوحة: ${i.a}"
+            InsightKind.WEAK_SECURITY -> "أمان ضعيف: ${i.a}"
+            InsightKind.WEAK_CONNECTION -> "اتصال ضعيف"
+            InsightKind.CROWDED -> "قناة مزدحمة"
+            InsightKind.OVERLAP -> "قناة متداخلة"
+            InsightKind.HIDDEN -> "شبكات مخفية"
+            InsightKind.MULTIBAND -> "شبكات متعددة النطاقات"
+        }
+
+    override fun insightDetail(i: Insight) =
+        when (i.kind) {
+            InsightKind.OPEN -> "بلا تشفير: يمكن للآخرين قراءة حركة البيانات."
+            InsightKind.WEAK_SECURITY -> "تستخدم ${i.b}. يُنصح بـ WPA2 أو WPA3."
+            InsightKind.WEAK_CONNECTION -> "إشارتك ${i.n} dBm. اقترب من الراوتر."
+            InsightKind.CROWDED -> "${i.n} شبكات أخرى تستخدم القناة ${i.a}. جرّب تبويب القنوات."
+            InsightKind.OVERLAP -> "القناة ${i.a} تتداخل مع القنوات المجاورة. القنوات 1 و6 و11 لا تتداخل."
+            InsightKind.HIDDEN -> "${i.n} شبكات لا تبثّ اسمها."
+            InsightKind.MULTIBAND -> "${i.n} شبكات متاحة على عدة نطاقات."
+        }
+
+    override fun tab(t: Tab) =
+        when (t) {
+            Tab.Networks -> "الشبكات"
+            Tab.Channels -> "القنوات"
+            Tab.Heatmap -> "الخريطة"
+            Tab.Speed -> "السرعة"
+            Tab.Settings -> "الإعدادات"
+            else -> EnStrings.tab(t)
+        }
+
+    override fun deviceSection(k: DeviceSectionKind) =
+        when (k) {
+            DeviceSectionKind.SYSTEM -> "النظام"
+            DeviceSectionKind.PROCESSOR -> "المعالج"
+            DeviceSectionKind.GRAPHICS -> "الرسوميات"
+            DeviceSectionKind.MEMORY -> "الذاكرة"
+            DeviceSectionKind.STORAGE -> "التخزين"
+            DeviceSectionKind.DISPLAY -> "الشاشة"
+            DeviceSectionKind.BATTERY -> "البطارية"
+            DeviceSectionKind.NETWORK -> "قدرات Wi-Fi"
+            else -> EnStrings.deviceSection(k)
+        }
+
+    override fun deviceField(f: DeviceField) =
+        when (f) {
+            DeviceField.DEVICE -> "الجهاز"
+            DeviceField.MANUFACTURER -> "المصنّع"
+            DeviceField.MODEL -> "الطراز"
+            DeviceField.OS -> "نظام التشغيل"
+            DeviceField.OS_VERSION -> "الإصدار"
+            DeviceField.ARCHITECTURE -> "البنية"
+            DeviceField.KERNEL -> "النواة"
+            DeviceField.HOSTNAME -> "اسم الحاسوب"
+            DeviceField.SECURITY_PATCH -> "تحديث الأمان"
+            DeviceField.BOARD -> "اللوحة الأم"
+            DeviceField.BIOS -> "BIOS / البرنامج الثابت"
+            DeviceField.CPU -> "المعالج"
+            DeviceField.CORES -> "الأنوية"
+            DeviceField.THREADS -> "الخيوط"
+            DeviceField.MAX_FREQ -> "أقصى تردد"
+            DeviceField.SOC -> "الشريحة"
+            DeviceField.GPU -> "بطاقة الرسوميات"
+            DeviceField.DRIVER -> "برنامج التشغيل"
+            DeviceField.RAM_TOTAL -> "إجمالي RAM"
+            DeviceField.RAM_FREE -> "RAM المتاحة"
+            DeviceField.RESOLUTION -> "الدقة"
+            DeviceField.REFRESH_RATE -> "معدل التحديث"
+            DeviceField.DENSITY -> "الكثافة"
+            DeviceField.BATTERY_LEVEL -> "المستوى"
+            DeviceField.BATTERY_STATE -> "الحالة"
+            DeviceField.BATTERY_TEMP -> "درجة الحرارة"
+            DeviceField.BATTERY_TECH -> "التقنية"
+            DeviceField.WIFI_STANDARDS -> "المعايير المدعومة"
+            DeviceField.WIFI_BANDS -> "النطاقات المدعومة"
+            DeviceField.WIFI_CURRENT -> "الاتصال الحالي"
+            DeviceField.WIFI_LINK -> "سرعة الوصلة"
+            DeviceField.WIFI_FEATURES -> "ميزات Wi-Fi"
+            DeviceField.CELLULAR -> "الخلوي (4G/5G)"
+            else -> EnStrings.deviceField(f)
+        }
+
+    override fun adapterType(a: AdapterType) =
+        when (a) {
+            AdapterType.ETHERNET -> "Ethernet"
+            AdapterType.WIFI -> "Wi-Fi"
+            AdapterType.CELLULAR -> "خلوي"
+            AdapterType.BLUETOOTH -> "Bluetooth"
+            AdapterType.OTHER -> "آخر"
+            else -> EnStrings.adapterType(a)
+        }
+
+    override fun themeModeLabel(m: ThemeMode) =
+        when (m) {
+            ThemeMode.SYSTEM -> "حسب النظام"
+            ThemeMode.LIGHT -> "فاتحة"
+            ThemeMode.DARK -> "داكنة"
+            else -> EnStrings.themeModeLabel(m)
+        }
+
+    override fun paletteLabel(p: ThemePaletteStyle) =
+        when (p) {
+            ThemePaletteStyle.TONAL_SPOT -> "نغمة لونية"
+            ThemePaletteStyle.VIBRANT -> "نابض"
+            ThemePaletteStyle.EXPRESSIVE -> "تعبيري"
+            ThemePaletteStyle.RAINBOW -> "قوس قزح"
+            ThemePaletteStyle.FRUIT_SALAD -> "سلطة فواكه"
+            ThemePaletteStyle.MONOCHROME -> "أحادي اللون"
+            ThemePaletteStyle.NEUTRAL -> "محايد"
+            ThemePaletteStyle.CONTENT -> "المحتوى"
+            else -> EnStrings.paletteLabel(p)
+        }
+
+    override fun signalUnitLabel(u: SignalUnit) =
+        when (u) {
+            SignalUnit.DBM -> "dBm"
+            SignalUnit.PERCENT -> "نسبة مئوية"
+            else -> EnStrings.signalUnitLabel(u)
+        }
+
+    override fun distanceUnitLabel(u: DistanceUnit) =
+        when (u) {
+            DistanceUnit.METERS -> "أمتار"
+            DistanceUnit.FEET -> "أقدام"
+            else -> EnStrings.distanceUnitLabel(u)
+        }
+
+    override fun speedUnitLabel(u: SpeedUnit) =
+        when (u) {
+            SpeedUnit.MBPS -> "ميغابت في الثانية (Mb/s)"
+            SpeedUnit.MBYTES -> "ميغابايت في الثانية (MB/s)"
+            else -> EnStrings.speedUnitLabel(u)
+        }
+
     override fun fontLabel(f: FontOption) = if (f == FontOption.SYSTEM) "خط النظام" else f.label
-    override fun deviceValue(v: String) = when (v) {
-        "Charging" -> "قيد الشحن"
-        "Discharging" -> "على البطارية"
-        "Full" -> "ممتلئة"
-        "Not charging" -> "لا يشحن"
-        "Supported" -> "مدعوم"
-        "Not supported" -> "غير مدعوم"
-        else -> v
-    }
-    override fun country(s: String) = when (s) {
-        "Global network" -> "شبكة عالمية"
-        "Germany" -> "ألمانيا"
-        "Sweden" -> "السويد"
-        "Your own URL" -> "عنوانك الخاص"
-        else -> s
-    }
+
+    override fun deviceValue(v: String) =
+        when (v) {
+            "Charging" -> "قيد الشحن"
+            "Discharging" -> "على البطارية"
+            "Full" -> "ممتلئة"
+            "Not charging" -> "لا يشحن"
+            "Supported" -> "مدعوم"
+            "Not supported" -> "غير مدعوم"
+            else -> v
+        }
+
+    override fun country(s: String) =
+        when (s) {
+            "Global network" -> "شبكة عالمية"
+            "Germany" -> "ألمانيا"
+            "Sweden" -> "السويد"
+            "Your own URL" -> "عنوانك الخاص"
+            else -> s
+        }
+
     override fun countryName(c: Country) = localizedCountryName(c, "ar")
-    override fun languageLabel(l: AppLanguage) = when (l) {
-        AppLanguage.SYSTEM -> "حسب النظام"
-        else -> l.nativeName()
-    }
+
+    override fun languageLabel(l: AppLanguage) =
+        when (l) {
+            AppLanguage.SYSTEM -> "حسب النظام"
+            else -> l.nativeName()
+        }
+
     override val isRtl = true
 }

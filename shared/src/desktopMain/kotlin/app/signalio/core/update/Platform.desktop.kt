@@ -31,24 +31,28 @@ actual fun createUpdatePlatform(): UpdatePlatform = DesktopUpdatePlatform
 private object DesktopUpdatePlatform : UpdatePlatform {
     private val os = System.getProperty("os.name").orEmpty().lowercase()
 
-    override val target: UpdateTarget = when {
-        "win" in os -> UpdateTarget.Windows
-        "mac" in os || "darwin" in os -> UpdateTarget.MacOs
-        else -> UpdateTarget.Linux(linuxPackage())
-    }
+    override val target: UpdateTarget =
+        when {
+            "win" in os -> UpdateTarget.Windows
+            "mac" in os || "darwin" in os -> UpdateTarget.MacOs
+            else -> UpdateTarget.Linux(linuxPackage())
+        }
 
-    override val platformName: String = when (target) {
-        UpdateTarget.Windows -> "Windows"
-        UpdateTarget.MacOs -> "macOS"
-        else -> "Linux"
-    }
+    override val platformName: String =
+        when (target) {
+            UpdateTarget.Windows -> "Windows"
+            UpdateTarget.MacOs -> "macOS"
+            else -> "Linux"
+        }
 
     /** Debian/Ubuntu family installs .deb, Fedora/openSUSE/RHEL family .rpm. */
     private fun linuxPackage(): LinuxPackage {
         val osRelease = runCatching { File("/etc/os-release").readText().lowercase() }.getOrDefault("")
-        val family = osRelease.lineSequence()
-            .filter { it.startsWith("id=") || it.startsWith("id_like=") }
-            .joinToString(" ")
+        val family =
+            osRelease
+                .lineSequence()
+                .filter { it.startsWith("id=") || it.startsWith("id_like=") }
+                .joinToString(" ")
         return when {
             listOf("debian", "ubuntu", "mint", "pop").any { it in family } -> LinuxPackage.DEB
             listOf("fedora", "rhel", "centos", "suse", "opensuse").any { it in family } -> LinuxPackage.RPM
@@ -58,32 +62,41 @@ private object DesktopUpdatePlatform : UpdatePlatform {
         }
     }
 
-    override suspend fun get(url: String): HttpText = withContext(Dispatchers.IO) {
-        try {
-            val c = URI(url).toURL().openConnection() as HttpURLConnection
-            c.connectTimeout = 10_000
-            c.readTimeout = 10_000
-            c.setRequestProperty("Accept", "application/vnd.github+json")
-            c.setRequestProperty("User-Agent", "Signalio/$APP_VERSION")
-            val code = c.responseCode
-            val stream = if (code in 200..299) c.inputStream else c.errorStream
-            val body = stream?.use { it.readBytes().decodeToString() }.orEmpty()
-            c.disconnect()
-            HttpText(code, body)
-        } catch (_: Exception) {
-            HttpText(-1, "")
+    override suspend fun get(url: String): HttpText =
+        withContext(Dispatchers.IO) {
+            try {
+                val c = URI(url).toURL().openConnection() as HttpURLConnection
+                c.connectTimeout = 10_000
+                c.readTimeout = 10_000
+                c.setRequestProperty("Accept", "application/vnd.github+json")
+                c.setRequestProperty("User-Agent", "Signalio/$APP_VERSION")
+                val code = c.responseCode
+                val stream = if (code in 200..299) c.inputStream else c.errorStream
+                val body = stream?.use { it.readBytes().decodeToString() }.orEmpty()
+                c.disconnect()
+                HttpText(code, body)
+            } catch (_: Exception) {
+                HttpText(-1, "")
+            }
         }
-    }
 
-    override fun notify(title: String, text: String, url: String) {
+    override fun notify(
+        title: String,
+        text: String,
+        url: String,
+    ) {
         runCatching {
             if (!SystemTray.isSupported()) return
             val tray = SystemTray.getSystemTray()
-            val icon = TrayIcon(trayImage(tray.trayIconSize.width), "Signalio").apply {
-                isImageAutoSize = true
-                // Clicking the toast (or the tray icon) opens the download.
-                addActionListener { open(url); runCatching { tray.remove(this) } }
-            }
+            val icon =
+                TrayIcon(trayImage(tray.trayIconSize.width), "Signalio").apply {
+                    isImageAutoSize = true
+                    // Clicking the toast (or the tray icon) opens the download.
+                    addActionListener {
+                        open(url)
+                        runCatching { tray.remove(this) }
+                    }
+                }
             tray.add(icon)
             icon.displayMessage(title, text, TrayIcon.MessageType.INFO)
             // The tray icon only exists to carry the toast: take it away after a while.
@@ -100,8 +113,9 @@ private object DesktopUpdatePlatform : UpdatePlatform {
     }
 
     private fun trayImage(size: Int): java.awt.Image {
-        val res = Thread.currentThread().contextClassLoader?.getResource("icons/signalio.png")
-            ?: DesktopUpdatePlatform::class.java.getResource("/icons/signalio.png")
+        val res =
+            Thread.currentThread().contextClassLoader?.getResource("icons/signalio.png")
+                ?: DesktopUpdatePlatform::class.java.getResource("/icons/signalio.png")
         return res?.let { Toolkit.getDefaultToolkit().getImage(it) }
             ?: BufferedImage(size.coerceAtLeast(16), size.coerceAtLeast(16), BufferedImage.TYPE_INT_ARGB)
     }

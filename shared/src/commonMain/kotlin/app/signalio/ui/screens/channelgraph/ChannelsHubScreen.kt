@@ -12,7 +12,6 @@
  */
 package app.signalio.ui.screens.channelgraph
 
-import app.signalio.shared.res.ic_description
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
@@ -32,6 +31,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import app.signalio.data.prefs.AppSettings
 import app.signalio.shared.res.Res
+import app.signalio.shared.res.ic_description
 import app.signalio.shared.res.ic_insert_chart
 import app.signalio.shared.res.ic_list
 import app.signalio.shared.res.ic_location_on
@@ -45,7 +45,9 @@ import app.signalio.ui.theme.LocalReduceMotion
 import org.jetbrains.compose.resources.DrawableResource
 import org.koin.compose.koinInject
 
-private enum class ChannelView(val icon: DrawableResource) {
+private enum class ChannelView(
+    val icon: DrawableResource,
+) {
     Graph(Res.drawable.ic_insert_chart),
     Rating(Res.drawable.ic_list),
     Time(Res.drawable.ic_show_chart),
@@ -54,7 +56,10 @@ private enum class ChannelView(val icon: DrawableResource) {
 }
 
 @Composable
-fun ChannelsHubScreen(modifier: Modifier = Modifier, prefs: AppSettings = koinInject()) {
+fun ChannelsHubScreen(
+    modifier: Modifier = Modifier,
+    prefs: AppSettings = koinInject(),
+) {
     var view by remember { mutableStateOf(ChannelView.Graph) }
     var band by remember { mutableStateOf(prefs.defaultBand.value) }
     val reduce = LocalReduceMotion.current
@@ -64,16 +69,35 @@ fun ChannelsHubScreen(modifier: Modifier = Modifier, prefs: AppSettings = koinIn
             options = ChannelView.entries,
             selected = view,
             onSelect = { view = it },
-            label = { when (it) { ChannelView.Graph -> t.viewGraph; ChannelView.Rating -> t.viewRating; ChannelView.Time -> t.viewTime; ChannelView.Table -> t.viewTable; ChannelView.Available -> t.viewAvailable } },
+            label = {
+                when (it) {
+                    ChannelView.Graph -> t.viewGraph
+                    ChannelView.Rating -> t.viewRating
+                    ChannelView.Time -> t.viewTime
+                    ChannelView.Table -> t.viewTable
+                    ChannelView.Available -> t.viewAvailable
+                }
+            },
             icon = { it.icon },
             modifier = Modifier.padding(horizontal = 16.dp),
             scrollable = !app.signalio.ui.theme.LocalIsWide.current,
         )
-        if (view == ChannelView.Graph || view == ChannelView.Rating) BandFilterRow(band, Modifier.padding(horizontal = 16.dp)) { band = it }
+        if (view == ChannelView.Graph ||
+            view == ChannelView.Rating
+        ) {
+            BandFilterRow(band, Modifier.padding(horizontal = 16.dp)) { band = it }
+        }
         AnimatedContent(
             view,
             Modifier.weight(1f),
-            transitionSpec = { if (reduce) EnterTransition.None togetherWith ExitTransition.None else fadeIn() togetherWith fadeOut() },
+            transitionSpec = {
+                if (reduce) {
+                    EnterTransition.None togetherWith ExitTransition.None
+                } else {
+                    fadeIn() togetherWith
+                        fadeOut()
+                }
+            },
             label = "channels",
         ) { v ->
             when (v) {

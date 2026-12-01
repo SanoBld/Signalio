@@ -17,18 +17,51 @@ enum class DeviceSectionKind { SYSTEM, PROCESSOR, GRAPHICS, MEMORY, STORAGE, DIS
 
 /** Known labels; a [DeviceItem] can also carry a free-form name (disk, network adapter…). */
 enum class DeviceField {
-    DEVICE, MANUFACTURER, MODEL, OS, OS_VERSION, ARCHITECTURE, KERNEL, HOSTNAME, SECURITY_PATCH, BOARD, BIOS,
-    CPU, CORES, THREADS, MAX_FREQ, SOC,
-    GPU, DRIVER,
-    RAM_TOTAL, RAM_FREE,
-    RESOLUTION, REFRESH_RATE, DENSITY,
-    BATTERY_LEVEL, BATTERY_STATE, BATTERY_TEMP, BATTERY_TECH,
-    WIFI_STANDARDS, WIFI_BANDS, WIFI_CURRENT, WIFI_LINK, WIFI_FEATURES, CELLULAR,
+    DEVICE,
+    MANUFACTURER,
+    MODEL,
+    OS,
+    OS_VERSION,
+    ARCHITECTURE,
+    KERNEL,
+    HOSTNAME,
+    SECURITY_PATCH,
+    BOARD,
+    BIOS,
+    CPU,
+    CORES,
+    THREADS,
+    MAX_FREQ,
+    SOC,
+    GPU,
+    DRIVER,
+    RAM_TOTAL,
+    RAM_FREE,
+    RESOLUTION,
+    REFRESH_RATE,
+    DENSITY,
+    BATTERY_LEVEL,
+    BATTERY_STATE,
+    BATTERY_TEMP,
+    BATTERY_TECH,
+    WIFI_STANDARDS,
+    WIFI_BANDS,
+    WIFI_CURRENT,
+    WIFI_LINK,
+    WIFI_FEATURES,
+    CELLULAR,
 }
 
-data class DeviceItem(val field: DeviceField? = null, val name: String? = null, val value: String)
+data class DeviceItem(
+    val field: DeviceField? = null,
+    val name: String? = null,
+    val value: String,
+)
 
-data class DeviceSection(val kind: DeviceSectionKind, val items: List<DeviceItem>)
+data class DeviceSection(
+    val kind: DeviceSectionKind,
+    val items: List<DeviceItem>,
+)
 
 /** A network adapter (Ethernet, Wi-Fi, other) and its properties. */
 data class NetworkAdapter(
@@ -45,9 +78,17 @@ data class NetworkAdapter(
 
 enum class AdapterType { ETHERNET, WIFI, CELLULAR, BLUETOOTH, OTHER }
 
-data class DeviceInfo(val sections: List<DeviceSection>, val adapters: List<NetworkAdapter>) {
+data class DeviceInfo(
+    val sections: List<DeviceSection>,
+    val adapters: List<NetworkAdapter>,
+) {
     /** Plain-text summary, for the "Copy" button. */
-    fun toPlainText(label: (DeviceSection) -> String, itemLabel: (DeviceItem) -> String, adapterType: (AdapterType) -> String, state: (Boolean) -> String): String =
+    fun toPlainText(
+        label: (DeviceSection) -> String,
+        itemLabel: (DeviceItem) -> String,
+        adapterType: (AdapterType) -> String,
+        state: (Boolean) -> String,
+    ): String =
         buildString {
             sections.filter { it.items.isNotEmpty() }.forEach { s ->
                 appendLine("[${label(s)}]")
@@ -83,15 +124,30 @@ internal fun fmt1(v: Double): String {
 }
 
 internal fun formatMbps(mbps: Long): String =
-    if (mbps <= 0) "" else if (mbps >= 1000 && mbps % 1000 == 0L) "${mbps / 1000} Gbps" else if (mbps >= 1000) "${fmt1(mbps / 1000.0)} Gbps" else "$mbps Mbps"
+    if (mbps <=
+        0
+    ) {
+        ""
+    } else if (mbps >= 1000 &&
+        mbps % 1000 == 0L
+    ) {
+        "${mbps / 1000} Gbps"
+    } else if (mbps >=
+        1000
+    ) {
+        "${fmt1(mbps / 1000.0)} Gbps"
+    } else {
+        "$mbps Mbps"
+    }
 
 /** Marketing name of an 802.11 standard (e.g. "ax" -> "Wi-Fi 6 (ax)"). */
-internal fun wifiStandardName(tok: String): String? = when (tok.lowercase().removePrefix("802.11")) {
-    "a", "b", "g" -> "802.11${tok.lowercase().removePrefix("802.11")}"
-    "n" -> "Wi-Fi 4 (n)"
-    "ac" -> "Wi-Fi 5 (ac)"
-    "ax" -> "Wi-Fi 6 (ax)"
-    "be" -> "Wi-Fi 7 (be)"
-    "ad" -> "WiGig (ad)"
-    else -> null
-}
+internal fun wifiStandardName(tok: String): String? =
+    when (tok.lowercase().removePrefix("802.11")) {
+        "a", "b", "g" -> "802.11${tok.lowercase().removePrefix("802.11")}"
+        "n" -> "Wi-Fi 4 (n)"
+        "ac" -> "Wi-Fi 5 (ac)"
+        "ax" -> "Wi-Fi 6 (ax)"
+        "be" -> "Wi-Fi 7 (be)"
+        "ad" -> "WiGig (ad)"
+        else -> null
+    }

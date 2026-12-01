@@ -58,37 +58,49 @@ class LatencyMonitor(
     fun start() {
         if (job?.isActive == true) return
         _state.value = LatencyState(running = true, startedAtMs = nowMs())
-        job = scope.launch {
-            var gateway: String? = null
-            var gatewayCheckedAt = 0L
-            while (isActive) {
-                val tick = nowMs()
-                if (!repo.foreground.value) {
-                    delay(INTERVAL_MS)
-                    continue
+        job =
+            scope.launch {
+                var gateway: String? = null
+                var gatewayCheckedAt = 0L
+                while (isActive) {
+                    val tick = nowMs()
+                    if (!repo.foreground.value) {
+                        delay(INTERVAL_MS)
+                        continue
+                    }
+                    // The gateway changes with the network: look it up again from time to time.
+                    if (gateway == null || tick - gatewayCheckedAt > GATEWAY_REFRESH_MS) {
+                        gateway = repo.latest.value.connection
+                            ?.gateway
+                            ?.takeIf { it.isNotBlank() && it != "0.0.0.0" }
+                            ?: pinger.defaultGateway()
+                        gatewayCheckedAt = tick
+                    }
+                    val gw = gateway
+                    val gwProbe = gw?.let { async { pinger.ping(it, TIMEOUT_MS) } }
+                    val netProbe = async { pinger.ping(INTERNET_HOST, TIMEOUT_MS) }
+                    val gwResult = gwProbe?.await()
+                    val netResult = netProbe.await()
+                    val cur = _state.value
+                    if (!cur.running) break
+                    _state.value =
+                        cur.copy(
+                            targets =
+                                mapOf(
+                                    LatencyTarget.GATEWAY to
+                                        append(cur.targets[LatencyTarget.GATEWAY], gw, gwResult, probed = gw != null),
+                                    LatencyTarget.INTERNET to
+                                        append(
+                                            cur.targets[LatencyTarget.INTERNET],
+                                            INTERNET_HOST,
+                                            netResult,
+                                            probed = true,
+                                        ),
+                                ),
+                        )
+                    delay((INTERVAL_MS - (nowMs() - tick)).coerceAtLeast(100))
                 }
-                // The gateway changes with the network: look it up again from time to time.
-                if (gateway == null || tick - gatewayCheckedAt > GATEWAY_REFRESH_MS) {
-                    gateway = repo.latest.value.connection?.gateway?.takeIf { it.isNotBlank() && it != "0.0.0.0" }
-                        ?: pinger.defaultGateway()
-                    gatewayCheckedAt = tick
-                }
-                val gw = gateway
-                val gwProbe = gw?.let { async { pinger.ping(it, TIMEOUT_MS) } }
-                val netProbe = async { pinger.ping(INTERNET_HOST, TIMEOUT_MS) }
-                val gwResult = gwProbe?.await()
-                val netResult = netProbe.await()
-                val cur = _state.value
-                if (!cur.running) break
-                _state.value = cur.copy(
-                    targets = mapOf(
-                        LatencyTarget.GATEWAY to append(cur.targets[LatencyTarget.GATEWAY], gw, gwResult, probed = gw != null),
-                        LatencyTarget.INTERNET to append(cur.targets[LatencyTarget.INTERNET], INTERNET_HOST, netResult, probed = true),
-                    ),
-                )
-                delay((INTERVAL_MS - (nowMs() - tick)).coerceAtLeast(100))
             }
-        }
     }
 
     fun stop() {
@@ -101,13 +113,21 @@ class LatencyMonitor(
         _state.value = LatencyState(running = _state.value.running, startedAtMs = nowMs())
     }
 
-    private fun append(prev: TargetState?, host: String?, value: Float?, probed: Boolean): TargetState {
+    private fun append(
+        prev: TargetState?,
+        host: String?,
+        value: Float?,
+        probed: Boolean,
+    ): TargetState {
         val base = if (prev == null || prev.host != host) TargetState(host) else prev
         if (!probed) return base
         return base.copy(samples = (base.samples + value).takeLast(WINDOW))
     }
 
-    private fun nowMs(): Long = kotlin.time.Clock.System.now().toEpochMilliseconds()
+    private fun nowMs(): Long =
+        kotlin.time.Clock.System
+            .now()
+            .toEpochMilliseconds()
 
     companion object {
         const val WINDOW = 120

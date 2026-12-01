@@ -23,10 +23,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -57,10 +55,17 @@ import app.signalio.shared.res.ic_reset
 import app.signalio.ui.components.ExpressiveButton
 import app.signalio.ui.components.ExpressiveCard
 import app.signalio.ui.components.ExpressiveOutlinedButton
+import app.signalio.ui.components.CookieBadge
 import app.signalio.ui.components.ExpressiveTextButton
+import app.signalio.ui.components.FitText
 import app.signalio.ui.components.SIcon
+import app.signalio.ui.components.StatTile
+import app.signalio.ui.components.segmentedGroupShape
 import app.signalio.ui.i18n.LocalStrings
+import app.signalio.ui.theme.LocalIsWide
+import app.signalio.ui.theme.LocalUnits
 import app.signalio.ui.theme.signalColor
+import app.signalio.core.util.signal
 import org.koin.compose.koinInject
 import kotlin.math.roundToInt
 
@@ -82,7 +87,8 @@ fun CompareScreen(
     val latest by repo.latest.collectAsState()
     val recent = remember(history) { history.takeLast(AVERAGED_SCANS) }
     val now = remember(recent) { averageReadings(recent) }
-    val summary = remember(ref, now, latest.connectedBssid) { ref?.let { compareScans(it, now, latest.connectedBssid) } }
+    val summary =
+        remember(ref, now, latest.connectedBssid) { ref?.let { compareScans(it, now, latest.connectedBssid) } }
 
     fun takeReference() {
         if (recent.isEmpty()) return
@@ -92,7 +98,7 @@ fun CompareScreen(
     LazyColumn(
         modifier.fillMaxSize().padding(horizontal = 16.dp),
         contentPadding = PaddingValues(bottom = 24.dp),
-        verticalArrangement = Arrangement.spacedBy(4.dp),
+        verticalArrangement = Arrangement.spacedBy(3.dp),
     ) {
         item(key = "head") {
             ExpressiveCard(
@@ -105,17 +111,25 @@ fun CompareScreen(
                         Text(t.viewCompare, style = MaterialTheme.typography.titleMedium)
                         Text(t.cmpIntro, style = MaterialTheme.typography.bodyMedium, color = cs.onSurfaceVariant)
                     } else {
-                        Text(t.cmpReference(formatDateTime(r.takenAtMs), r.readings.size), style = MaterialTheme.typography.titleMedium)
+                        Text(
+                            t.cmpReference(formatDateTime(r.takenAtMs), r.readings.size),
+                            style = MaterialTheme.typography.titleMedium,
+                        )
                         Text(t.cmpAveraged, style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant)
                     }
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
                         ExpressiveButton({ takeReference() }, enabled = recent.isNotEmpty()) {
                             SIcon(Res.drawable.ic_reset, size = 18.dp)
                             Spacer(Modifier.width(8.dp))
                             Text(if (r == null) t.cmpTake else t.cmpRetake)
                         }
                         if (summary != null) {
-                            ExpressiveOutlinedButton({ share.saveFile("signalio-comparison.csv", "text/csv", compareCsv(summary)) }) {
+                            ExpressiveOutlinedButton(
+                                { share.saveFile("signalio-comparison.csv", "text/csv", compareCsv(summary)) },
+                            ) {
                                 SIcon(Res.drawable.ic_download, size = 18.dp)
                                 Spacer(Modifier.width(8.dp))
                                 Text(t.cmpExport)
@@ -123,86 +137,128 @@ fun CompareScreen(
                         }
                         if (r != null) ExpressiveTextButton({ comparison.clear() }) { Text(t.cmpClear) }
                     }
-                    if (recent.isEmpty()) Text(t.cmpWaiting, style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant)
+                    if (recent.isEmpty()) {
+                        Text(
+                            t.cmpWaiting,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = cs.onSurfaceVariant,
+                        )
+                    }
                 }
             }
         }
         if (summary != null) {
             item(key = "summary") {
+                val tiles =
+                    buildList<Triple<String, String, Color?>> {
+                        summary.connected?.let { c ->
+                            add(Triple(t.cmpConnected, deltaText(c.delta), deltaColor(c.delta)))
+                        }
+                        add(
+                            Triple(
+                                t.cmpMean,
+                                summary.meanDelta?.let { deltaText(it.roundToInt()) } ?: "–",
+                                deltaColor(summary.meanDelta?.roundToInt()),
+                            ),
+                        )
+                        add(Triple(t.cmpCommon, summary.common.toString(), null))
+                        add(Triple(t.cmpNew, summary.added.toString(), null))
+                        add(Triple(t.cmpGone, summary.removed.toString(), null))
+                    }
                 FlowRow(
                     Modifier.fillMaxWidth().padding(bottom = 10.dp),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                    maxItemsInEachRow = if (LocalIsWide.current) 5 else 2,
                 ) {
-                    summary.connected?.let { c ->
-                        Tile(t.cmpConnected, c.ssid.ifBlank { c.bssid }, deltaText(c.delta), deltaColor(c.delta))
+                    tiles.forEach { (label, value, accent) ->
+                        StatTile(label, value, Modifier.weight(1f), accent = accent)
                     }
-                    Tile(t.cmpMean, null, summary.meanDelta?.let { deltaText(it.roundToInt()) } ?: "–", deltaColor(summary.meanDelta?.roundToInt()))
-                    Tile(t.cmpCommon, null, summary.common.toString(), null)
-                    Tile(t.cmpNew, null, summary.added.toString(), null)
-                    Tile(t.cmpGone, null, summary.removed.toString(), null)
                 }
             }
-            items(summary.rows, key = { it.bssid.lowercase() }) { row -> CompareRowView(row) }
+            itemsIndexed(summary.rows, key = { _, r -> r.bssid.lowercase() }) { i, row ->
+                CompareRowView(row, first = i == 0, last = i == summary.rows.lastIndex)
+            }
         }
     }
 }
 
-private fun deltaText(d: Int?): String = when {
-    d == null -> "–"
-    d > 0 -> "+$d dB"
-    else -> "$d dB"
-}
+private fun deltaText(d: Int?): String =
+    when {
+        d == null -> "–"
+        d > 0 -> "+$d dB"
+        else -> "$d dB"
+    }
 
 /** Green when the signal got stronger, red when it got weaker, neutral within the ±2 dB noise. */
 @Composable
-private fun deltaColor(d: Int?): Color? = when {
-    d == null || d in -2..2 -> null
-    d > 0 -> signalColor(-45f)
-    else -> signalColor(-95f)
-}
-
-@Composable
-private fun Tile(label: String, sub: String?, value: String, accent: Color?) {
-    val cs = MaterialTheme.colorScheme
-    Column(
-        Modifier.widthIn(min = 120.dp).clip(MaterialTheme.shapes.large).background(cs.surfaceContainer).padding(horizontal = 14.dp, vertical = 10.dp),
-    ) {
-        Text(label, style = MaterialTheme.typography.labelMedium, color = cs.onSurfaceVariant)
-        if (sub != null) Text(sub, style = MaterialTheme.typography.labelSmall, color = cs.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        Text(value, style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold), color = accent ?: cs.onSurface)
+private fun deltaColor(d: Int?): Color? =
+    when {
+        d == null || d in -2..2 -> null
+        d > 0 -> signalColor(-45f)
+        else -> signalColor(-95f)
     }
-}
 
 @Composable
-private fun CompareRowView(r: CompareRow) {
+private fun CompareRowView(
+    r: CompareRow,
+    first: Boolean,
+    last: Boolean,
+) {
     val t = LocalStrings.current
     val cs = MaterialTheme.colorScheme
+    val u = LocalUnits.current
     val accent = deltaColor(r.delta)
-    Row(
-        Modifier.fillMaxWidth().clip(MaterialTheme.shapes.medium).background(cs.surfaceContainerLow).padding(horizontal = 14.dp, vertical = 10.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Column(Modifier.weight(1f)) {
-            Text(r.ssid.ifBlank { r.bssid }, style = MaterialTheme.typography.titleSmall, color = cs.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text("${r.band.label} · ch ${r.channel} · ${r.bssid}", style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant, maxLines = 1)
-        }
-        Text(
-            "${r.before?.let { "$it" } ?: "–"} → ${r.after?.let { "$it" } ?: "–"} dBm",
-            style = MaterialTheme.typography.bodyMedium,
-            color = cs.onSurfaceVariant,
-            modifier = Modifier.padding(horizontal = 12.dp),
-        )
-        val badge = when (r.status) {
-            CompareStatus.NEW -> t.cmpNew
-            CompareStatus.GONE -> t.cmpGone
+    val badge =
+        when (r.status) {
+            CompareStatus.NEW -> "+"
+            CompareStatus.GONE -> "–"
             CompareStatus.BOTH -> deltaText(r.delta)
         }
+    val shape = segmentedGroupShape(first, last, pressed = false)
+    Row(
+        Modifier.fillMaxWidth().clip(shape).background(cs.surfaceContainerHigh).padding(horizontal = 14.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(14.dp),
+    ) {
+        CookieBadge(container = (accent ?: cs.outline).copy(alpha = 0.18f)) {
+            FitText(
+                badge.removeSuffix(" dB"),
+                Modifier.padding(horizontal = 6.dp),
+                style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
+                color = accent ?: cs.onSurface,
+                minSize = 8f,
+            )
+        }
+        Column(Modifier.weight(1f)) {
+            Text(
+                r.ssid.ifBlank { r.bssid },
+                style = MaterialTheme.typography.titleMedium,
+                color = cs.onSurface,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Text(
+                listOfNotNull(
+                    when (r.status) {
+                        CompareStatus.NEW -> t.cmpNew
+                        CompareStatus.GONE -> t.cmpGone
+                        CompareStatus.BOTH -> null
+                    },
+                    r.band.label,
+                    "${t.channelShort} ${r.channel}",
+                ).joinToString(" · "),
+                style = MaterialTheme.typography.bodyMedium,
+                color = cs.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
         Text(
-            badge,
-            style = MaterialTheme.typography.labelLarge,
-            color = accent ?: cs.onSurface,
-            modifier = Modifier.clip(CircleShape).background((accent ?: cs.outline).copy(alpha = 0.14f)).padding(horizontal = 10.dp, vertical = 4.dp),
+            "${r.before?.let { u.signal(it) } ?: "–"} → ${r.after?.let { u.signal(it) } ?: "–"}",
+            style = MaterialTheme.typography.titleSmall,
+            color = cs.onSurfaceVariant,
+            maxLines = 1,
         )
     }
 }

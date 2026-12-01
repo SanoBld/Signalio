@@ -17,33 +17,36 @@ import app.signalio.core.model.ScanSnapshot
 import app.signalio.core.model.WifiNetwork
 import app.signalio.core.util.Channels
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.withContext
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.withContext
 
 class WindowsNetshScanner : WifiScanner {
     override val isSupported = true
+
     override suspend fun requestPermissions() = runCommand("netsh", "wlan", "show", "drivers").isNotBlank()
 
-    override fun scans(intervalMs: Long): Flow<ScanSnapshot> = flow {
-        while (true) {
-            // The two commands are independent: run them in parallel to halve the scan latency.
-            val (out, ifaces) = withContext(Dispatchers.IO) {
-                coroutineScope {
-                    val nets = async { runCommand("netsh", "wlan", "show", "networks", "mode=bssid") }
-                    val itf = async { runCommand("netsh", "wlan", "show", "interfaces") }
-                    nets.await() to itf.await()
-                }
+    override fun scans(intervalMs: Long): Flow<ScanSnapshot> =
+        flow {
+            while (true) {
+                // The two commands are independent: run them in parallel to halve the scan latency.
+                val (out, ifaces) =
+                    withContext(Dispatchers.IO) {
+                        coroutineScope {
+                            val nets = async { runCommand("netsh", "wlan", "show", "networks", "mode=bssid") }
+                            val itf = async { runCommand("netsh", "wlan", "show", "interfaces") }
+                            nets.await() to itf.await()
+                        }
+                    }
+                val now = System.currentTimeMillis()
+                val conn = parseConnection(ifaces)
+                emit(ScanSnapshot(parse(out, now), now, conn?.bssid?.ifBlank { null }, conn))
+                delay(intervalMs.coerceAtLeast(MIN_SCAN_GAP_MS))
             }
-            val now = System.currentTimeMillis()
-            val conn = parseConnection(ifaces)
-            emit(ScanSnapshot(parse(out, now), now, conn?.bssid?.ifBlank { null }, conn))
-            delay(intervalMs.coerceAtLeast(MIN_SCAN_GAP_MS))
         }
-    }
 
     companion object {
         fun parseConnection(out: String): ConnectionInfo? {
@@ -65,27 +68,44 @@ class WindowsNetshScanner : WifiScanner {
                     key.startsWith("radio") || key.startsWith("type de radio") -> standard = v
                     key.startsWith("authentication") || key.startsWith("authentification") -> auth = v
                     key == "channel" || key == "canal" -> channel = v.toIntOrNull()
-                    key.startsWith("receive") || key.startsWith("vitesse de r") -> rx = v.substringBefore(" ").toDoubleOrNull()?.toInt()
-                    key.startsWith("transmit") || key.startsWith("vitesse de t") -> tx = v.substringBefore(" ").toDoubleOrNull()?.toInt()
+                    key.startsWith("receive") || key.startsWith("vitesse de r") ->
+                        rx =
+                            v.substringBefore(" ").toDoubleOrNull()?.toInt()
+                    key.startsWith("transmit") || key.startsWith("vitesse de t") ->
+                        tx =
+                            v.substringBefore(" ").toDoubleOrNull()?.toInt()
                     key == "signal" -> pct = v.trimEnd('%').trim().toIntOrNull()
                 }
             }
             if (ssid.isBlank() && bssid.isBlank()) return null
             val mhz = channel?.let { if (it <= 14) 2407 + it * 5 else 5000 + it * 5 }
             return ConnectionInfo(
-                ssid = ssid, bssid = bssid, rssi = pct?.let { it / 2 - 100 }, frequencyMhz = mhz, channel = channel,
-                linkSpeedMbps = rx ?: tx, txMbps = tx, rxMbps = rx, standard = standard, security = auth, ip = localIpv4(),
+                ssid = ssid,
+                bssid = bssid,
+                rssi = pct?.let { it / 2 - 100 },
+                frequencyMhz = mhz,
+                channel = channel,
+                linkSpeedMbps = rx ?: tx,
+                txMbps = tx,
+                rxMbps = rx,
+                standard = standard,
+                security = auth,
+                ip = localIpv4(),
             )
         }
 
         // Works for EN/FR output: relies on line order and numeric content rather than labels.
-        fun parse(out: String, now: Long): List<WifiNetwork> {
+        fun parse(
+            out: String,
+            now: Long,
+        ): List<WifiNetwork> {
             val res = mutableListOf<WifiNetwork>()
             var ssid = ""
             var security = ""
             var bssid = ""
             var standard = ""
             var signal = 0
+
             fun value(l: String) = l.substringAfter(":", "").trim()
             for (raw in out.lines()) {
                 val l = raw.trim()
@@ -99,10 +119,18 @@ class WindowsNetshScanner : WifiScanner {
                     key == "channel" || key == "canal" -> {
                         val ch = value(l).toIntOrNull() ?: continue
                         val mhz = if (ch <= 14) 2407 + ch * 5 else 5000 + ch * 5
-                        res += WifiNetwork(
-                            ssid, bssid, signal / 2 - 100, mhz, ch, Channels.bandOf(mhz),
-                            security = security, standard = standard, timestampMs = now,
-                        )
+                        res +=
+                            WifiNetwork(
+                                ssid,
+                                bssid,
+                                signal / 2 - 100,
+                                mhz,
+                                ch,
+                                Channels.bandOf(mhz),
+                                security = security,
+                                standard = standard,
+                                timestampMs = now,
+                            )
                     }
                 }
             }

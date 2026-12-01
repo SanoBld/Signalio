@@ -26,27 +26,41 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import org.koin.dsl.module
 
-val appModule = module {
-    single { CoroutineScope(SupervisorJob() + Dispatchers.Default) }
-    single { AppSettings(get()) }
-    single { VendorDb() }
-    single {
-        val settings: AppSettings = get()
-        ScanRepository(get(), get(), get()) { settings.historySize.value }
+val appModule =
+    module {
+        single { CoroutineScope(SupervisorJob() + Dispatchers.Default) }
+        single { AppSettings(get()) }
+        single { VendorDb() }
+        single {
+            val settings: AppSettings = get()
+            ScanRepository(get(), get(), get()) { settings.historySize.value }
+        }
+        single { ChannelAnalyzer() }
+        single { InsightEngine() }
+        single { NetworksState(get(), get(), get()) }
+        single { HeatmapEngine() }
+        single {
+            app.signalio.data.map
+                .TileCache(get(), get())
+        }
+        single { HeatmapState(get(), get(), get()) }
+        single { SpeedTestState(get(), get(), get(), get()) }
+        single {
+            app.signalio.core.update
+                .UpdateState(get(), get())
+        }
+        single {
+            app.signalio.data.latency
+                .LatencyMonitor(get(), get())
+        }
+        single {
+            app.signalio.data.compare
+                .ComparisonStore(get())
+        }
+        // Created at start so the log records events from launch, not only once its screen is opened.
+        single(createdAtStart = true) {
+            val settings: AppSettings = get()
+            app.signalio.data.journal
+                .ConnectionJournal(get(), get()) { settings.alertThreshold.value }
+        }
     }
-    single { ChannelAnalyzer() }
-    single { InsightEngine() }
-    single { NetworksState(get(), get(), get()) }
-    single { HeatmapEngine() }
-    single { app.signalio.data.map.TileCache(get(), get()) }
-    single { HeatmapState(get(), get(), get()) }
-    single { SpeedTestState(get(), get(), get(), get()) }
-    single { app.signalio.core.update.UpdateState(get(), get()) }
-    single { app.signalio.data.latency.LatencyMonitor(get(), get()) }
-    single { app.signalio.data.compare.ComparisonStore(get()) }
-    // Created at start so the log records events from launch, not only once its screen is opened.
-    single(createdAtStart = true) {
-        val settings: AppSettings = get()
-        app.signalio.data.journal.ConnectionJournal(get(), get()) { settings.alertThreshold.value }
-    }
-}

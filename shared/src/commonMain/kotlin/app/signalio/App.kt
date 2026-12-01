@@ -15,26 +15,25 @@ package app.signalio
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.ui.platform.LocalLayoutDirection
-import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
-import app.signalio.core.update.UpdateState
-import app.signalio.data.map.TileCache
-import app.signalio.ui.screens.updates.updateNotification
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
+import app.signalio.core.update.UpdateState
 import app.signalio.core.util.UnitPrefs
-import app.signalio.data.prefs.AppLanguage
+import app.signalio.data.map.TileCache
 import app.signalio.data.prefs.AppSettings
 import app.signalio.data.prefs.ThemeMode
 import app.signalio.data.repository.ScanRepository
 import app.signalio.ui.i18n.LocalStrings
 import app.signalio.ui.i18n.resolveStrings
 import app.signalio.ui.navigation.SignalioNav
+import app.signalio.ui.screens.updates.updateNotification
 import app.signalio.ui.theme.LocalUnits
 import app.signalio.ui.theme.SignalioTheme
 import org.koin.compose.koinInject
@@ -65,11 +64,12 @@ fun App(
     val sUnit by settings.signalUnit.state.collectAsState()
     val dUnit by settings.distanceUnit.state.collectAsState()
     val vUnit by settings.speedUnit.state.collectAsState()
-    val dark = when (mode) {
-        ThemeMode.SYSTEM -> isSystemInDarkTheme()
-        ThemeMode.LIGHT -> false
-        ThemeMode.DARK -> true
-    }
+    val dark =
+        when (mode) {
+            ThemeMode.SYSTEM -> isSystemInDarkTheme()
+            ThemeMode.LIGHT -> false
+            ThemeMode.DARK -> true
+        }
     val scanning = foreground || !pauseInBackground
     LaunchedEffect(interval, scanning) {
         repo.stop()
@@ -84,9 +84,13 @@ fun App(
     val currentStrings by rememberUpdatedState(strings)
     LaunchedEffect(Unit) { updates.runAutoChecks { r -> currentStrings.updateNotification(r) } }
     CompositionLocalProvider(LocalUnits provides units, LocalStrings provides strings) {
-        SignalioTheme(dark, dynamic, black, Color(accent.argb), style, font, reduceMotion) { windowChrome {
-            // Mirror the whole layout for right-to-left languages (the window chrome stays as is).
-            CompositionLocalProvider(LocalLayoutDirection provides if (strings.isRtl) LayoutDirection.Rtl else LayoutDirection.Ltr) { SignalioNav() }
-        } }
+        SignalioTheme(dark, dynamic, black, Color(accent.argb), style, font, reduceMotion) {
+            windowChrome {
+                // Mirror the whole layout for right-to-left languages (the window chrome stays as is).
+                CompositionLocalProvider(
+                    LocalLayoutDirection provides if (strings.isRtl) LayoutDirection.Rtl else LayoutDirection.Ltr,
+                ) { SignalioNav() }
+            }
+        }
     }
 }

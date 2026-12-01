@@ -27,12 +27,15 @@ fun <T> FiniteAnimationSpec<T>.orSnap(): FiniteAnimationSpec<T> = if (LocalReduc
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-fun <T> fastSpatial(): FiniteAnimationSpec<T> = if (LocalReduceMotion.current) snap() else MaterialTheme.motionScheme.fastSpatialSpec()
+fun <T> fastSpatial(): FiniteAnimationSpec<T> =
+    if (LocalReduceMotion.current) snap() else MaterialTheme.motionScheme.fastSpatialSpec()
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-fun <T> defaultSpatial(): FiniteAnimationSpec<T> = if (LocalReduceMotion.current) snap() else MaterialTheme.motionScheme.defaultSpatialSpec()
+fun <T> defaultSpatial(): FiniteAnimationSpec<T> =
+    if (LocalReduceMotion.current) snap() else MaterialTheme.motionScheme.defaultSpatialSpec()
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-fun <T> defaultEffects(): FiniteAnimationSpec<T> = if (LocalReduceMotion.current) snap() else MaterialTheme.motionScheme.defaultEffectsSpec()
+fun <T> defaultEffects(): FiniteAnimationSpec<T> =
+    if (LocalReduceMotion.current) snap() else MaterialTheme.motionScheme.defaultEffectsSpec()

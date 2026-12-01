@@ -25,7 +25,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
@@ -54,6 +53,8 @@ import app.signalio.ui.components.ExpressiveButton
 import app.signalio.ui.components.ExpressiveCard
 import app.signalio.ui.components.ExpressiveTextButton
 import app.signalio.ui.components.SIcon
+import app.signalio.ui.components.StatTile
+import app.signalio.ui.components.StatusBadge
 import app.signalio.ui.i18n.LocalStrings
 import app.signalio.ui.theme.LocalIsWide
 import app.signalio.ui.theme.signalColor
@@ -62,7 +63,10 @@ import kotlin.math.roundToInt
 
 /** Continuous ping to the router and to the Internet, side by side, to tell a Wi-Fi problem from an ISP one. */
 @Composable
-fun LatencyScreen(modifier: Modifier = Modifier, monitor: LatencyMonitor = koinInject()) {
+fun LatencyScreen(
+    modifier: Modifier = Modifier,
+    monitor: LatencyMonitor = koinInject(),
+) {
     val t = LocalStrings.current
     val s by monitor.state.collectAsState()
     val wide = LocalIsWide.current
@@ -71,7 +75,12 @@ fun LatencyScreen(modifier: Modifier = Modifier, monitor: LatencyMonitor = koinI
     val sent = internet?.samples?.size ?: 0
 
     Column(
-        modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp).padding(bottom = 24.dp),
+        modifier
+            .fillMaxSize()
+            .verticalScroll(
+                rememberScrollState(),
+            ).padding(horizontal = 16.dp)
+            .padding(bottom = 24.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -82,15 +91,42 @@ fun LatencyScreen(modifier: Modifier = Modifier, monitor: LatencyMonitor = koinI
             }
             ExpressiveTextButton({ monitor.clear() }, enabled = sent > 0) { Text(t.latClear) }
             Spacer(Modifier.weight(1f))
-            if (sent > 0) Text(t.latSamples(sent), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            if (sent >
+                0
+            ) {
+                Text(
+                    t.latSamples(sent),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
         }
         Text(t.latHint, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
 
         val gwCard: @Composable (Modifier) -> Unit = { m ->
-            TargetCard(t.latGateway, t.latGatewayDesc, gateway, emptyText = if (s.running && gateway?.host == null) t.latNoGateway else null, modifier = m)
+            TargetCard(
+                t.latGateway,
+                t.latGatewayDesc,
+                gateway,
+                emptyText =
+                    if (s.running &&
+                        gateway?.host == null
+                    ) {
+                        t.latNoGateway
+                    } else {
+                        null
+                    },
+                modifier = m,
+            )
         }
         val netCard: @Composable (Modifier) -> Unit = { m ->
-            TargetCard(t.latInternet, t.latInternetDesc, internet ?: TargetState(LatencyMonitor.INTERNET_HOST), emptyText = null, modifier = m)
+            TargetCard(
+                t.latInternet,
+                t.latInternetDesc,
+                internet ?: TargetState(LatencyMonitor.INTERNET_HOST),
+                emptyText = null,
+                modifier = m,
+            )
         }
         if (wide) {
             Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
@@ -102,28 +138,40 @@ fun LatencyScreen(modifier: Modifier = Modifier, monitor: LatencyMonitor = koinI
             netCard(Modifier.fillMaxWidth())
         }
         if (!s.running && sent == 0) {
-            Text(t.latIdle, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(
+                t.latIdle,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
     }
 }
 
 /** Maps a grade onto the app's signal palette (green, amber, red). */
-private fun gradeColor(g: LatencyGrade?): Color? = when (g) {
-    LatencyGrade.EXCELLENT -> signalColor(-45f)
-    LatencyGrade.GOOD -> signalColor(-58f)
-    LatencyGrade.FAIR -> signalColor(-72f)
-    LatencyGrade.POOR -> signalColor(-95f)
-    null -> null
-}
+private fun gradeColor(g: LatencyGrade?): Color? =
+    when (g) {
+        LatencyGrade.EXCELLENT -> signalColor(-45f)
+        LatencyGrade.GOOD -> signalColor(-58f)
+        LatencyGrade.FAIR -> signalColor(-72f)
+        LatencyGrade.POOR -> signalColor(-95f)
+        null -> null
+    }
 
-private fun ms(v: Float?): String = when {
-    v == null -> "–"
-    v < 10f -> "${(v * 10).roundToInt() / 10f} ms"
-    else -> "${v.roundToInt()} ms"
-}
+private fun ms(v: Float?): String =
+    when {
+        v == null -> "–"
+        v < 10f -> "${(v * 10).roundToInt() / 10f} ms"
+        else -> "${v.roundToInt()} ms"
+    }
 
 @Composable
-private fun TargetCard(title: String, desc: String, target: TargetState?, emptyText: String?, modifier: Modifier) {
+private fun TargetCard(
+    title: String,
+    desc: String,
+    target: TargetState?,
+    emptyText: String?,
+    modifier: Modifier,
+) {
     val t = LocalStrings.current
     val cs = MaterialTheme.colorScheme
     val stats: LatencyStats? = target?.stats
@@ -140,38 +188,43 @@ private fun TargetCard(title: String, desc: String, target: TargetState?, emptyT
                         color = cs.onSurfaceVariant,
                     )
                 }
-                if (grade != null) {
-                    Row(
-                        Modifier.clip(CircleShape).background(accent.copy(alpha = 0.16f)).padding(horizontal = 10.dp, vertical = 4.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Box(Modifier.width(8.dp).height(8.dp).clip(CircleShape).background(accent))
-                        Spacer(Modifier.width(6.dp))
-                        Text(t.latGrade(grade), style = MaterialTheme.typography.labelMedium)
-                    }
-                }
+                if (grade != null) StatusBadge(t.latGrade(grade), accent)
             }
             Text(
                 if (emptyText != null) emptyText else ms(stats?.last),
-                style = if (emptyText != null) MaterialTheme.typography.bodyMedium else MaterialTheme.typography.displaySmall.copy(fontWeight = FontWeight.Bold),
-                color = if (emptyText != null) cs.onSurfaceVariant else if (stats?.sent ?: 0 > 0 && stats?.last == null) cs.error else cs.onSurface,
+                style =
+                    if (emptyText !=
+                        null
+                    ) {
+                        MaterialTheme.typography.bodyMedium
+                    } else {
+                        MaterialTheme.typography.displaySmall.copy(fontWeight = FontWeight.Bold)
+                    },
+                color =
+                    if (emptyText !=
+                        null
+                    ) {
+                        cs.onSurfaceVariant
+                    } else if (stats?.sent ?: 0 > 0 &&
+                        stats?.last == null
+                    ) {
+                        cs.error
+                    } else {
+                        cs.onSurface
+                    },
             )
             LatencyChart(target?.samples.orEmpty(), Modifier.fillMaxWidth().height(84.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                Stat(t.latAvg, ms(stats?.avg), Modifier.weight(1f))
-                Stat(t.latJitter, ms(stats?.jitter), Modifier.weight(1f))
-                Stat(t.latLoss, if ((stats?.sent ?: 0) > 0) "${stats?.lossPercent} %" else "–", Modifier.weight(1f))
-                Stat(t.latMinMax, if (stats?.min != null) "${stats.min.roundToInt()}–${stats.max?.roundToInt()}" else "–", Modifier.weight(1f))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                StatTile(t.latAvg, ms(stats?.avg), Modifier.weight(1f))
+                StatTile(t.latJitter, ms(stats?.jitter), Modifier.weight(1f))
+                StatTile(t.latLoss, if ((stats?.sent ?: 0) > 0) "${stats?.lossPercent} %" else "–", Modifier.weight(1f))
+                StatTile(
+                    t.latMinMax,
+                    if (stats?.min != null) "${stats.min.roundToInt()}–${stats.max?.roundToInt()}" else "–",
+                    Modifier.weight(1f),
+                )
             }
         }
-    }
-}
-
-@Composable
-private fun Stat(label: String, value: String, modifier: Modifier) {
-    Column(modifier) {
-        Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
-        Text(value, style = MaterialTheme.typography.titleSmall, maxLines = 1)
     }
 }
 
@@ -180,7 +233,10 @@ private fun Stat(label: String, value: String, modifier: Modifier) {
  * are full-height red marks so they stand out.
  */
 @Composable
-private fun LatencyChart(samples: List<Float?>, modifier: Modifier) {
+private fun LatencyChart(
+    samples: List<Float?>,
+    modifier: Modifier,
+) {
     val cs = MaterialTheme.colorScheme
     val track = cs.surfaceContainerHighest
     val lost = cs.error
@@ -198,11 +254,12 @@ private fun LatencyChart(samples: List<Float?>, modifier: Modifier) {
                 drawRect(lost.copy(alpha = 0.75f), Offset(x, 0f), Size((w - 1f).coerceAtLeast(1f), size.height))
             } else {
                 val h = (v / top).coerceIn(0.03f, 1f) * size.height
-                val c = when {
-                    v < 30f -> signalColor(-45f)
-                    v < 80f -> signalColor(-72f)
-                    else -> signalColor(-95f)
-                }
+                val c =
+                    when {
+                        v < 30f -> signalColor(-45f)
+                        v < 80f -> signalColor(-72f)
+                        else -> signalColor(-95f)
+                    }
                 drawRect(c, Offset(x, size.height - h), Size((w - 1f).coerceAtLeast(1f), h))
             }
         }

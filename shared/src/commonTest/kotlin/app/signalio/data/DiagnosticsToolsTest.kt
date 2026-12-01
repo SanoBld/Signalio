@@ -57,15 +57,25 @@ class DiagnosticsToolsTest {
         assertNull(latencyGrade(latencyStats(listOf(null, null))))
     }
 
-    private fun net(bssid: String, rssi: Int, ssid: String = "Home") =
-        WifiNetwork(ssid, bssid, rssi, 2437, 6, WifiBand.GHZ_2_4)
+    private fun net(
+        bssid: String,
+        rssi: Int,
+        ssid: String = "Home",
+    ) = WifiNetwork(ssid, bssid, rssi, 2437, 6, WifiBand.GHZ_2_4)
 
     @Test
     fun comparesBeforeAndAfter() {
-        val before = ScanReference(1L, averageReadings(listOf(
-            ScanSnapshot(listOf(net("aa", -70), net("bb", -60)), 1L),
-            ScanSnapshot(listOf(net("aa", -72), net("bb", -60)), 2L),
-        )), connectedBssid = "aa")
+        val before =
+            ScanReference(
+                1L,
+                averageReadings(
+                    listOf(
+                        ScanSnapshot(listOf(net("aa", -70), net("bb", -60)), 1L),
+                        ScanSnapshot(listOf(net("aa", -72), net("bb", -60)), 2L),
+                    ),
+                ),
+                connectedBssid = "aa",
+            )
         val after = averageReadings(listOf(ScanSnapshot(listOf(net("AA", -55), net("cc", -80)), 3L)))
         val s = compareScans(before, after, connectedBssid = null)
         assertEquals(1, s.common)
@@ -79,30 +89,49 @@ class DiagnosticsToolsTest {
     @Test
     fun referenceSurvivesARestart() {
         val store = MemoryStore()
-        ComparisonStore(store).save(ScanReference(42L, averageReadings(listOf(ScanSnapshot(listOf(net("aa", -60)), 1L)))))
+        ComparisonStore(
+            store,
+        ).save(ScanReference(42L, averageReadings(listOf(ScanSnapshot(listOf(net("aa", -60)), 1L)))))
         assertEquals(42L, ComparisonStore(store).reference.value?.takenAtMs)
     }
 
-    private fun snap(at: Long, ssid: String?, bssid: String = "", rssi: Int = -50, channel: Int = 6) =
-        ScanSnapshot(emptyList(), at, connection = ssid?.let { ConnectionInfo(ssid = it, bssid = bssid, rssi = rssi, channel = channel) })
+    private fun snap(
+        at: Long,
+        ssid: String?,
+        bssid: String = "",
+        rssi: Int = -50,
+        channel: Int = 6,
+    ) = ScanSnapshot(
+        emptyList(),
+        at,
+        connection =
+            ssid?.let {
+                ConnectionInfo(ssid = it, bssid = bssid, rssi = rssi, channel = channel)
+            },
+    )
 
     @Test
     fun journalDetectsConnectionEvents() {
         val d = JournalDetector { -75 }
-        val kinds = listOf(
-            snap(1, "Home", "aa"),
-            snap(2, "Home", "aa"),
-            snap(3, "Home", "bb"), // roamed
-            snap(4, "Home", "bb", channel = 11), // channel changed
-            snap(5, "Home", "bb", rssi = -80, channel = 11), // low
-            snap(6, "Home", "bb", rssi = -74, channel = 11), // still low (hysteresis)
-            snap(7, "Home", "bb", rssi = -70, channel = 11), // back to normal
-            snap(8, null), // disconnected
-        ).flatMap { d.next(it) }.map { it.kind }
+        val kinds =
+            listOf(
+                snap(1, "Home", "aa"),
+                snap(2, "Home", "aa"),
+                snap(3, "Home", "bb"), // roamed
+                snap(4, "Home", "bb", channel = 11), // channel changed
+                snap(5, "Home", "bb", rssi = -80, channel = 11), // low
+                snap(6, "Home", "bb", rssi = -74, channel = 11), // still low (hysteresis)
+                snap(7, "Home", "bb", rssi = -70, channel = 11), // back to normal
+                snap(8, null), // disconnected
+            ).flatMap { d.next(it) }.map { it.kind }
         assertEquals(
             listOf(
-                JournalKind.CONNECTED, JournalKind.ROAMED, JournalKind.CHANNEL_CHANGED,
-                JournalKind.SIGNAL_LOW, JournalKind.SIGNAL_OK, JournalKind.DISCONNECTED,
+                JournalKind.CONNECTED,
+                JournalKind.ROAMED,
+                JournalKind.CHANNEL_CHANGED,
+                JournalKind.SIGNAL_LOW,
+                JournalKind.SIGNAL_OK,
+                JournalKind.DISCONNECTED,
             ),
             kinds,
         )

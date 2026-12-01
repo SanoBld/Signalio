@@ -46,9 +46,20 @@ import app.signalio.ui.theme.LocalIsWide
 import app.signalio.ui.theme.LocalReduceMotion
 import org.jetbrains.compose.resources.DrawableResource
 
-private enum class NetworksView(val icon: DrawableResource) { List(Res.drawable.ic_list), Compare(Res.drawable.ic_sort), Journal(Res.drawable.ic_history) }
+private enum class NetworksView(
+    val icon: DrawableResource,
+) {
+    List(Res.drawable.ic_list),
+    Compare(Res.drawable.ic_sort),
+    Journal(Res.drawable.ic_history),
+}
 
-private enum class SpeedView(val icon: DrawableResource) { Speed(Res.drawable.ic_speed), Latency(Res.drawable.ic_show_chart) }
+private enum class SpeedView(
+    val icon: DrawableResource,
+) {
+    Speed(Res.drawable.ic_speed),
+    Latency(Res.drawable.ic_show_chart),
+}
 
 /** Networks tab: the live list, a before / after comparison and the connection log. */
 @Composable
@@ -56,8 +67,18 @@ fun NetworksHubScreen(modifier: Modifier = Modifier) {
     val t = LocalStrings.current
     var view by remember { mutableStateOf(NetworksView.List) }
     Hub(
-        modifier, NetworksView.entries, view, { view = it }, { it.icon },
-        { when (it) { NetworksView.List -> t.viewList; NetworksView.Compare -> t.viewCompare; NetworksView.Journal -> t.viewJournal } },
+        modifier,
+        NetworksView.entries,
+        view,
+        { view = it },
+        { it.icon },
+        {
+            when (it) {
+                NetworksView.List -> t.viewList
+                NetworksView.Compare -> t.viewCompare
+                NetworksView.Journal -> t.viewJournal
+            }
+        },
     ) { v ->
         when (v) {
             NetworksView.List -> NetworksScreen()
@@ -73,8 +94,17 @@ fun SpeedHubScreen(modifier: Modifier = Modifier) {
     val t = LocalStrings.current
     var view by remember { mutableStateOf(SpeedView.Speed) }
     Hub(
-        modifier, SpeedView.entries, view, { view = it }, { it.icon },
-        { when (it) { SpeedView.Speed -> t.viewSpeed; SpeedView.Latency -> t.viewLatency } },
+        modifier,
+        SpeedView.entries,
+        view,
+        { view = it },
+        { it.icon },
+        {
+            when (it) {
+                SpeedView.Speed -> t.viewSpeed
+                SpeedView.Latency -> t.viewLatency
+            }
+        },
     ) { v ->
         when (v) {
             SpeedView.Speed -> SpeedtestScreen()
@@ -107,7 +137,14 @@ private fun <T> Hub(
         AnimatedContent(
             selected,
             Modifier.weight(1f),
-            transitionSpec = { if (reduce) EnterTransition.None togetherWith ExitTransition.None else fadeIn() togetherWith fadeOut() },
+            transitionSpec = {
+                if (reduce) {
+                    EnterTransition.None togetherWith ExitTransition.None
+                } else {
+                    fadeIn() togetherWith
+                        fadeOut()
+                }
+            },
             label = "hub",
         ) { v -> content(v) }
     }

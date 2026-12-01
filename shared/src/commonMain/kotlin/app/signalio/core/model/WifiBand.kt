@@ -12,4 +12,11 @@
  */
 package app.signalio.core.model
 
-enum class WifiBand(val label: String) { GHZ_2_4("2.4 GHz"), GHZ_5("5 GHz"), GHZ_6("6 GHz"), UNKNOWN("?") }
+enum class WifiBand(
+    val label: String,
+) {
+    GHZ_2_4("2.4 GHz"),
+    GHZ_5("5 GHz"),
+    GHZ_6("6 GHz"),
+    UNKNOWN("?"),
+}

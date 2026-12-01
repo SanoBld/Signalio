@@ -12,11 +12,9 @@
  */
 package app.signalio.ui.components
 
-import app.signalio.ui.theme.fastSpatial
-import app.signalio.ui.theme.LocalReduceMotion
-import androidx.compose.animation.ExitTransition
-import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
@@ -24,11 +22,10 @@ import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkHorizontally
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.interaction.InteractionSource
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
-import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
@@ -37,6 +34,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ButtonGroupDefaults
@@ -63,22 +61,28 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import app.signalio.shared.res.Res
 import app.signalio.shared.res.ic_check
+import app.signalio.ui.theme.LocalReduceMotion
+import app.signalio.ui.theme.fastSpatial
 import org.jetbrains.compose.resources.DrawableResource
 
 /** Springy "squish" while a component is pressed (Material 3 Expressive feel). */
-fun Modifier.pressScale(source: InteractionSource, pressedScale: Float = 0.96f): Modifier = composed {
-    val pressed by source.collectIsPressedAsState()
-    val reduce = LocalReduceMotion.current
-    val scale by animateFloatAsState(
-        if (pressed && !reduce) pressedScale else 1f,
-        fastSpatial(),
-        label = "pressScale",
-    )
-    graphicsLayer {
-        scaleX = scale
-        scaleY = scale
+fun Modifier.pressScale(
+    source: InteractionSource,
+    pressedScale: Float = 0.96f,
+): Modifier =
+    composed {
+        val pressed by source.collectIsPressedAsState()
+        val reduce = LocalReduceMotion.current
+        val scale by animateFloatAsState(
+            if (pressed && !reduce) pressedScale else 1f,
+            fastSpatial(),
+            label = "pressScale",
+        )
+        graphicsLayer {
+            scaleX = scale
+            scaleY = scale
+        }
     }
-}
 
 /**
  * Card whose corners and size react to presses. Static (non clickable) when [onClick] is null.
@@ -94,7 +98,12 @@ fun ExpressiveCard(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     if (onClick == null) {
-        Card(modifier.animateContentSize(), shape = RoundedCornerShape(restingCorner), colors = colors, content = content)
+        Card(
+            modifier.animateContentSize(),
+            shape = RoundedCornerShape(restingCorner),
+            colors = colors,
+            content = content,
+        )
         return
     }
     val source = remember { MutableInteractionSource() }
@@ -131,12 +140,13 @@ fun ExpressiveChip(
         modifier = modifier.height(ButtonDefaults.ExtraSmallContainerHeight).semantics { role = Role.Checkbox },
         enabled = enabled,
         shapes = ToggleButtonDefaults.shapesFor(ButtonDefaults.ExtraSmallContainerHeight),
-        colors = ToggleButtonDefaults.colors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-            contentColor = MaterialTheme.colorScheme.onSurface,
-            checkedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-            checkedContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-        ),
+        colors =
+            ToggleButtonDefaults.colors(
+                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                contentColor = MaterialTheme.colorScheme.onSurface,
+                checkedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                checkedContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+            ),
         contentPadding = ButtonDefaults.ExtraSmallContentPadding,
     ) {
         leading?.let {
@@ -168,12 +178,13 @@ fun <T> ExpressiveButtonGroup(
     ) {
         options.forEachIndexed { i, o ->
             val isSelected = o == selected
-            val shapes = when {
-                options.size == 1 -> ToggleButtonDefaults.shapesFor(ButtonDefaults.ExtraSmallContainerHeight)
-                i == 0 -> ButtonGroupDefaults.connectedLeadingButtonShapes()
-                i == options.lastIndex -> ButtonGroupDefaults.connectedTrailingButtonShapes()
-                else -> ButtonGroupDefaults.connectedMiddleButtonShapes()
-            }
+            val shapes =
+                when {
+                    options.size == 1 -> ToggleButtonDefaults.shapesFor(ButtonDefaults.ExtraSmallContainerHeight)
+                    i == 0 -> ButtonGroupDefaults.connectedLeadingButtonShapes()
+                    i == options.lastIndex -> ButtonGroupDefaults.connectedTrailingButtonShapes()
+                    else -> ButtonGroupDefaults.connectedMiddleButtonShapes()
+                }
             ToggleButton(
                 checked = isSelected,
                 onCheckedChange = { onSelect(o) },
@@ -194,7 +205,12 @@ fun <T> ExpressiveButtonGroup(
                     SIcon(ic, size = 18.dp)
                     Spacer(Modifier.width(6.dp))
                 }
-                Text(label(o), style = MaterialTheme.typography.labelLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(
+                    label(o),
+                    style = MaterialTheme.typography.labelLarge,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
             }
         }
     }
@@ -206,7 +222,13 @@ fun ExpressiveButton(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     content: @Composable RowScope.() -> Unit,
-) = androidx.compose.material3.Button(onClick = onClick, shapes = ButtonDefaults.shapes(), modifier = modifier, enabled = enabled, content = content)
+) = androidx.compose.material3.Button(
+    onClick = onClick,
+    shapes = ButtonDefaults.shapes(),
+    modifier = modifier,
+    enabled = enabled,
+    content = content,
+)
 
 @Composable
 fun ExpressiveTonalButton(
@@ -214,7 +236,13 @@ fun ExpressiveTonalButton(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     content: @Composable RowScope.() -> Unit,
-) = FilledTonalButton(onClick = onClick, shapes = ButtonDefaults.shapes(), modifier = modifier, enabled = enabled, content = content)
+) = FilledTonalButton(
+    onClick = onClick,
+    shapes = ButtonDefaults.shapes(),
+    modifier = modifier,
+    enabled = enabled,
+    content = content,
+)
 
 @Composable
 fun ExpressiveOutlinedButton(
@@ -222,7 +250,13 @@ fun ExpressiveOutlinedButton(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     content: @Composable RowScope.() -> Unit,
-) = OutlinedButton(onClick = onClick, shapes = ButtonDefaults.shapes(), modifier = modifier, enabled = enabled, content = content)
+) = OutlinedButton(
+    onClick = onClick,
+    shapes = ButtonDefaults.shapes(),
+    modifier = modifier,
+    enabled = enabled,
+    content = content,
+)
 
 @Composable
 fun ExpressiveTextButton(
@@ -230,4 +264,10 @@ fun ExpressiveTextButton(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     content: @Composable RowScope.() -> Unit,
-) = androidx.compose.material3.TextButton(onClick = onClick, shapes = ButtonDefaults.shapes(), modifier = modifier, enabled = enabled, content = content)
+) = androidx.compose.material3.TextButton(
+    onClick = onClick,
+    shapes = ButtonDefaults.shapes(),
+    modifier = modifier,
+    enabled = enabled,
+    content = content,
+)

@@ -15,12 +15,17 @@ package app.signalio.data.scanner
 import java.net.Inet4Address
 import java.net.NetworkInterface
 
-internal fun localIpv4(): String = try {
-    NetworkInterface.getNetworkInterfaces().asSequence()
-        .filter { it.isUp && !it.isLoopback && !it.isVirtual }
-        .flatMap { it.inetAddresses.asSequence() }
-        .filterIsInstance<Inet4Address>()
-        .firstOrNull { it.isSiteLocalAddress }?.hostAddress.orEmpty()
-} catch (_: Exception) {
-    ""
-}
+internal fun localIpv4(): String =
+    try {
+        NetworkInterface
+            .getNetworkInterfaces()
+            .asSequence()
+            .filter { it.isUp && !it.isLoopback && !it.isVirtual }
+            .flatMap { it.inetAddresses.asSequence() }
+            .filterIsInstance<Inet4Address>()
+            .firstOrNull { it.isSiteLocalAddress }
+            ?.hostAddress
+            .orEmpty()
+    } catch (_: Exception) {
+        ""
+    }

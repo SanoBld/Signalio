@@ -13,6 +13,9 @@
 package app.signalio.ui.i18n
 
 import app.signalio.core.util.Country
+import app.signalio.data.device.AdapterType
+import app.signalio.data.device.DeviceField
+import app.signalio.data.device.DeviceSectionKind
 import app.signalio.data.prefs.AppLanguage
 import app.signalio.data.prefs.DistanceUnit
 import app.signalio.data.prefs.FontOption
@@ -20,9 +23,6 @@ import app.signalio.data.prefs.SignalUnit
 import app.signalio.data.prefs.SpeedUnit
 import app.signalio.data.prefs.ThemeMode
 import app.signalio.data.prefs.ThemePaletteStyle
-import app.signalio.data.device.AdapterType
-import app.signalio.data.device.DeviceField
-import app.signalio.data.device.DeviceSectionKind
 import app.signalio.domain.analysis.Insight
 import app.signalio.domain.analysis.InsightKind
 import app.signalio.ui.navigation.Tab
@@ -361,159 +361,228 @@ object PtStrings : Strings by EnStrings {
     override val wifiStandard = "Padrão Wi-Fi"
     override val wps = "WPS"
     override val yes = "Sim"
-    override fun strongest(ssid: String, signal: String) = "Mais forte: $ssid ($signal)"
-    override fun txRx(tx: Int, rx: Int) = "$tx envio / $rx recepção Mb/s"
-    override fun selectedInfo(ssid: String, dbm: Int, ch: Int, width: Int) = "$ssid - $dbm dBm - canal $ch - $width MHz"
+
+    override fun strongest(
+        ssid: String,
+        signal: String,
+    ) = "Mais forte: $ssid ($signal)"
+
+    override fun txRx(
+        tx: Int,
+        rx: Int,
+    ) = "$tx envio / $rx recepção Mb/s"
+
+    override fun selectedInfo(
+        ssid: String,
+        dbm: Int,
+        ch: Int,
+        width: Int,
+    ) = "$ssid - $dbm dBm - canal $ch - $width MHz"
+
     override fun channelN(ch: Int) = "Can. $ch"
+
     override fun apCount(n: Int) = "$n PA"
-    override fun hmReady(acc: Int) = "Precisão do GPS: +/- $acc m. Toque em Gravar e ande, ou toque para adicionar pontos."
+
+    override fun hmReady(acc: Int) =
+        "Precisão do GPS: +/- $acc m. Toque em Gravar e ande, ou toque para adicionar pontos."
+
     override fun uploadFailed(reason: String) = "Falha no upload: $reason"
+
     override fun samples(n: Int) = "$n medições"
+
     override fun seconds(n: Int) = "$n segundos"
+
     override fun importDoneBody(n: Int) = "$n valores restaurados."
-    override fun bestChannel(ch: Int, aps: Int, score: Float) = "Melhor canal: $ch ($aps PA, nota ${score.r1()})"
+
+    override fun bestChannel(
+        ch: Int,
+        aps: Int,
+        score: Float,
+    ) = "Melhor canal: $ch ($aps PA, nota ${score.r1()})"
+
     override fun measurements(n: Int) = if (n <= 1) "medição" else "medições"
+
     override fun savedCount(n: Int) = if (n <= 1) "$n salva" else "$n salvas"
-    override fun refreshValue(sec: Int) = when {
-        sec <= 0 -> "Instantâneo"
-        sec < 60 -> "$sec s"
-        sec % 60 == 0 -> "${sec / 60} min"
-        else -> "${sec / 60} min ${sec % 60} s"
-    }
-    override fun dataSize(bytes: Long) = if (bytes >= 1_000_000_000L) "${(bytes / 1e8).toFloat().div(10f).r1().replace('.', ',')} GB" else "${(bytes / 1e6).toFloat().r1().replace('.', ',')} MB"
-    override fun insightTitle(i: Insight) = when (i.kind) {
-        InsightKind.OPEN -> "Rede aberta: ${i.a}"
-        InsightKind.WEAK_SECURITY -> "Segurança fraca: ${i.a}"
-        InsightKind.WEAK_CONNECTION -> "Conexão fraca"
-        InsightKind.CROWDED -> "Canal congestionado"
-        InsightKind.OVERLAP -> "Canal com sobreposição"
-        InsightKind.HIDDEN -> "Redes ocultas"
-        InsightKind.MULTIBAND -> "Redes multibanda"
-    }
-    override fun insightDetail(i: Insight) = when (i.kind) {
-        InsightKind.OPEN -> "Sem criptografia: outras pessoas podem ler o tráfego."
-        InsightKind.WEAK_SECURITY -> "Usa ${i.b}. Recomenda-se WPA2 ou WPA3."
-        InsightKind.WEAK_CONNECTION -> "Seu sinal é de ${i.n} dBm. Aproxime-se do roteador."
-        InsightKind.CROWDED -> "Mais ${i.n} redes usam o canal ${i.a}. Experimente a aba Canais."
-        InsightKind.OVERLAP -> "O canal ${i.a} se sobrepõe aos vizinhos. Os canais 1, 6 e 11 não se sobrepõem."
-        InsightKind.HIDDEN -> "${i.n} redes não divulgam o nome."
-        InsightKind.MULTIBAND -> "${i.n} redes estão disponíveis em várias bandas."
-    }
-    override fun tab(t: Tab) = when (t) {
-        Tab.Networks -> "Redes"
-        Tab.Channels -> "Canais"
-        Tab.Heatmap -> "Mapa"
-        Tab.Speed -> "Velocidade"
-        Tab.Settings -> "Ajustes"
-        else -> EnStrings.tab(t)
-    }
-    override fun deviceSection(k: DeviceSectionKind) = when (k) {
-        DeviceSectionKind.SYSTEM -> "Sistema"
-        DeviceSectionKind.PROCESSOR -> "Processador"
-        DeviceSectionKind.GRAPHICS -> "Gráficos"
-        DeviceSectionKind.MEMORY -> "Memória"
-        DeviceSectionKind.STORAGE -> "Armazenamento"
-        DeviceSectionKind.DISPLAY -> "Tela"
-        DeviceSectionKind.BATTERY -> "Bateria"
-        DeviceSectionKind.NETWORK -> "Recursos Wi-Fi"
-        else -> EnStrings.deviceSection(k)
-    }
-    override fun deviceField(f: DeviceField) = when (f) {
-        DeviceField.DEVICE -> "Dispositivo"
-        DeviceField.MANUFACTURER -> "Fabricante"
-        DeviceField.MODEL -> "Modelo"
-        DeviceField.OS -> "Sistema operacional"
-        DeviceField.OS_VERSION -> "Versão"
-        DeviceField.ARCHITECTURE -> "Arquitetura"
-        DeviceField.KERNEL -> "Kernel"
-        DeviceField.HOSTNAME -> "Nome do computador"
-        DeviceField.SECURITY_PATCH -> "Patch de segurança"
-        DeviceField.BOARD -> "Placa-mãe"
-        DeviceField.BIOS -> "BIOS / firmware"
-        DeviceField.CPU -> "Processador"
-        DeviceField.CORES -> "Núcleos"
-        DeviceField.THREADS -> "Threads"
-        DeviceField.MAX_FREQ -> "Frequência máx."
-        DeviceField.SOC -> "Chip"
-        DeviceField.GPU -> "Placa de vídeo"
-        DeviceField.DRIVER -> "Driver"
-        DeviceField.RAM_TOTAL -> "RAM total"
-        DeviceField.RAM_FREE -> "RAM disponível"
-        DeviceField.RESOLUTION -> "Resolução"
-        DeviceField.REFRESH_RATE -> "Taxa de atualização"
-        DeviceField.DENSITY -> "Densidade"
-        DeviceField.BATTERY_LEVEL -> "Nível"
-        DeviceField.BATTERY_STATE -> "Estado"
-        DeviceField.BATTERY_TEMP -> "Temperatura"
-        DeviceField.BATTERY_TECH -> "Tecnologia"
-        DeviceField.WIFI_STANDARDS -> "Padrões compatíveis"
-        DeviceField.WIFI_BANDS -> "Bandas compatíveis"
-        DeviceField.WIFI_CURRENT -> "Conexão atual"
-        DeviceField.WIFI_LINK -> "Velocidade do enlace"
-        DeviceField.WIFI_FEATURES -> "Recursos Wi-Fi"
-        DeviceField.CELLULAR -> "Celular (4G/5G)"
-        else -> EnStrings.deviceField(f)
-    }
-    override fun adapterType(a: AdapterType) = when (a) {
-        AdapterType.ETHERNET -> "Ethernet"
-        AdapterType.WIFI -> "Wi-Fi"
-        AdapterType.CELLULAR -> "Celular"
-        AdapterType.BLUETOOTH -> "Bluetooth"
-        AdapterType.OTHER -> "Outro"
-        else -> EnStrings.adapterType(a)
-    }
-    override fun themeModeLabel(m: ThemeMode) = when (m) {
-        ThemeMode.SYSTEM -> "Padrão do sistema"
-        ThemeMode.LIGHT -> "Claro"
-        ThemeMode.DARK -> "Escuro"
-        else -> EnStrings.themeModeLabel(m)
-    }
-    override fun paletteLabel(p: ThemePaletteStyle) = when (p) {
-        ThemePaletteStyle.TONAL_SPOT -> "Tom tonal"
-        ThemePaletteStyle.VIBRANT -> "Vibrante"
-        ThemePaletteStyle.EXPRESSIVE -> "Expressivo"
-        ThemePaletteStyle.RAINBOW -> "Arco-íris"
-        ThemePaletteStyle.FRUIT_SALAD -> "Salada de frutas"
-        ThemePaletteStyle.MONOCHROME -> "Monocromático"
-        ThemePaletteStyle.NEUTRAL -> "Neutro"
-        ThemePaletteStyle.CONTENT -> "Conteúdo"
-        else -> EnStrings.paletteLabel(p)
-    }
-    override fun signalUnitLabel(u: SignalUnit) = when (u) {
-        SignalUnit.DBM -> "dBm"
-        SignalUnit.PERCENT -> "Porcentagem"
-        else -> EnStrings.signalUnitLabel(u)
-    }
-    override fun distanceUnitLabel(u: DistanceUnit) = when (u) {
-        DistanceUnit.METERS -> "Metros"
-        DistanceUnit.FEET -> "Pés"
-        else -> EnStrings.distanceUnitLabel(u)
-    }
-    override fun speedUnitLabel(u: SpeedUnit) = when (u) {
-        SpeedUnit.MBPS -> "Megabits por segundo (Mb/s)"
-        SpeedUnit.MBYTES -> "Megabytes por segundo (MB/s)"
-        else -> EnStrings.speedUnitLabel(u)
-    }
+
+    override fun refreshValue(sec: Int) =
+        when {
+            sec <= 0 -> "Instantâneo"
+            sec < 60 -> "$sec s"
+            sec % 60 == 0 -> "${sec / 60} min"
+            else -> "${sec / 60} min ${sec % 60} s"
+        }
+
+    override fun dataSize(bytes: Long) =
+        if (bytes >=
+            1_000_000_000L
+        ) {
+            "${(bytes / 1e8).toFloat().div(10f).r1().replace('.', ',')} GB"
+        } else {
+            "${(bytes / 1e6).toFloat().r1().replace('.', ',')} MB"
+        }
+
+    override fun insightTitle(i: Insight) =
+        when (i.kind) {
+            InsightKind.OPEN -> "Rede aberta: ${i.a}"
+            InsightKind.WEAK_SECURITY -> "Segurança fraca: ${i.a}"
+            InsightKind.WEAK_CONNECTION -> "Conexão fraca"
+            InsightKind.CROWDED -> "Canal congestionado"
+            InsightKind.OVERLAP -> "Canal com sobreposição"
+            InsightKind.HIDDEN -> "Redes ocultas"
+            InsightKind.MULTIBAND -> "Redes multibanda"
+        }
+
+    override fun insightDetail(i: Insight) =
+        when (i.kind) {
+            InsightKind.OPEN -> "Sem criptografia: outras pessoas podem ler o tráfego."
+            InsightKind.WEAK_SECURITY -> "Usa ${i.b}. Recomenda-se WPA2 ou WPA3."
+            InsightKind.WEAK_CONNECTION -> "Seu sinal é de ${i.n} dBm. Aproxime-se do roteador."
+            InsightKind.CROWDED -> "Mais ${i.n} redes usam o canal ${i.a}. Experimente a aba Canais."
+            InsightKind.OVERLAP -> "O canal ${i.a} se sobrepõe aos vizinhos. Os canais 1, 6 e 11 não se sobrepõem."
+            InsightKind.HIDDEN -> "${i.n} redes não divulgam o nome."
+            InsightKind.MULTIBAND -> "${i.n} redes estão disponíveis em várias bandas."
+        }
+
+    override fun tab(t: Tab) =
+        when (t) {
+            Tab.Networks -> "Redes"
+            Tab.Channels -> "Canais"
+            Tab.Heatmap -> "Mapa"
+            Tab.Speed -> "Velocidade"
+            Tab.Settings -> "Ajustes"
+            else -> EnStrings.tab(t)
+        }
+
+    override fun deviceSection(k: DeviceSectionKind) =
+        when (k) {
+            DeviceSectionKind.SYSTEM -> "Sistema"
+            DeviceSectionKind.PROCESSOR -> "Processador"
+            DeviceSectionKind.GRAPHICS -> "Gráficos"
+            DeviceSectionKind.MEMORY -> "Memória"
+            DeviceSectionKind.STORAGE -> "Armazenamento"
+            DeviceSectionKind.DISPLAY -> "Tela"
+            DeviceSectionKind.BATTERY -> "Bateria"
+            DeviceSectionKind.NETWORK -> "Recursos Wi-Fi"
+            else -> EnStrings.deviceSection(k)
+        }
+
+    override fun deviceField(f: DeviceField) =
+        when (f) {
+            DeviceField.DEVICE -> "Dispositivo"
+            DeviceField.MANUFACTURER -> "Fabricante"
+            DeviceField.MODEL -> "Modelo"
+            DeviceField.OS -> "Sistema operacional"
+            DeviceField.OS_VERSION -> "Versão"
+            DeviceField.ARCHITECTURE -> "Arquitetura"
+            DeviceField.KERNEL -> "Kernel"
+            DeviceField.HOSTNAME -> "Nome do computador"
+            DeviceField.SECURITY_PATCH -> "Patch de segurança"
+            DeviceField.BOARD -> "Placa-mãe"
+            DeviceField.BIOS -> "BIOS / firmware"
+            DeviceField.CPU -> "Processador"
+            DeviceField.CORES -> "Núcleos"
+            DeviceField.THREADS -> "Threads"
+            DeviceField.MAX_FREQ -> "Frequência máx."
+            DeviceField.SOC -> "Chip"
+            DeviceField.GPU -> "Placa de vídeo"
+            DeviceField.DRIVER -> "Driver"
+            DeviceField.RAM_TOTAL -> "RAM total"
+            DeviceField.RAM_FREE -> "RAM disponível"
+            DeviceField.RESOLUTION -> "Resolução"
+            DeviceField.REFRESH_RATE -> "Taxa de atualização"
+            DeviceField.DENSITY -> "Densidade"
+            DeviceField.BATTERY_LEVEL -> "Nível"
+            DeviceField.BATTERY_STATE -> "Estado"
+            DeviceField.BATTERY_TEMP -> "Temperatura"
+            DeviceField.BATTERY_TECH -> "Tecnologia"
+            DeviceField.WIFI_STANDARDS -> "Padrões compatíveis"
+            DeviceField.WIFI_BANDS -> "Bandas compatíveis"
+            DeviceField.WIFI_CURRENT -> "Conexão atual"
+            DeviceField.WIFI_LINK -> "Velocidade do enlace"
+            DeviceField.WIFI_FEATURES -> "Recursos Wi-Fi"
+            DeviceField.CELLULAR -> "Celular (4G/5G)"
+            else -> EnStrings.deviceField(f)
+        }
+
+    override fun adapterType(a: AdapterType) =
+        when (a) {
+            AdapterType.ETHERNET -> "Ethernet"
+            AdapterType.WIFI -> "Wi-Fi"
+            AdapterType.CELLULAR -> "Celular"
+            AdapterType.BLUETOOTH -> "Bluetooth"
+            AdapterType.OTHER -> "Outro"
+            else -> EnStrings.adapterType(a)
+        }
+
+    override fun themeModeLabel(m: ThemeMode) =
+        when (m) {
+            ThemeMode.SYSTEM -> "Padrão do sistema"
+            ThemeMode.LIGHT -> "Claro"
+            ThemeMode.DARK -> "Escuro"
+            else -> EnStrings.themeModeLabel(m)
+        }
+
+    override fun paletteLabel(p: ThemePaletteStyle) =
+        when (p) {
+            ThemePaletteStyle.TONAL_SPOT -> "Tom tonal"
+            ThemePaletteStyle.VIBRANT -> "Vibrante"
+            ThemePaletteStyle.EXPRESSIVE -> "Expressivo"
+            ThemePaletteStyle.RAINBOW -> "Arco-íris"
+            ThemePaletteStyle.FRUIT_SALAD -> "Salada de frutas"
+            ThemePaletteStyle.MONOCHROME -> "Monocromático"
+            ThemePaletteStyle.NEUTRAL -> "Neutro"
+            ThemePaletteStyle.CONTENT -> "Conteúdo"
+            else -> EnStrings.paletteLabel(p)
+        }
+
+    override fun signalUnitLabel(u: SignalUnit) =
+        when (u) {
+            SignalUnit.DBM -> "dBm"
+            SignalUnit.PERCENT -> "Porcentagem"
+            else -> EnStrings.signalUnitLabel(u)
+        }
+
+    override fun distanceUnitLabel(u: DistanceUnit) =
+        when (u) {
+            DistanceUnit.METERS -> "Metros"
+            DistanceUnit.FEET -> "Pés"
+            else -> EnStrings.distanceUnitLabel(u)
+        }
+
+    override fun speedUnitLabel(u: SpeedUnit) =
+        when (u) {
+            SpeedUnit.MBPS -> "Megabits por segundo (Mb/s)"
+            SpeedUnit.MBYTES -> "Megabytes por segundo (MB/s)"
+            else -> EnStrings.speedUnitLabel(u)
+        }
+
     override fun fontLabel(f: FontOption) = if (f == FontOption.SYSTEM) "Fonte do sistema" else f.label
-    override fun deviceValue(v: String) = when (v) {
-        "Charging" -> "Carregando"
-        "Discharging" -> "Na bateria"
-        "Full" -> "Cheia"
-        "Not charging" -> "Não está carregando"
-        "Supported" -> "Compatível"
-        "Not supported" -> "Não compatível"
-        else -> v
-    }
-    override fun country(s: String) = when (s) {
-        "Global network" -> "Rede global"
-        "Germany" -> "Alemanha"
-        "Sweden" -> "Suécia"
-        "Your own URL" -> "Seu próprio endereço"
-        else -> s
-    }
+
+    override fun deviceValue(v: String) =
+        when (v) {
+            "Charging" -> "Carregando"
+            "Discharging" -> "Na bateria"
+            "Full" -> "Cheia"
+            "Not charging" -> "Não está carregando"
+            "Supported" -> "Compatível"
+            "Not supported" -> "Não compatível"
+            else -> v
+        }
+
+    override fun country(s: String) =
+        when (s) {
+            "Global network" -> "Rede global"
+            "Germany" -> "Alemanha"
+            "Sweden" -> "Suécia"
+            "Your own URL" -> "Seu próprio endereço"
+            else -> s
+        }
+
     override fun countryName(c: Country) = localizedCountryName(c, "pt")
-    override fun languageLabel(l: AppLanguage) = when (l) {
-        AppLanguage.SYSTEM -> "Padrão do sistema"
-        else -> l.nativeName()
-    }
+
+    override fun languageLabel(l: AppLanguage) =
+        when (l) {
+            AppLanguage.SYSTEM -> "Padrão do sistema"
+            else -> l.nativeName()
+        }
 }

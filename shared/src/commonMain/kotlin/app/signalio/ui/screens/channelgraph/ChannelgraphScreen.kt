@@ -55,7 +55,11 @@ import app.signalio.ui.theme.rememberSeriesPalette
 import org.koin.compose.koinInject
 
 @Composable
-fun ChannelgraphScreen(band: WifiBand, modifier: Modifier = Modifier, repo: ScanRepository = koinInject()) {
+fun ChannelgraphScreen(
+    band: WifiBand,
+    modifier: Modifier = Modifier,
+    repo: ScanRepository = koinInject(),
+) {
     val t = LocalStrings.current
     val cs = MaterialTheme.colorScheme
     val snap by repo.latest.collectAsState()
@@ -64,29 +68,78 @@ fun ChannelgraphScreen(band: WifiBand, modifier: Modifier = Modifier, repo: Scan
     val nets = snap.networks.filter { it.band == band }.sortedByDescending { it.rssi }
     val picked = nets.firstOrNull { it.bssid == sel }
     Column(modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        ChannelChart(nets, band, Modifier.fillMaxWidth().weight(1f).padding(horizontal = 16.dp), selected = sel, onSelect = { sel = it }, emptyText = t.noNetworksBand)
+        ChannelChart(
+            nets,
+            band,
+            Modifier
+                .fillMaxWidth()
+                .weight(
+                    1f,
+                ).padding(horizontal = 16.dp),
+            selected = sel,
+            onSelect = {
+                sel =
+                    it
+            },
+            emptyText = t.noNetworksBand,
+        )
         Card(
             Modifier.fillMaxWidth().padding(horizontal = 16.dp),
             shape = MaterialTheme.shapes.large,
             colors = CardDefaults.cardColors(containerColor = cs.surfaceContainerHigh),
         ) {
-            Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Row(
+                Modifier.padding(14.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
                 Box(
-                    Modifier.size(40.dp).clip(ExpressiveShapes.cookie9)
-                        .background(if (picked != null) palette.forKey(picked.bssid).copy(alpha = 0.22f) else cs.secondaryContainer),
+                    Modifier
+                        .size(40.dp)
+                        .clip(ExpressiveShapes.cookie9)
+                        .background(
+                            if (picked !=
+                                null
+                            ) {
+                                palette.forKey(picked.bssid).copy(alpha = 0.22f)
+                            } else {
+                                cs.secondaryContainer
+                            },
+                        ),
                     contentAlignment = Alignment.Center,
                 ) {
-                    if (picked != null) SIcon(signalIconFor(Rssi.strength(picked.rssi)), tint = palette.forKey(picked.bssid), size = 22.dp)
-                    else SIcon(Res.drawable.ic_info_outline, tint = cs.onSecondaryContainer, size = 22.dp)
+                    if (picked !=
+                        null
+                    ) {
+                        SIcon(
+                            signalIconFor(Rssi.strength(picked.rssi)),
+                            tint = palette.forKey(picked.bssid),
+                            size = 22.dp,
+                        )
+                    } else {
+                        SIcon(Res.drawable.ic_info_outline, tint = cs.onSecondaryContainer, size = 22.dp)
+                    }
                 }
                 Text(
-                    picked?.let { t.selectedInfo(it.ssid.ifBlank { t.hiddenNetwork }, it.rssi, it.channel, it.width.mhz) } ?: t.hintTapCurve,
+                    picked?.let {
+                        t.selectedInfo(
+                            it.ssid.ifBlank { t.hiddenNetwork },
+                            it.rssi,
+                            it.channel,
+                            it.width.mhz,
+                        )
+                    }
+                        ?: t.hintTapCurve,
                     style = MaterialTheme.typography.bodyMedium,
                     modifier = Modifier.weight(1f),
                 )
             }
         }
-        LazyRow(Modifier.padding(bottom = 12.dp), contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        LazyRow(
+            Modifier.padding(bottom = 12.dp),
+            contentPadding = PaddingValues(horizontal = 16.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
             items(nets, key = { it.bssid }) { n ->
                 ExpressiveChip(
                     selected = n.bssid == sel,

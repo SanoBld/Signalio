@@ -13,10 +13,10 @@
 package app.signalio.ui.i18n
 
 import androidx.compose.runtime.staticCompositionLocalOf
-import app.signalio.data.prefs.AppLanguage
 import app.signalio.data.device.AdapterType
 import app.signalio.data.device.DeviceField
 import app.signalio.data.device.DeviceSectionKind
+import app.signalio.data.prefs.AppLanguage
 import app.signalio.data.prefs.DistanceUnit
 import app.signalio.data.prefs.FontOption
 import app.signalio.data.prefs.SignalUnit
@@ -59,7 +59,9 @@ interface Strings {
     val infoAuth: String
     val infoEncryption: String
     val infoWps: String
+
     fun refreshValue(sec: Int): String
+
     val sessionStop: String
     val sessionScans: String
     val sessionExport: String
@@ -83,7 +85,9 @@ interface Strings {
     val countryDesc: String
     val countryNote: String
     val noChannelsAllowed: String
+
     fun countryName(c: app.signalio.core.util.Country): String
+
     val saveJson: String
     val shareJson: String
     val bestAlternative: String
@@ -112,6 +116,7 @@ interface Strings {
     val noSearchResult: String
     val copied: String
     val exportMenu: String
+
     // device
     val secDevice: String
     val catDeviceDesc: String
@@ -126,10 +131,15 @@ interface Strings {
     val macUnavailable: String
     val macInfoTitle: String
     val macInfoBody: String
+
     fun deviceValue(v: String): String
+
     fun deviceSection(k: DeviceSectionKind): String
+
     fun deviceField(f: DeviceField): String
+
     fun adapterType(a: AdapterType): String
+
     // general
     val tagline: String
     val close: String
@@ -145,16 +155,25 @@ interface Strings {
     val unknown: String
     val hiddenNetwork: String
     val channelShort: String
+
     fun tab(t: Tab): String
 
     // networks
     val networksNearby: String
-    fun strongest(ssid: String, signal: String): String
+
+    fun strongest(
+        ssid: String,
+        signal: String,
+    ): String
+
     val noMatch: String
     val insightsTitle: String
     val warning: String
+
     fun insightTitle(i: Insight): String
+
     fun insightDetail(i: Insight): String
+
     val selectNetwork: String
 
     // connection
@@ -166,7 +185,11 @@ interface Strings {
     val ipAddress: String
     val gateway: String
     val dns: String
-    fun txRx(tx: Int, rx: Int): String
+
+    fun txRx(
+        tx: Int,
+        rx: Int,
+    ): String
 
     // detail
     val signalHistory: String
@@ -202,16 +225,31 @@ interface Strings {
     val viewTime: String
     val noNetworksBand: String
     val hintTapCurve: String
-    fun selectedInfo(ssid: String, dbm: Int, ch: Int, width: Int): String
-    fun bestChannel(ch: Int, aps: Int, score: Float): String
+
+    fun selectedInfo(
+        ssid: String,
+        dbm: Int,
+        ch: Int,
+        width: Int,
+    ): String
+
+    fun bestChannel(
+        ch: Int,
+        aps: Int,
+        score: Float,
+    ): String
+
     fun channelN(ch: Int): String
+
     fun apCount(n: Int): String
 
     // heatmap
     val hmNoGps: String
     val hmGpsOff: String
     val hmWaiting: String
+
     fun hmReady(acc: Int): String
+
     val record: String
     val pause: String
     val markHere: String
@@ -241,6 +279,7 @@ interface Strings {
     val hmMetricMax: String
     val hmMetricCov: String
     val hmBestAp: String
+
     fun measurements(n: Int): String
 
     // speed
@@ -258,7 +297,9 @@ interface Strings {
     val stopTest: String
     val tryAnotherServer: String
     val uploadUnsupported: String
+
     fun uploadFailed(reason: String): String
+
     val liveSpeed: String
     val resultTitle: String
     val usageTitle: String
@@ -277,6 +318,7 @@ interface Strings {
     val customServer: String
     val downloadUrlLabel: String
     val uploadUrlLabel: String
+
     fun country(s: String): String
 
     // detail+
@@ -291,6 +333,7 @@ interface Strings {
     val no: String
     val thisAp: String
     val bandsUsed: String
+
     // speed+
     val secSpeedDetails: String
     val serverHost: String
@@ -303,7 +346,9 @@ interface Strings {
     val peakSpeed: String
     val dataUsed: String
     val totalTime: String
+
     fun dataSize(bytes: Long): String
+
     // heatmap+
     val mapOff: String
     val mapPlan: String
@@ -319,8 +364,10 @@ interface Strings {
     val secSpeed: String
     val secData: String
     val secAbout: String
+
     // Updates
     val secUpdates: String
+
     // Diagnostics tools: latency, comparison, connection log
     val viewList: String
     val viewCompare: String
@@ -342,13 +389,21 @@ interface Strings {
     val latNoGateway: String
     val latIdle: String
     val latHint: String
+
     fun latGrade(g: app.signalio.data.latency.LatencyGrade): String
+
     fun latSamples(n: Int): String
+
     val cmpTake: String
     val cmpRetake: String
     val cmpClear: String
     val cmpIntro: String
-    fun cmpReference(date: String, count: Int): String
+
+    fun cmpReference(
+        date: String,
+        count: Int,
+    ): String
+
     val cmpAveraged: String
     val cmpMean: String
     val cmpConnected: String
@@ -361,8 +416,11 @@ interface Strings {
     val jrnEmpty: String
     val jrnClear: String
     val jrnExport: String
+
     fun jrnCount(n: Int): String
+
     fun jrnEvent(e: app.signalio.data.journal.JournalEvent): String
+
     val catUpdatesDesc: String
     val updInstalled: String
     val updLatest: String
@@ -371,9 +429,13 @@ interface Strings {
     val updNoRelease: String
     val updFailed: String
     val updRateLimited: String
+
     fun updAvailable(version: String): String
+
     val updCheckNow: String
+
     fun updDownload(platform: String): String
+
     val updOpenReleases: String
     val updSkip: String
     val updSkipped: String
@@ -390,7 +452,9 @@ interface Strings {
     val updPrereleaseDesc: String
     val updNotify: String
     val updNotifyDesc: String
+
     fun updLastCheck(time: String): String
+
     val updNotifText: String
     val updPrereleaseTag: String
     val back: String
@@ -442,16 +506,22 @@ interface Strings {
     val showHiddenDesc: String
     val historyLength: String
     val historyLengthDesc: String
+
     fun samples(n: Int): String
+
     val defaultBand: String
     val defaultBandDesc: String
     val testServer: String
     val testServerDesc: String
     val testDuration: String
     val testDurationDesc: String
+
     fun seconds(n: Int): String
+
     val favoriteNetworks: String
+
     fun savedCount(n: Int): String
+
     val license: String
     val licenseDesc: String
     val credits: String
@@ -477,13 +547,21 @@ interface Strings {
     val importDoneTitle: String
     val importFailTitle: String
     val importFailBody: String
+
     fun importDoneBody(n: Int): String
+
     fun themeModeLabel(m: ThemeMode): String
+
     fun paletteLabel(p: ThemePaletteStyle): String
+
     fun fontLabel(f: FontOption): String
+
     fun signalUnitLabel(u: SignalUnit): String
+
     fun distanceUnitLabel(u: DistanceUnit): String
+
     fun speedUnitLabel(u: SpeedUnit): String
+
     fun languageLabel(l: AppLanguage): String
 }
 
@@ -517,12 +595,15 @@ object EnStrings : Strings {
     override val infoAuth = "How devices prove their identity: PSK is a shared password, SAE is the WPA3 password exchange (protected against offline guessing), EAP / 802.1X uses individual accounts (company networks)."
     override val infoEncryption = "Cipher protecting the traffic: CCMP (AES) is the standard and secure choice, GCMP is used by WPA3 and recent standards, TKIP is obsolete."
     override val infoWps = "Wi-Fi Protected Setup lets devices join with a button or a PIN. The PIN method has known weaknesses, so turning WPS off on the router is recommended."
-    override fun refreshValue(sec: Int) = when {
-        sec <= 0 -> "Instant"
-        sec < 60 -> "$sec s"
-        sec % 60 == 0 -> "${sec / 60} min"
-        else -> "${sec / 60} min ${sec % 60} s"
-    }
+
+    override fun refreshValue(sec: Int) =
+        when {
+            sec <= 0 -> "Instant"
+            sec < 60 -> "$sec s"
+            sec % 60 == 0 -> "${sec / 60} min"
+            else -> "${sec / 60} min ${sec % 60} s"
+        }
+
     override val sessionRecord = "Record session"
     override val sessionStop = "Stop recording"
     override val sessionScans = "scans"
@@ -547,7 +628,9 @@ object EnStrings : Strings {
     override val countryDesc = "Sets which Wi-Fi channels are legal where you are"
     override val countryNote = "Indicative data from WiFiAnalyzer. Rules change: check your local regulator."
     override val noChannelsAllowed = "No channel allowed"
+
     override fun countryName(c: app.signalio.core.util.Country) = c.en
+
     override val saveJson = "Save as JSON"
     override val shareJson = "Share as JSON"
     override val bestAlternative = "Alternative"
@@ -589,62 +672,76 @@ object EnStrings : Strings {
     override val macUnavailable = "MAC address hidden by Android"
     override val macInfoTitle = "Why is the MAC address hidden?"
     override val macInfoBody = "Since Android 10, the system hides the hardware MAC address from apps, and no permission can unlock it. Android also uses a different, private MAC address for each Wi-Fi network. You can see the one used for a network in Settings › Wi-Fi › your network › Advanced › Privacy / MAC address type."
-    override fun deviceValue(v: String) = when (v) {
-        "Charging" -> "Charging"; "Discharging" -> "Discharging"; "Full" -> "Full"; "Not charging" -> "Not charging"
-        "Supported" -> "Supported"; "Not supported" -> "Not supported"; else -> v
-    }
-    override fun deviceSection(k: DeviceSectionKind) = when (k) {
-        DeviceSectionKind.SYSTEM -> "System"
-        DeviceSectionKind.PROCESSOR -> "Processor"
-        DeviceSectionKind.GRAPHICS -> "Graphics"
-        DeviceSectionKind.MEMORY -> "Memory"
-        DeviceSectionKind.STORAGE -> "Storage"
-        DeviceSectionKind.DISPLAY -> "Display"
-        DeviceSectionKind.BATTERY -> "Battery"
-        DeviceSectionKind.NETWORK -> "Wi-Fi capabilities"
-    }
-    override fun deviceField(f: DeviceField) = when (f) {
-        DeviceField.DEVICE -> "Device"
-        DeviceField.MANUFACTURER -> "Manufacturer"
-        DeviceField.MODEL -> "Model"
-        DeviceField.OS -> "Operating system"
-        DeviceField.OS_VERSION -> "Version"
-        DeviceField.ARCHITECTURE -> "Architecture"
-        DeviceField.KERNEL -> "Kernel"
-        DeviceField.HOSTNAME -> "Computer name"
-        DeviceField.SECURITY_PATCH -> "Security patch"
-        DeviceField.BOARD -> "Motherboard"
-        DeviceField.BIOS -> "BIOS / firmware"
-        DeviceField.CPU -> "Processor"
-        DeviceField.CORES -> "Cores"
-        DeviceField.THREADS -> "Threads"
-        DeviceField.MAX_FREQ -> "Max frequency"
-        DeviceField.SOC -> "Chipset"
-        DeviceField.GPU -> "Graphics card"
-        DeviceField.DRIVER -> "Driver"
-        DeviceField.RAM_TOTAL -> "Total RAM"
-        DeviceField.RAM_FREE -> "Available RAM"
-        DeviceField.RESOLUTION -> "Resolution"
-        DeviceField.REFRESH_RATE -> "Refresh rate"
-        DeviceField.DENSITY -> "Density"
-        DeviceField.BATTERY_LEVEL -> "Level"
-        DeviceField.BATTERY_STATE -> "State"
-        DeviceField.BATTERY_TEMP -> "Temperature"
-        DeviceField.BATTERY_TECH -> "Technology"
-        DeviceField.WIFI_STANDARDS -> "Supported standards"
-        DeviceField.WIFI_BANDS -> "Supported bands"
-        DeviceField.WIFI_CURRENT -> "Current connection"
-        DeviceField.WIFI_LINK -> "Link speed"
-        DeviceField.WIFI_FEATURES -> "Wi-Fi features"
-        DeviceField.CELLULAR -> "Cellular (4G/5G)"
-    }
-    override fun adapterType(a: AdapterType) = when (a) {
-        AdapterType.ETHERNET -> "Ethernet"
-        AdapterType.WIFI -> "Wi-Fi"
-        AdapterType.CELLULAR -> "Cellular"
-        AdapterType.BLUETOOTH -> "Bluetooth"
-        AdapterType.OTHER -> "Other"
-    }
+
+    override fun deviceValue(v: String) =
+        when (v) {
+            "Charging" -> "Charging"
+            "Discharging" -> "Discharging"
+            "Full" -> "Full"
+            "Not charging" -> "Not charging"
+            "Supported" -> "Supported"
+            "Not supported" -> "Not supported"
+            else -> v
+        }
+
+    override fun deviceSection(k: DeviceSectionKind) =
+        when (k) {
+            DeviceSectionKind.SYSTEM -> "System"
+            DeviceSectionKind.PROCESSOR -> "Processor"
+            DeviceSectionKind.GRAPHICS -> "Graphics"
+            DeviceSectionKind.MEMORY -> "Memory"
+            DeviceSectionKind.STORAGE -> "Storage"
+            DeviceSectionKind.DISPLAY -> "Display"
+            DeviceSectionKind.BATTERY -> "Battery"
+            DeviceSectionKind.NETWORK -> "Wi-Fi capabilities"
+        }
+
+    override fun deviceField(f: DeviceField) =
+        when (f) {
+            DeviceField.DEVICE -> "Device"
+            DeviceField.MANUFACTURER -> "Manufacturer"
+            DeviceField.MODEL -> "Model"
+            DeviceField.OS -> "Operating system"
+            DeviceField.OS_VERSION -> "Version"
+            DeviceField.ARCHITECTURE -> "Architecture"
+            DeviceField.KERNEL -> "Kernel"
+            DeviceField.HOSTNAME -> "Computer name"
+            DeviceField.SECURITY_PATCH -> "Security patch"
+            DeviceField.BOARD -> "Motherboard"
+            DeviceField.BIOS -> "BIOS / firmware"
+            DeviceField.CPU -> "Processor"
+            DeviceField.CORES -> "Cores"
+            DeviceField.THREADS -> "Threads"
+            DeviceField.MAX_FREQ -> "Max frequency"
+            DeviceField.SOC -> "Chipset"
+            DeviceField.GPU -> "Graphics card"
+            DeviceField.DRIVER -> "Driver"
+            DeviceField.RAM_TOTAL -> "Total RAM"
+            DeviceField.RAM_FREE -> "Available RAM"
+            DeviceField.RESOLUTION -> "Resolution"
+            DeviceField.REFRESH_RATE -> "Refresh rate"
+            DeviceField.DENSITY -> "Density"
+            DeviceField.BATTERY_LEVEL -> "Level"
+            DeviceField.BATTERY_STATE -> "State"
+            DeviceField.BATTERY_TEMP -> "Temperature"
+            DeviceField.BATTERY_TECH -> "Technology"
+            DeviceField.WIFI_STANDARDS -> "Supported standards"
+            DeviceField.WIFI_BANDS -> "Supported bands"
+            DeviceField.WIFI_CURRENT -> "Current connection"
+            DeviceField.WIFI_LINK -> "Link speed"
+            DeviceField.WIFI_FEATURES -> "Wi-Fi features"
+            DeviceField.CELLULAR -> "Cellular (4G/5G)"
+        }
+
+    override fun adapterType(a: AdapterType) =
+        when (a) {
+            AdapterType.ETHERNET -> "Ethernet"
+            AdapterType.WIFI -> "Wi-Fi"
+            AdapterType.CELLULAR -> "Cellular"
+            AdapterType.BLUETOOTH -> "Bluetooth"
+            AdapterType.OTHER -> "Other"
+        }
+
     override val tagline = "Modern Wi-Fi analyzer"
     override val close = "Close"
     override val cancel = "Cancel"
@@ -659,37 +756,49 @@ object EnStrings : Strings {
     override val unknown = "Unknown"
     override val hiddenNetwork = "(hidden network)"
     override val channelShort = "ch"
-    override fun tab(t: Tab) = when (t) {
-        Tab.Networks -> "Networks"
-        Tab.Channels -> "Channels"
-        Tab.Heatmap -> "Heatmap"
-        Tab.Speed -> "Speed"
-        Tab.Settings -> "Settings"
-    }
+
+    override fun tab(t: Tab) =
+        when (t) {
+            Tab.Networks -> "Networks"
+            Tab.Channels -> "Channels"
+            Tab.Heatmap -> "Heatmap"
+            Tab.Speed -> "Speed"
+            Tab.Settings -> "Settings"
+        }
 
     override val networksNearby = "networks nearby"
-    override fun strongest(ssid: String, signal: String) = "Strongest: $ssid ($signal)"
+
+    override fun strongest(
+        ssid: String,
+        signal: String,
+    ) = "Strongest: $ssid ($signal)"
+
     override val noMatch = "No network matches this filter."
     override val insightsTitle = "Insights"
     override val warning = "Warning"
-    override fun insightTitle(i: Insight) = when (i.kind) {
-        InsightKind.OPEN -> "Open network: ${i.a}"
-        InsightKind.WEAK_SECURITY -> "Weak security: ${i.a}"
-        InsightKind.WEAK_CONNECTION -> "Weak connection"
-        InsightKind.CROWDED -> "Crowded channel"
-        InsightKind.OVERLAP -> "Overlapping channel"
-        InsightKind.HIDDEN -> "Hidden networks"
-        InsightKind.MULTIBAND -> "Multi-band networks"
-    }
-    override fun insightDetail(i: Insight) = when (i.kind) {
-        InsightKind.OPEN -> "No encryption: traffic can be read by others."
-        InsightKind.WEAK_SECURITY -> "Uses ${i.b}. WPA2 or WPA3 is recommended."
-        InsightKind.WEAK_CONNECTION -> "Your signal is ${i.n} dBm. Move closer to the router."
-        InsightKind.CROWDED -> "${i.n} other networks use channel ${i.a}. Try the Channels tab."
-        InsightKind.OVERLAP -> "Channel ${i.a} overlaps its neighbours. Channels 1, 6 and 11 do not."
-        InsightKind.HIDDEN -> "${i.n} networks do not broadcast a name."
-        InsightKind.MULTIBAND -> "${i.n} networks are available on several bands."
-    }
+
+    override fun insightTitle(i: Insight) =
+        when (i.kind) {
+            InsightKind.OPEN -> "Open network: ${i.a}"
+            InsightKind.WEAK_SECURITY -> "Weak security: ${i.a}"
+            InsightKind.WEAK_CONNECTION -> "Weak connection"
+            InsightKind.CROWDED -> "Crowded channel"
+            InsightKind.OVERLAP -> "Overlapping channel"
+            InsightKind.HIDDEN -> "Hidden networks"
+            InsightKind.MULTIBAND -> "Multi-band networks"
+        }
+
+    override fun insightDetail(i: Insight) =
+        when (i.kind) {
+            InsightKind.OPEN -> "No encryption: traffic can be read by others."
+            InsightKind.WEAK_SECURITY -> "Uses ${i.b}. WPA2 or WPA3 is recommended."
+            InsightKind.WEAK_CONNECTION -> "Your signal is ${i.n} dBm. Move closer to the router."
+            InsightKind.CROWDED -> "${i.n} other networks use channel ${i.a}. Try the Channels tab."
+            InsightKind.OVERLAP -> "Channel ${i.a} overlaps its neighbours. Channels 1, 6 and 11 do not."
+            InsightKind.HIDDEN -> "${i.n} networks do not broadcast a name."
+            InsightKind.MULTIBAND -> "${i.n} networks are available on several bands."
+        }
+
     override val selectNetwork = "Select a network to see its details"
 
     override val connectionTitle = "Connection"
@@ -700,7 +809,11 @@ object EnStrings : Strings {
     override val ipAddress = "IP address"
     override val gateway = "Gateway"
     override val dns = "DNS"
-    override fun txRx(tx: Int, rx: Int) = "$tx up / $rx down Mbps"
+
+    override fun txRx(
+        tx: Int,
+        rx: Int,
+    ) = "$tx up / $rx down Mbps"
 
     override val signalHistory = "Signal history"
     override val secSignal = "Signal"
@@ -734,15 +847,30 @@ object EnStrings : Strings {
     override val viewTime = "Time"
     override val noNetworksBand = "No networks on this band"
     override val hintTapCurve = "Tap a curve or a name to highlight a network"
-    override fun selectedInfo(ssid: String, dbm: Int, ch: Int, width: Int) = "$ssid - $dbm dBm - channel $ch - $width MHz"
-    override fun bestChannel(ch: Int, aps: Int, score: Float) = "Best channel: $ch ($aps AP, score ${score.r1()})"
+
+    override fun selectedInfo(
+        ssid: String,
+        dbm: Int,
+        ch: Int,
+        width: Int,
+    ) = "$ssid - $dbm dBm - channel $ch - $width MHz"
+
+    override fun bestChannel(
+        ch: Int,
+        aps: Int,
+        score: Float,
+    ) = "Best channel: $ch ($aps AP, score ${score.r1()})"
+
     override fun channelN(ch: Int) = "Ch $ch"
+
     override fun apCount(n: Int) = "$n AP"
 
     override val hmNoGps = "Tap the plan to place measurements (no GPS on this device)."
     override val hmGpsOff = "Location is off or not allowed. Tap the plan to place measurements manually."
     override val hmWaiting = "Waiting for a GPS fix. Works best outdoors or in large open spaces."
+
     override fun hmReady(acc: Int) = "GPS accuracy +/- $acc m. Press Record and walk, or tap to add points."
+
     override val record = "Record"
     override val pause = "Pause"
     override val markHere = "Mark here"
@@ -772,6 +900,7 @@ object EnStrings : Strings {
     override val hmMetricMax = "Strongest"
     override val hmMetricCov = "Covered"
     override val hmBestAp = "Best AP"
+
     override fun measurements(n: Int) = "$n measurements"
 
     override val server = "Server"
@@ -788,7 +917,9 @@ object EnStrings : Strings {
     override val stopTest = "Stop"
     override val tryAnotherServer = "Try another server in the settings."
     override val uploadUnsupported = "This server does not support upload tests."
+
     override fun uploadFailed(reason: String) = "Upload failed: $reason"
+
     override val liveSpeed = "Live speed"
     override val resultTitle = "Result"
     override val usageTitle = "What your connection can handle"
@@ -807,6 +938,7 @@ object EnStrings : Strings {
     override val customServer = "Custom server"
     override val downloadUrlLabel = "Download URL (a large file)"
     override val uploadUrlLabel = "Upload URL (optional)"
+
     override fun country(s: String) = s
 
     override val secBands = "Bands used"
@@ -831,7 +963,16 @@ object EnStrings : Strings {
     override val peakSpeed = "peak"
     override val dataUsed = "data used"
     override val totalTime = "Total time"
-    override fun dataSize(bytes: Long) = if (bytes >= 1_000_000_000L) "${(bytes / 1e8).toFloat().div(10f).r1()} GB" else "${(bytes / 1e6).toFloat().r1()} MB"
+
+    override fun dataSize(bytes: Long) =
+        if (bytes >=
+            1_000_000_000L
+        ) {
+            "${(bytes / 1e8).toFloat().div(10f).r1()} GB"
+        } else {
+            "${(bytes / 1e6).toFloat().r1()} MB"
+        }
+
     override val mapOff = "No map"
     override val mapPlan = "Plan"
     override val mapSatellite = "Satellite"
@@ -851,9 +992,9 @@ object EnStrings : Strings {
     override val viewSpeed = "Speed"
     override val viewLatency = "Latency"
     override val latGateway = "Router"
-    override val latGatewayDesc = "The Wi-Fi link alone"
+    override val latGatewayDesc = "Between this device and the router"
     override val latInternet = "Internet"
-    override val latInternetDesc = "The whole path to the Internet"
+    override val latInternetDesc = "From this device to the Internet"
     override val latStart = "Start"
     override val latStop = "Stop"
     override val latClear = "Clear"
@@ -881,23 +1022,34 @@ object EnStrings : Strings {
     override val jrnEmpty = "Nothing to report yet."
     override val jrnClear = "Clear"
     override val jrnExport = "Export as CSV"
-    override fun latGrade(g: app.signalio.data.latency.LatencyGrade) = when (g) {
-        app.signalio.data.latency.LatencyGrade.EXCELLENT -> "Excellent"
-        app.signalio.data.latency.LatencyGrade.GOOD -> "Good"
-        app.signalio.data.latency.LatencyGrade.FAIR -> "Fair"
-        app.signalio.data.latency.LatencyGrade.POOR -> "Poor"
-    }
+
+    override fun latGrade(g: app.signalio.data.latency.LatencyGrade) =
+        when (g) {
+            app.signalio.data.latency.LatencyGrade.EXCELLENT -> "Excellent"
+            app.signalio.data.latency.LatencyGrade.GOOD -> "Good"
+            app.signalio.data.latency.LatencyGrade.FAIR -> "Fair"
+            app.signalio.data.latency.LatencyGrade.POOR -> "Poor"
+        }
+
     override fun latSamples(n: Int) = if (n == 1) "1 probe" else "$n probes"
-    override fun cmpReference(date: String, count: Int) = "Reference of $date · $count networks"
+
+    override fun cmpReference(
+        date: String,
+        count: Int,
+    ) = "Reference of $date · $count networks"
+
     override fun jrnCount(n: Int) = if (n == 1) "1 event" else "$n events"
-    override fun jrnEvent(e: app.signalio.data.journal.JournalEvent) = when (e.kind) {
-        app.signalio.data.journal.JournalKind.CONNECTED -> "Connected to ${e.ssid}"
-        app.signalio.data.journal.JournalKind.DISCONNECTED -> "Disconnected from ${e.ssid}"
-        app.signalio.data.journal.JournalKind.ROAMED -> "Moved to another access point of ${e.ssid}"
-        app.signalio.data.journal.JournalKind.CHANNEL_CHANGED -> "${e.ssid} moved from channel ${e.from} to ${e.channel}"
-        app.signalio.data.journal.JournalKind.SIGNAL_LOW -> "Weak signal on ${e.ssid}"
-        app.signalio.data.journal.JournalKind.SIGNAL_OK -> "Signal back to normal on ${e.ssid}"
-    }
+
+    override fun jrnEvent(e: app.signalio.data.journal.JournalEvent) =
+        when (e.kind) {
+            app.signalio.data.journal.JournalKind.CONNECTED -> "Connected to ${e.ssid}"
+            app.signalio.data.journal.JournalKind.DISCONNECTED -> "Disconnected from ${e.ssid}"
+            app.signalio.data.journal.JournalKind.ROAMED -> "Moved to another access point of ${e.ssid}"
+            app.signalio.data.journal.JournalKind.CHANNEL_CHANGED -> "${e.ssid} moved from channel ${e.from} to ${e.channel}"
+            app.signalio.data.journal.JournalKind.SIGNAL_LOW -> "Weak signal on ${e.ssid}"
+            app.signalio.data.journal.JournalKind.SIGNAL_OK -> "Signal back to normal on ${e.ssid}"
+        }
+
     override val catUpdatesDesc = "New versions, notifications"
     override val updInstalled = "Installed version"
     override val updLatest = "Latest version"
@@ -906,9 +1058,13 @@ object EnStrings : Strings {
     override val updNoRelease = "No version has been published yet"
     override val updFailed = "Could not reach GitHub. Check your connection and try again."
     override val updRateLimited = "GitHub is limiting requests from this network. Try again in an hour."
+
     override fun updAvailable(version: String) = "Signalio $version is available"
+
     override val updCheckNow = "Check now"
+
     override fun updDownload(platform: String) = "Download for $platform"
+
     override val updOpenReleases = "See all versions"
     override val updSkip = "Skip this version"
     override val updSkipped = "You skipped this version: no banner or notification for it."
@@ -925,7 +1081,9 @@ object EnStrings : Strings {
     override val updPrereleaseDesc = "Also offer pre-releases"
     override val updNotify = "System notification"
     override val updNotifyDesc = "Notify once per new version, even when the app is in the background"
+
     override fun updLastCheck(time: String) = "Last check: $time"
+
     override val updNotifText = "Click to download the update."
     override val updPrereleaseTag = "Beta"
     override val back = "Back"
@@ -977,16 +1135,22 @@ object EnStrings : Strings {
     override val showHiddenDesc = "Networks that do not broadcast a name"
     override val historyLength = "History length"
     override val historyLengthDesc = "Samples kept for the time graph"
+
     override fun samples(n: Int) = "$n samples"
+
     override val defaultBand = "Default band"
     override val defaultBandDesc = "Used by channel graph and rating"
     override val testServer = "Test server"
     override val testServerDesc = "Where speed is measured"
     override val testDuration = "Test duration"
     override val testDurationDesc = "Per phase (download, upload)"
+
     override fun seconds(n: Int) = "$n seconds"
+
     override val favoriteNetworks = "Favorite networks"
+
     override fun savedCount(n: Int) = "$n saved"
+
     override val license = "License"
     override val licenseDesc = "GPL-3.0-or-later. Based on WiFiAnalyzer and Metrolist."
     override val credits = "Credits"
@@ -1012,30 +1176,48 @@ object EnStrings : Strings {
     override val importDoneTitle = "Settings restored"
     override val importFailTitle = "Import failed"
     override val importFailBody = "This file is not a valid Signalio backup."
+
     override fun importDoneBody(n: Int) = "$n values restored."
-    override fun themeModeLabel(m: ThemeMode) = when (m) {
-        ThemeMode.SYSTEM -> "System default"
-        ThemeMode.LIGHT -> "Light"
-        ThemeMode.DARK -> "Dark"
-    }
-    override fun paletteLabel(p: ThemePaletteStyle) = when (p) {
-        ThemePaletteStyle.TONAL_SPOT -> "Tonal spot"
-        ThemePaletteStyle.VIBRANT -> "Vibrant"
-        ThemePaletteStyle.EXPRESSIVE -> "Expressive"
-        ThemePaletteStyle.RAINBOW -> "Rainbow"
-        ThemePaletteStyle.FRUIT_SALAD -> "Fruit salad"
-        ThemePaletteStyle.MONOCHROME -> "Monochrome"
-        ThemePaletteStyle.NEUTRAL -> "Neutral"
-        ThemePaletteStyle.CONTENT -> "Content"
-    }
+
+    override fun themeModeLabel(m: ThemeMode) =
+        when (m) {
+            ThemeMode.SYSTEM -> "System default"
+            ThemeMode.LIGHT -> "Light"
+            ThemeMode.DARK -> "Dark"
+        }
+
+    override fun paletteLabel(p: ThemePaletteStyle) =
+        when (p) {
+            ThemePaletteStyle.TONAL_SPOT -> "Tonal spot"
+            ThemePaletteStyle.VIBRANT -> "Vibrant"
+            ThemePaletteStyle.EXPRESSIVE -> "Expressive"
+            ThemePaletteStyle.RAINBOW -> "Rainbow"
+            ThemePaletteStyle.FRUIT_SALAD -> "Fruit salad"
+            ThemePaletteStyle.MONOCHROME -> "Monochrome"
+            ThemePaletteStyle.NEUTRAL -> "Neutral"
+            ThemePaletteStyle.CONTENT -> "Content"
+        }
+
     override fun fontLabel(f: FontOption) = if (f == FontOption.SYSTEM) "System default" else f.label
+
     override fun signalUnitLabel(u: SignalUnit) = if (u == SignalUnit.DBM) "dBm" else "Percent"
+
     override fun distanceUnitLabel(u: DistanceUnit) = if (u == DistanceUnit.METERS) "Meters" else "Feet"
-    override fun speedUnitLabel(u: SpeedUnit) = if (u == SpeedUnit.MBPS) "Megabits per second (Mbps)" else "Megabytes per second (MB/s)"
-    override fun languageLabel(l: AppLanguage) = when (l) {
-        AppLanguage.SYSTEM -> "System default"
-        else -> l.nativeName()
-    }
+
+    override fun speedUnitLabel(u: SpeedUnit) =
+        if (u ==
+            SpeedUnit.MBPS
+        ) {
+            "Megabits per second (Mbps)"
+        } else {
+            "Megabytes per second (MB/s)"
+        }
+
+    override fun languageLabel(l: AppLanguage) =
+        when (l) {
+            AppLanguage.SYSTEM -> "System default"
+            else -> l.nativeName()
+        }
 }
 
 object FrStrings : Strings {
@@ -1066,12 +1248,15 @@ object FrStrings : Strings {
     override val infoAuth = "Façon dont les appareils prouvent leur identité : PSK est un mot de passe partagé, SAE est l'échange de mot de passe de WPA3 (protégé contre les essais hors ligne), EAP / 802.1X utilise des comptes individuels (réseaux d'entreprise)."
     override val infoEncryption = "Chiffrement qui protège le trafic : CCMP (AES) est le choix standard et sûr, GCMP est utilisé par WPA3 et les normes récentes, TKIP est obsolète."
     override val infoWps = "Le WPS (Wi-Fi Protected Setup) permet d'associer un appareil avec un bouton ou un code PIN. La méthode par PIN a des failles connues : il est recommandé de désactiver le WPS sur la box."
-    override fun refreshValue(sec: Int) = when {
-        sec <= 0 -> "Instantané"
-        sec < 60 -> "$sec s"
-        sec % 60 == 0 -> "${sec / 60} min"
-        else -> "${sec / 60} min ${sec % 60} s"
-    }
+
+    override fun refreshValue(sec: Int) =
+        when {
+            sec <= 0 -> "Instantané"
+            sec < 60 -> "$sec s"
+            sec % 60 == 0 -> "${sec / 60} min"
+            else -> "${sec / 60} min ${sec % 60} s"
+        }
+
     override val sessionRecord = "Enregistrer une session"
     override val sessionStop = "Arrêter l'enregistrement"
     override val sessionScans = "scans"
@@ -1096,7 +1281,9 @@ object FrStrings : Strings {
     override val countryDesc = "Détermine les canaux Wi-Fi autorisés là où vous êtes"
     override val countryNote = "Données indicatives issues de WiFiAnalyzer. La réglementation évolue : vérifiez auprès de votre autorité locale."
     override val noChannelsAllowed = "Aucun canal autorisé"
+
     override fun countryName(c: app.signalio.core.util.Country) = c.fr
+
     override val saveJson = "Enregistrer en JSON"
     override val shareJson = "Partager en JSON"
     override val bestAlternative = "Alternative"
@@ -1138,62 +1325,76 @@ object FrStrings : Strings {
     override val macUnavailable = "Adresse MAC masquée par Android"
     override val macInfoTitle = "Pourquoi l'adresse MAC est-elle masquée ?"
     override val macInfoBody = "Depuis Android 10, le système cache l'adresse MAC matérielle aux applications, et aucune autorisation ne permet de la débloquer. Android utilise aussi une adresse MAC privée différente pour chaque réseau Wi-Fi. Vous pouvez voir celle d'un réseau dans Réglages › Wi-Fi › votre réseau › Avancé › Confidentialité / type d'adresse MAC."
-    override fun deviceValue(v: String) = when (v) {
-        "Charging" -> "En charge"; "Discharging" -> "Sur batterie"; "Full" -> "Pleine"; "Not charging" -> "Ne charge pas"
-        "Supported" -> "Pris en charge"; "Not supported" -> "Non pris en charge"; else -> v
-    }
-    override fun deviceSection(k: DeviceSectionKind) = when (k) {
-        DeviceSectionKind.SYSTEM -> "Système"
-        DeviceSectionKind.PROCESSOR -> "Processeur"
-        DeviceSectionKind.GRAPHICS -> "Graphismes"
-        DeviceSectionKind.MEMORY -> "Mémoire"
-        DeviceSectionKind.STORAGE -> "Stockage"
-        DeviceSectionKind.DISPLAY -> "Écran"
-        DeviceSectionKind.BATTERY -> "Batterie"
-        DeviceSectionKind.NETWORK -> "Capacités Wi-Fi"
-    }
-    override fun deviceField(f: DeviceField) = when (f) {
-        DeviceField.DEVICE -> "Appareil"
-        DeviceField.MANUFACTURER -> "Fabricant"
-        DeviceField.MODEL -> "Modèle"
-        DeviceField.OS -> "Système d'exploitation"
-        DeviceField.OS_VERSION -> "Version"
-        DeviceField.ARCHITECTURE -> "Architecture"
-        DeviceField.KERNEL -> "Noyau"
-        DeviceField.HOSTNAME -> "Nom de l'ordinateur"
-        DeviceField.SECURITY_PATCH -> "Correctif de sécurité"
-        DeviceField.BOARD -> "Carte mère"
-        DeviceField.BIOS -> "BIOS / firmware"
-        DeviceField.CPU -> "Processeur"
-        DeviceField.CORES -> "Cœurs"
-        DeviceField.THREADS -> "Threads"
-        DeviceField.MAX_FREQ -> "Fréquence max."
-        DeviceField.SOC -> "Puce"
-        DeviceField.GPU -> "Carte graphique"
-        DeviceField.DRIVER -> "Pilote"
-        DeviceField.RAM_TOTAL -> "RAM totale"
-        DeviceField.RAM_FREE -> "RAM disponible"
-        DeviceField.RESOLUTION -> "Résolution"
-        DeviceField.REFRESH_RATE -> "Fréquence d'affichage"
-        DeviceField.DENSITY -> "Densité"
-        DeviceField.BATTERY_LEVEL -> "Niveau"
-        DeviceField.BATTERY_STATE -> "État"
-        DeviceField.BATTERY_TEMP -> "Température"
-        DeviceField.BATTERY_TECH -> "Technologie"
-        DeviceField.WIFI_STANDARDS -> "Normes prises en charge"
-        DeviceField.WIFI_BANDS -> "Bandes prises en charge"
-        DeviceField.WIFI_CURRENT -> "Connexion actuelle"
-        DeviceField.WIFI_LINK -> "Débit de liaison"
-        DeviceField.WIFI_FEATURES -> "Fonctions Wi-Fi"
-        DeviceField.CELLULAR -> "Cellulaire (4G/5G)"
-    }
-    override fun adapterType(a: AdapterType) = when (a) {
-        AdapterType.ETHERNET -> "Ethernet"
-        AdapterType.WIFI -> "Wi-Fi"
-        AdapterType.CELLULAR -> "Cellulaire"
-        AdapterType.BLUETOOTH -> "Bluetooth"
-        AdapterType.OTHER -> "Autre"
-    }
+
+    override fun deviceValue(v: String) =
+        when (v) {
+            "Charging" -> "En charge"
+            "Discharging" -> "Sur batterie"
+            "Full" -> "Pleine"
+            "Not charging" -> "Ne charge pas"
+            "Supported" -> "Pris en charge"
+            "Not supported" -> "Non pris en charge"
+            else -> v
+        }
+
+    override fun deviceSection(k: DeviceSectionKind) =
+        when (k) {
+            DeviceSectionKind.SYSTEM -> "Système"
+            DeviceSectionKind.PROCESSOR -> "Processeur"
+            DeviceSectionKind.GRAPHICS -> "Graphismes"
+            DeviceSectionKind.MEMORY -> "Mémoire"
+            DeviceSectionKind.STORAGE -> "Stockage"
+            DeviceSectionKind.DISPLAY -> "Écran"
+            DeviceSectionKind.BATTERY -> "Batterie"
+            DeviceSectionKind.NETWORK -> "Capacités Wi-Fi"
+        }
+
+    override fun deviceField(f: DeviceField) =
+        when (f) {
+            DeviceField.DEVICE -> "Appareil"
+            DeviceField.MANUFACTURER -> "Fabricant"
+            DeviceField.MODEL -> "Modèle"
+            DeviceField.OS -> "Système d'exploitation"
+            DeviceField.OS_VERSION -> "Version"
+            DeviceField.ARCHITECTURE -> "Architecture"
+            DeviceField.KERNEL -> "Noyau"
+            DeviceField.HOSTNAME -> "Nom de l'ordinateur"
+            DeviceField.SECURITY_PATCH -> "Correctif de sécurité"
+            DeviceField.BOARD -> "Carte mère"
+            DeviceField.BIOS -> "BIOS / firmware"
+            DeviceField.CPU -> "Processeur"
+            DeviceField.CORES -> "Cœurs"
+            DeviceField.THREADS -> "Threads"
+            DeviceField.MAX_FREQ -> "Fréquence max."
+            DeviceField.SOC -> "Puce"
+            DeviceField.GPU -> "Carte graphique"
+            DeviceField.DRIVER -> "Pilote"
+            DeviceField.RAM_TOTAL -> "RAM totale"
+            DeviceField.RAM_FREE -> "RAM disponible"
+            DeviceField.RESOLUTION -> "Résolution"
+            DeviceField.REFRESH_RATE -> "Fréquence d'affichage"
+            DeviceField.DENSITY -> "Densité"
+            DeviceField.BATTERY_LEVEL -> "Niveau"
+            DeviceField.BATTERY_STATE -> "État"
+            DeviceField.BATTERY_TEMP -> "Température"
+            DeviceField.BATTERY_TECH -> "Technologie"
+            DeviceField.WIFI_STANDARDS -> "Normes prises en charge"
+            DeviceField.WIFI_BANDS -> "Bandes prises en charge"
+            DeviceField.WIFI_CURRENT -> "Connexion actuelle"
+            DeviceField.WIFI_LINK -> "Débit de liaison"
+            DeviceField.WIFI_FEATURES -> "Fonctions Wi-Fi"
+            DeviceField.CELLULAR -> "Cellulaire (4G/5G)"
+        }
+
+    override fun adapterType(a: AdapterType) =
+        when (a) {
+            AdapterType.ETHERNET -> "Ethernet"
+            AdapterType.WIFI -> "Wi-Fi"
+            AdapterType.CELLULAR -> "Cellulaire"
+            AdapterType.BLUETOOTH -> "Bluetooth"
+            AdapterType.OTHER -> "Autre"
+        }
+
     override val tagline = "Analyseur Wi-Fi moderne"
     override val close = "Fermer"
     override val cancel = "Annuler"
@@ -1208,37 +1409,49 @@ object FrStrings : Strings {
     override val unknown = "Inconnu"
     override val hiddenNetwork = "(réseau masqué)"
     override val channelShort = "can."
-    override fun tab(t: Tab) = when (t) {
-        Tab.Networks -> "Réseaux"
-        Tab.Channels -> "Canaux"
-        Tab.Heatmap -> "Carte"
-        Tab.Speed -> "Débit"
-        Tab.Settings -> "Réglages"
-    }
+
+    override fun tab(t: Tab) =
+        when (t) {
+            Tab.Networks -> "Réseaux"
+            Tab.Channels -> "Canaux"
+            Tab.Heatmap -> "Carte"
+            Tab.Speed -> "Débit"
+            Tab.Settings -> "Réglages"
+        }
 
     override val networksNearby = "réseaux à proximité"
-    override fun strongest(ssid: String, signal: String) = "Le plus fort : $ssid ($signal)"
+
+    override fun strongest(
+        ssid: String,
+        signal: String,
+    ) = "Le plus fort : $ssid ($signal)"
+
     override val noMatch = "Aucun réseau ne correspond à ce filtre."
     override val insightsTitle = "Diagnostic"
     override val warning = "Attention"
-    override fun insightTitle(i: Insight) = when (i.kind) {
-        InsightKind.OPEN -> "Réseau ouvert : ${i.a}"
-        InsightKind.WEAK_SECURITY -> "Sécurité faible : ${i.a}"
-        InsightKind.WEAK_CONNECTION -> "Connexion faible"
-        InsightKind.CROWDED -> "Canal encombré"
-        InsightKind.OVERLAP -> "Canal qui se chevauche"
-        InsightKind.HIDDEN -> "Réseaux masqués"
-        InsightKind.MULTIBAND -> "Réseaux multi-bandes"
-    }
-    override fun insightDetail(i: Insight) = when (i.kind) {
-        InsightKind.OPEN -> "Aucun chiffrement : le trafic peut être lu par d'autres."
-        InsightKind.WEAK_SECURITY -> "Utilise ${i.b}. WPA2 ou WPA3 est recommandé."
-        InsightKind.WEAK_CONNECTION -> "Votre signal est de ${i.n} dBm. Rapprochez-vous du routeur."
-        InsightKind.CROWDED -> "${i.n} autres réseaux utilisent le canal ${i.a}. Essayez l'onglet Canaux."
-        InsightKind.OVERLAP -> "Le canal ${i.a} chevauche ses voisins. Les canaux 1, 6 et 11 ne le font pas."
-        InsightKind.HIDDEN -> "${i.n} réseaux ne diffusent pas leur nom."
-        InsightKind.MULTIBAND -> "${i.n} réseaux sont disponibles sur plusieurs bandes."
-    }
+
+    override fun insightTitle(i: Insight) =
+        when (i.kind) {
+            InsightKind.OPEN -> "Réseau ouvert : ${i.a}"
+            InsightKind.WEAK_SECURITY -> "Sécurité faible : ${i.a}"
+            InsightKind.WEAK_CONNECTION -> "Connexion faible"
+            InsightKind.CROWDED -> "Canal encombré"
+            InsightKind.OVERLAP -> "Canal qui se chevauche"
+            InsightKind.HIDDEN -> "Réseaux masqués"
+            InsightKind.MULTIBAND -> "Réseaux multi-bandes"
+        }
+
+    override fun insightDetail(i: Insight) =
+        when (i.kind) {
+            InsightKind.OPEN -> "Aucun chiffrement : le trafic peut être lu par d'autres."
+            InsightKind.WEAK_SECURITY -> "Utilise ${i.b}. WPA2 ou WPA3 est recommandé."
+            InsightKind.WEAK_CONNECTION -> "Votre signal est de ${i.n} dBm. Rapprochez-vous du routeur."
+            InsightKind.CROWDED -> "${i.n} autres réseaux utilisent le canal ${i.a}. Essayez l'onglet Canaux."
+            InsightKind.OVERLAP -> "Le canal ${i.a} chevauche ses voisins. Les canaux 1, 6 et 11 ne le font pas."
+            InsightKind.HIDDEN -> "${i.n} réseaux ne diffusent pas leur nom."
+            InsightKind.MULTIBAND -> "${i.n} réseaux sont disponibles sur plusieurs bandes."
+        }
+
     override val selectNetwork = "Sélectionnez un réseau pour voir ses détails"
 
     override val connectionTitle = "Connexion"
@@ -1249,7 +1462,11 @@ object FrStrings : Strings {
     override val ipAddress = "Adresse IP"
     override val gateway = "Passerelle"
     override val dns = "DNS"
-    override fun txRx(tx: Int, rx: Int) = "$tx émission / $rx réception Mb/s"
+
+    override fun txRx(
+        tx: Int,
+        rx: Int,
+    ) = "$tx émission / $rx réception Mb/s"
 
     override val signalHistory = "Historique du signal"
     override val secSignal = "Signal"
@@ -1283,15 +1500,31 @@ object FrStrings : Strings {
     override val viewTime = "Temps"
     override val noNetworksBand = "Aucun réseau sur cette bande"
     override val hintTapCurve = "Touchez une courbe ou un nom pour mettre un réseau en évidence"
-    override fun selectedInfo(ssid: String, dbm: Int, ch: Int, width: Int) = "$ssid - $dbm dBm - canal $ch - $width MHz"
-    override fun bestChannel(ch: Int, aps: Int, score: Float) = "Meilleur canal : $ch ($aps PA, note ${score.r1()})"
+
+    override fun selectedInfo(
+        ssid: String,
+        dbm: Int,
+        ch: Int,
+        width: Int,
+    ) = "$ssid - $dbm dBm - canal $ch - $width MHz"
+
+    override fun bestChannel(
+        ch: Int,
+        aps: Int,
+        score: Float,
+    ) = "Meilleur canal : $ch ($aps PA, note ${score.r1()})"
+
     override fun channelN(ch: Int) = "Can. $ch"
+
     override fun apCount(n: Int) = "$n PA"
 
     override val hmNoGps = "Touchez le plan pour placer des mesures (pas de GPS sur cet appareil)."
     override val hmGpsOff = "La localisation est désactivée ou refusée. Touchez le plan pour placer les mesures à la main."
     override val hmWaiting = "En attente du GPS. Fonctionne mieux en extérieur ou dans de grands espaces dégagés."
-    override fun hmReady(acc: Int) = "Précision GPS : +/- $acc m. Appuyez sur Enregistrer et marchez, ou touchez pour ajouter des points."
+
+    override fun hmReady(acc: Int) =
+        "Précision GPS : +/- $acc m. Appuyez sur Enregistrer et marchez, ou touchez pour ajouter des points."
+
     override val record = "Enregistrer"
     override val pause = "Pause"
     override val markHere = "Marquer ici"
@@ -1321,6 +1554,7 @@ object FrStrings : Strings {
     override val hmMetricMax = "Plus fort"
     override val hmMetricCov = "Couvert"
     override val hmBestAp = "Meilleur AP"
+
     override fun measurements(n: Int) = if (n <= 1) "$n mesure" else "$n mesures"
 
     override val server = "Serveur"
@@ -1337,7 +1571,9 @@ object FrStrings : Strings {
     override val stopTest = "Arrêter"
     override val tryAnotherServer = "Essayez un autre serveur dans les réglages."
     override val uploadUnsupported = "Ce serveur ne permet pas de tester l'envoi."
+
     override fun uploadFailed(reason: String) = "Échec de l'envoi : $reason"
+
     override val liveSpeed = "Débit en direct"
     override val resultTitle = "Résultat"
     override val usageTitle = "Ce que votre connexion permet"
@@ -1356,13 +1592,15 @@ object FrStrings : Strings {
     override val customServer = "Serveur personnalisé"
     override val downloadUrlLabel = "Adresse de téléchargement (un gros fichier)"
     override val uploadUrlLabel = "Adresse d'envoi (facultatif)"
-    override fun country(s: String) = when (s) {
-        "Global network" -> "Réseau mondial"
-        "Germany" -> "Allemagne"
-        "Sweden" -> "Suède"
-        "Your own URL" -> "Votre propre adresse"
-        else -> s
-    }
+
+    override fun country(s: String) =
+        when (s) {
+            "Global network" -> "Réseau mondial"
+            "Germany" -> "Allemagne"
+            "Sweden" -> "Suède"
+            "Your own URL" -> "Votre propre adresse"
+            else -> s
+        }
 
     override val secBands = "Bandes utilisées"
     override val secAccessPoints = "Points d'accès"
@@ -1386,7 +1624,16 @@ object FrStrings : Strings {
     override val peakSpeed = "pic"
     override val dataUsed = "données utilisées"
     override val totalTime = "Durée totale"
-    override fun dataSize(bytes: Long) = if (bytes >= 1_000_000_000L) "${(bytes / 1e8).toFloat().div(10f).r1().replace('.', ',')} Go" else "${(bytes / 1e6).toFloat().r1().replace('.', ',')} Mo"
+
+    override fun dataSize(bytes: Long) =
+        if (bytes >=
+            1_000_000_000L
+        ) {
+            "${(bytes / 1e8).toFloat().div(10f).r1().replace('.', ',')} Go"
+        } else {
+            "${(bytes / 1e6).toFloat().r1().replace('.', ',')} Mo"
+        }
+
     override val mapOff = "Sans carte"
     override val mapPlan = "Plan"
     override val mapSatellite = "Satellite"
@@ -1406,9 +1653,9 @@ object FrStrings : Strings {
     override val viewSpeed = "Débit"
     override val viewLatency = "Latence"
     override val latGateway = "Box / routeur"
-    override val latGatewayDesc = "Le lien Wi-Fi seul"
+    override val latGatewayDesc = "Entre cet appareil et la box"
     override val latInternet = "Internet"
-    override val latInternetDesc = "Tout le trajet jusqu'à Internet"
+    override val latInternetDesc = "De cet appareil jusqu'à Internet"
     override val latStart = "Démarrer"
     override val latStop = "Arrêter"
     override val latClear = "Effacer"
@@ -1436,23 +1683,34 @@ object FrStrings : Strings {
     override val jrnEmpty = "Rien à signaler pour l'instant."
     override val jrnClear = "Effacer"
     override val jrnExport = "Exporter en CSV"
-    override fun latGrade(g: app.signalio.data.latency.LatencyGrade) = when (g) {
-        app.signalio.data.latency.LatencyGrade.EXCELLENT -> "Excellente"
-        app.signalio.data.latency.LatencyGrade.GOOD -> "Bonne"
-        app.signalio.data.latency.LatencyGrade.FAIR -> "Moyenne"
-        app.signalio.data.latency.LatencyGrade.POOR -> "Mauvaise"
-    }
+
+    override fun latGrade(g: app.signalio.data.latency.LatencyGrade) =
+        when (g) {
+            app.signalio.data.latency.LatencyGrade.EXCELLENT -> "Excellente"
+            app.signalio.data.latency.LatencyGrade.GOOD -> "Bonne"
+            app.signalio.data.latency.LatencyGrade.FAIR -> "Moyenne"
+            app.signalio.data.latency.LatencyGrade.POOR -> "Mauvaise"
+        }
+
     override fun latSamples(n: Int) = if (n <= 1) "$n mesure" else "$n mesures"
-    override fun cmpReference(date: String, count: Int) = "Référence du $date · $count réseaux"
+
+    override fun cmpReference(
+        date: String,
+        count: Int,
+    ) = "Référence du $date · $count réseaux"
+
     override fun jrnCount(n: Int) = if (n <= 1) "$n événement" else "$n événements"
-    override fun jrnEvent(e: app.signalio.data.journal.JournalEvent) = when (e.kind) {
-        app.signalio.data.journal.JournalKind.CONNECTED -> "Connecté à ${e.ssid}"
-        app.signalio.data.journal.JournalKind.DISCONNECTED -> "Déconnecté de ${e.ssid}"
-        app.signalio.data.journal.JournalKind.ROAMED -> "Passage sur une autre borne de ${e.ssid}"
-        app.signalio.data.journal.JournalKind.CHANNEL_CHANGED -> "${e.ssid} passe du canal ${e.from} au canal ${e.channel}"
-        app.signalio.data.journal.JournalKind.SIGNAL_LOW -> "Signal faible sur ${e.ssid}"
-        app.signalio.data.journal.JournalKind.SIGNAL_OK -> "Signal revenu sur ${e.ssid}"
-    }
+
+    override fun jrnEvent(e: app.signalio.data.journal.JournalEvent) =
+        when (e.kind) {
+            app.signalio.data.journal.JournalKind.CONNECTED -> "Connecté à ${e.ssid}"
+            app.signalio.data.journal.JournalKind.DISCONNECTED -> "Déconnecté de ${e.ssid}"
+            app.signalio.data.journal.JournalKind.ROAMED -> "Passage sur une autre borne de ${e.ssid}"
+            app.signalio.data.journal.JournalKind.CHANNEL_CHANGED -> "${e.ssid} passe du canal ${e.from} au canal ${e.channel}"
+            app.signalio.data.journal.JournalKind.SIGNAL_LOW -> "Signal faible sur ${e.ssid}"
+            app.signalio.data.journal.JournalKind.SIGNAL_OK -> "Signal revenu sur ${e.ssid}"
+        }
+
     override val catUpdatesDesc = "Nouvelles versions, notifications"
     override val updInstalled = "Version installée"
     override val updLatest = "Dernière version"
@@ -1461,9 +1719,13 @@ object FrStrings : Strings {
     override val updNoRelease = "Aucune version publiée pour le moment"
     override val updFailed = "Impossible de joindre GitHub. Vérifiez la connexion puis réessayez."
     override val updRateLimited = "GitHub limite les requêtes depuis ce réseau. Réessayez dans une heure."
+
     override fun updAvailable(version: String) = "Signalio $version est disponible"
+
     override val updCheckNow = "Rechercher maintenant"
+
     override fun updDownload(platform: String) = "Télécharger pour $platform"
+
     override val updOpenReleases = "Voir toutes les versions"
     override val updSkip = "Ignorer cette version"
     override val updSkipped = "Version ignorée : plus de bandeau ni de notification pour elle."
@@ -1480,7 +1742,9 @@ object FrStrings : Strings {
     override val updPrereleaseDesc = "Proposer aussi les pré-versions"
     override val updNotify = "Notification système"
     override val updNotifyDesc = "Prévenir une fois par nouvelle version, même app en arrière-plan"
+
     override fun updLastCheck(time: String) = "Dernière vérification : $time"
+
     override val updNotifText = "Cliquez pour télécharger la mise à jour."
     override val updPrereleaseTag = "Bêta"
     override val back = "Retour"
@@ -1532,16 +1796,22 @@ object FrStrings : Strings {
     override val showHiddenDesc = "Réseaux qui ne diffusent pas leur nom"
     override val historyLength = "Longueur de l'historique"
     override val historyLengthDesc = "Mesures conservées pour le graphique temporel"
+
     override fun samples(n: Int) = "$n mesures"
+
     override val defaultBand = "Bande par défaut"
     override val defaultBandDesc = "Utilisée par le graphique et l'évaluation des canaux"
     override val testServer = "Serveur de test"
     override val testServerDesc = "Où le débit est mesuré"
     override val testDuration = "Durée du test"
     override val testDurationDesc = "Par phase (réception, envoi)"
+
     override fun seconds(n: Int) = "$n secondes"
+
     override val favoriteNetworks = "Réseaux favoris"
+
     override fun savedCount(n: Int) = if (n <= 1) "$n enregistré" else "$n enregistrés"
+
     override val license = "Licence"
     override val licenseDesc = "GPL-3.0 ou ultérieure. Basé sur WiFiAnalyzer et Metrolist."
     override val credits = "Crédits"
@@ -1567,30 +1837,48 @@ object FrStrings : Strings {
     override val importDoneTitle = "Réglages restaurés"
     override val importFailTitle = "Échec de l'import"
     override val importFailBody = "Ce fichier n'est pas une sauvegarde Signalio valide."
+
     override fun importDoneBody(n: Int) = "$n valeurs restaurées."
-    override fun themeModeLabel(m: ThemeMode) = when (m) {
-        ThemeMode.SYSTEM -> "Selon le système"
-        ThemeMode.LIGHT -> "Clair"
-        ThemeMode.DARK -> "Sombre"
-    }
-    override fun paletteLabel(p: ThemePaletteStyle) = when (p) {
-        ThemePaletteStyle.TONAL_SPOT -> "Teinte tonale"
-        ThemePaletteStyle.VIBRANT -> "Vibrant"
-        ThemePaletteStyle.EXPRESSIVE -> "Expressif"
-        ThemePaletteStyle.RAINBOW -> "Arc-en-ciel"
-        ThemePaletteStyle.FRUIT_SALAD -> "Salade de fruits"
-        ThemePaletteStyle.MONOCHROME -> "Monochrome"
-        ThemePaletteStyle.NEUTRAL -> "Neutre"
-        ThemePaletteStyle.CONTENT -> "Contenu"
-    }
+
+    override fun themeModeLabel(m: ThemeMode) =
+        when (m) {
+            ThemeMode.SYSTEM -> "Selon le système"
+            ThemeMode.LIGHT -> "Clair"
+            ThemeMode.DARK -> "Sombre"
+        }
+
+    override fun paletteLabel(p: ThemePaletteStyle) =
+        when (p) {
+            ThemePaletteStyle.TONAL_SPOT -> "Teinte tonale"
+            ThemePaletteStyle.VIBRANT -> "Vibrant"
+            ThemePaletteStyle.EXPRESSIVE -> "Expressif"
+            ThemePaletteStyle.RAINBOW -> "Arc-en-ciel"
+            ThemePaletteStyle.FRUIT_SALAD -> "Salade de fruits"
+            ThemePaletteStyle.MONOCHROME -> "Monochrome"
+            ThemePaletteStyle.NEUTRAL -> "Neutre"
+            ThemePaletteStyle.CONTENT -> "Contenu"
+        }
+
     override fun fontLabel(f: FontOption) = if (f == FontOption.SYSTEM) "Police du système" else f.label
+
     override fun signalUnitLabel(u: SignalUnit) = if (u == SignalUnit.DBM) "dBm" else "Pourcentage"
+
     override fun distanceUnitLabel(u: DistanceUnit) = if (u == DistanceUnit.METERS) "Mètres" else "Pieds"
-    override fun speedUnitLabel(u: SpeedUnit) = if (u == SpeedUnit.MBPS) "Mégabits par seconde (Mb/s)" else "Mégaoctets par seconde (Mo/s)"
-    override fun languageLabel(l: AppLanguage) = when (l) {
-        AppLanguage.SYSTEM -> "Selon le système"
-        else -> l.nativeName()
-    }
+
+    override fun speedUnitLabel(u: SpeedUnit) =
+        if (u ==
+            SpeedUnit.MBPS
+        ) {
+            "Mégabits par seconde (Mb/s)"
+        } else {
+            "Mégaoctets par seconde (Mo/s)"
+        }
+
+    override fun languageLabel(l: AppLanguage) =
+        when (l) {
+            AppLanguage.SYSTEM -> "Selon le système"
+            else -> l.nativeName()
+        }
 }
 
 val LocalStrings = staticCompositionLocalOf<Strings> { EnStrings }

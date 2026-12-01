@@ -41,26 +41,81 @@ private val Widths = listOf(150, 140, 64, 44, 64, 64, 64, 96, 72, 170)
 
 /** Dense access point table: every scanned AP with all its radio parameters (professional overview). */
 @Composable
-fun NetworkTableScreen(modifier: Modifier = Modifier, repo: ScanRepository = koinInject()) {
+fun NetworkTableScreen(
+    modifier: Modifier = Modifier,
+    repo: ScanRepository = koinInject(),
+) {
     val t = LocalStrings.current
     val cs = MaterialTheme.colorScheme
     val snap by repo.latest.collectAsState()
     val nets = snap.networks.sortedByDescending { it.rssi }
     val total = Widths.sum().dp
-    val header = listOf(t.networkName, "BSSID", t.band, t.channelShort, "MHz", t.width, "dBm", t.security, "Wi-Fi", t.vendor)
-    Column(modifier.fillMaxSize().padding(horizontal = 16.dp).padding(bottom = 12.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(10.dp)).background(cs.surfaceContainerLow)) {
+    val header =
+        listOf(t.networkName, "BSSID", t.band, t.channelShort, "MHz", t.width, "dBm", t.security, "Wi-Fi", t.vendor)
+    Column(
+        modifier
+            .fillMaxSize()
+            .padding(
+                horizontal = 16.dp,
+            ).padding(
+                bottom = 12.dp,
+            ).clip(
+                androidx.compose.foundation.shape
+                    .RoundedCornerShape(10.dp),
+            ).background(cs.surfaceContainerLow),
+    ) {
         Column(Modifier.horizontalScroll(rememberScrollState())) {
             Row(Modifier.width(total).background(cs.secondaryContainer)) {
-                header.forEachIndexed { i, h -> Cell(h, Widths[i], bold = true, color = cs.onSecondaryContainer, first = i == 0, last = i == Widths.lastIndex) }
+                header.forEachIndexed { i, h ->
+                    Cell(
+                        h,
+                        Widths[i],
+                        bold = true,
+                        color = cs.onSecondaryContainer,
+                        first =
+                            i == 0,
+                        last = i == Widths.lastIndex,
+                    )
+                }
             }
             LazyColumn(Modifier.width(total)) {
                 itemsIndexed(nets, key = { _, n -> n.bssid }) { idx, n ->
-                    val cells = listOf(
-                        n.ssid.ifBlank { t.hiddenNetwork }, n.bssid, n.band.label, "${n.channel}", "${n.frequencyMhz}",
-                        "${n.width.mhz}", "${n.rssi}", n.security.ifBlank { "-" }, shortStandard(n.standard).ifBlank { "-" }, n.vendor.ifBlank { "-" },
-                    )
-                    Row(Modifier.width(total).background(if (idx % 2 == 0) cs.surfaceContainerLow else cs.surfaceContainer)) {
-                        cells.forEachIndexed { i, c -> Cell(c, Widths[i], color = cs.onSurface, first = i == 0, last = i == Widths.lastIndex) }
+                    val cells =
+                        listOf(
+                            n.ssid.ifBlank { t.hiddenNetwork },
+                            n.bssid,
+                            n.band.label,
+                            "${n.channel}",
+                            "${n.frequencyMhz}",
+                            "${n.width.mhz}",
+                            "${n.rssi}",
+                            n.security.ifBlank {
+                                "-"
+                            },
+                            shortStandard(n.standard).ifBlank { "-" },
+                            n.vendor.ifBlank { "-" },
+                        )
+                    Row(
+                        Modifier.width(total).background(
+                            if (idx % 2 ==
+                                0
+                            ) {
+                                cs.surfaceContainerLow
+                            } else {
+                                cs.surfaceContainer
+                            },
+                        ),
+                    ) {
+                        cells.forEachIndexed { i, c ->
+                            Cell(
+                                c,
+                                Widths[i],
+                                color = cs.onSurface,
+                                first = i == 0,
+                                last =
+                                    i == Widths.lastIndex,
+                            )
+                        }
                     }
                 }
             }
@@ -69,10 +124,18 @@ fun NetworkTableScreen(modifier: Modifier = Modifier, repo: ScanRepository = koi
 }
 
 @Composable
-private fun Cell(text: String, w: Int, bold: Boolean = false, color: androidx.compose.ui.graphics.Color, first: Boolean = false, last: Boolean = false) {
+private fun Cell(
+    text: String,
+    w: Int,
+    bold: Boolean = false,
+    color: androidx.compose.ui.graphics.Color,
+    first: Boolean = false,
+    last: Boolean = false,
+) {
     Text(
         text,
-        Modifier.width((w + (if (first) 8 else 0) + (if (last) 8 else 0)).dp)
+        Modifier
+            .width((w + (if (first) 8 else 0) + (if (last) 8 else 0)).dp)
             .padding(start = if (first) 16.dp else 8.dp, end = if (last) 16.dp else 8.dp, top = 9.dp, bottom = 9.dp),
         style = MaterialTheme.typography.labelMedium,
         fontWeight = if (bold) FontWeight.Bold else null,

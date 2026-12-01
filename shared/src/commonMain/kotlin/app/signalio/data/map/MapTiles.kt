@@ -27,24 +27,34 @@ interface TileFetcher {
 }
 
 /** OpenStreetMap standard tiles (c) OpenStreetMap contributors; satellite imagery from Esri World Imagery. */
-fun tileUrl(style: MapStyle, z: Int, x: Int, y: Int): String = when (style) {
-    MapStyle.PLAN -> "https://tile.openstreetmap.org/$z/$x/$y.png"
-    MapStyle.SATELLITE -> "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/$z/$y/$x"
-    MapStyle.OFF -> ""
-}
+fun tileUrl(
+    style: MapStyle,
+    z: Int,
+    x: Int,
+    y: Int,
+): String =
+    when (style) {
+        MapStyle.PLAN -> "https://tile.openstreetmap.org/$z/$x/$y.png"
+        MapStyle.SATELLITE -> "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/$z/$y/$x"
+        MapStyle.OFF -> ""
+    }
 
-fun mapAttribution(style: MapStyle): String = when (style) {
-    MapStyle.PLAN -> "(c) OpenStreetMap contributors"
-    MapStyle.SATELLITE -> "Esri, Maxar, Earthstar Geographics"
-    MapStyle.OFF -> ""
-}
+fun mapAttribution(style: MapStyle): String =
+    when (style) {
+        MapStyle.PLAN -> "(c) OpenStreetMap contributors"
+        MapStyle.SATELLITE -> "Esri, Maxar, Earthstar Geographics"
+        MapStyle.OFF -> ""
+    }
 
 /**
  * Decoded map tiles, least-recently-used first out. A decoded 256 px tile weighs 256 KB, so the
  * cap keeps the cache near 16 MB (it used to grow to 300 tiles, about 75 MB) while still holding
  * every tile of a full screen (at most 48 are drawn, see drawMap).
  */
-class TileCache(private val fetcher: TileFetcher, private val scope: CoroutineScope) {
+class TileCache(
+    private val fetcher: TileFetcher,
+    private val scope: CoroutineScope,
+) {
     val tiles = mutableStateMapOf<String, ImageBitmap>()
 
     /** Recency order of [tiles] (accessed from the UI thread only). */
@@ -77,7 +87,11 @@ class TileCache(private val fetcher: TileFetcher, private val scope: CoroutineSc
         return null
     }
 
-    private fun put(url: String, image: ImageBitmap, max: Int) {
+    private fun put(
+        url: String,
+        image: ImageBitmap,
+        max: Int,
+    ) {
         order.remove(url)
         order[url] = Unit
         tiles[url] = image

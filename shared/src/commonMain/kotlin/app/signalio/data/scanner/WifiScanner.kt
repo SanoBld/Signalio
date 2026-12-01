@@ -20,6 +20,8 @@ const val MIN_SCAN_GAP_MS = 250L
 
 interface WifiScanner {
     val isSupported: Boolean
+
     fun scans(intervalMs: Long): Flow<ScanSnapshot>
+
     suspend fun requestPermissions(): Boolean
 }

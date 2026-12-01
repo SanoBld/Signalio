@@ -29,41 +29,61 @@ private object DesktopPinger : Pinger {
     /** Set when the system ping cannot run at all: TCP probes are used from then on. */
     @Volatile private var noSystemPing = false
 
-    override suspend fun ping(host: String, timeoutMs: Int): Float? = withContext(Dispatchers.IO) {
-        if (!noSystemPing) {
-            val cmd = when {
-                windows -> arrayOf("ping", "-n", "1", "-w", timeoutMs.toString(), host)
-                mac -> arrayOf("ping", "-c", "1", "-W", timeoutMs.toString(), host)
-                else -> arrayOf("ping", "-c", "1", "-W", ((timeoutMs + 999) / 1000).toString(), host)
+    override suspend fun ping(
+        host: String,
+        timeoutMs: Int,
+    ): Float? =
+        withContext(Dispatchers.IO) {
+            if (!noSystemPing) {
+                val cmd =
+                    when {
+                        windows -> arrayOf("ping", "-n", "1", "-w", timeoutMs.toString(), host)
+                        mac -> arrayOf("ping", "-c", "1", "-W", timeoutMs.toString(), host)
+                        else -> arrayOf("ping", "-c", "1", "-W", ((timeoutMs + 999) / 1000).toString(), host)
+                    }
+                val out = runCommand(*cmd, timeoutSec = 3)
+                if (out.isNotBlank() &&
+                    !out.contains("not permitted", ignoreCase = true)
+                ) {
+                    return@withContext parsePingOutput(out)
+                }
+                noSystemPing = true
             }
-            val out = runCommand(*cmd, timeoutSec = 3)
-            if (out.isNotBlank() && !out.contains("not permitted", ignoreCase = true)) return@withContext parsePingOutput(out)
-            noSystemPing = true
+            tcpProbe(host, timeoutMs)
         }
-        tcpProbe(host, timeoutMs)
-    }
 
-    override suspend fun defaultGateway(): String? = withContext(Dispatchers.IO) {
-        val ip = """(\d{1,3}(?:\.\d{1,3}){3})"""
-        when {
-            windows -> {
-                // "0.0.0.0  0.0.0.0  <gateway>  <interface>  <metric>": keep the lowest metric.
-                Regex("""^\s*0\.0\.0\.0\s+0\.0\.0\.0\s+$ip\s+\S+\s+(\d+)""", RegexOption.MULTILINE)
-                    .findAll(runCommand("route", "print", "-4", "0.0.0.0"))
-                    .minByOrNull { it.groupValues[2].toIntOrNull() ?: Int.MAX_VALUE }
-                    ?.groupValues?.get(1)
+    override suspend fun defaultGateway(): String? =
+        withContext(Dispatchers.IO) {
+            val ip = """(\d{1,3}(?:\.\d{1,3}){3})"""
+            when {
+                windows -> {
+                    // "0.0.0.0  0.0.0.0  <gateway>  <interface>  <metric>": keep the lowest metric.
+                    Regex("""^\s*0\.0\.0\.0\s+0\.0\.0\.0\s+$ip\s+\S+\s+(\d+)""", RegexOption.MULTILINE)
+                        .findAll(runCommand("route", "print", "-4", "0.0.0.0"))
+                        .minByOrNull { it.groupValues[2].toIntOrNull() ?: Int.MAX_VALUE }
+                        ?.groupValues
+                        ?.get(1)
+                }
+                mac ->
+                    Regex(
+                        """gateway:\s*$ip""",
+                    ).find(runCommand("route", "-n", "get", "default"))?.groupValues?.get(1)
+                else ->
+                    Regex(
+                        """default via $ip""",
+                    ).find(runCommand("ip", "route", "show", "default"))?.groupValues?.get(1)
             }
-            mac -> Regex("""gateway:\s*$ip""").find(runCommand("route", "-n", "get", "default"))?.groupValues?.get(1)
-            else -> Regex("""default via $ip""").find(runCommand("ip", "route", "show", "default"))?.groupValues?.get(1)
         }
-    }
 }
 
 /**
  * Round trip measured with a TCP connection attempt (DNS port, then HTTP). A refused connection
  * still answers, so it still measures the latency.
  */
-internal fun tcpProbe(host: String, timeoutMs: Int): Float? {
+internal fun tcpProbe(
+    host: String,
+    timeoutMs: Int,
+): Float? {
     for (port in intArrayOf(53, 80, 443)) {
         val start = System.nanoTime()
         try {

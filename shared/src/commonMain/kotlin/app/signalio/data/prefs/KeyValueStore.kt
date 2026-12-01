@@ -14,15 +14,30 @@ package app.signalio.data.prefs
 
 interface KeyValueStore {
     fun get(key: String): String?
-    fun put(key: String, value: String)
+
+    fun put(
+        key: String,
+        value: String,
+    )
+
     fun clear()
+
     fun all(): Map<String, String>
 }
 
 class MemoryStore : KeyValueStore {
     private val map = mutableMapOf<String, String>()
+
     override fun get(key: String) = map[key]
-    override fun put(key: String, value: String) { map[key] = value }
+
+    override fun put(
+        key: String,
+        value: String,
+    ) {
+        map[key] = value
+    }
+
     override fun clear() = map.clear()
+
     override fun all(): Map<String, String> = map.toMap()
 }

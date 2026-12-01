@@ -28,28 +28,38 @@ data class UnitPrefs(
 
 private fun Double.r1(): String = (round(this * 10.0) / 10.0).toString()
 
-fun UnitPrefs.signal(rssi: Int): String = when (signal) {
-    SignalUnit.DBM -> "$rssi dBm"
-    SignalUnit.PERCENT -> "${Rssi.percent(rssi)}%"
-}
+fun UnitPrefs.signal(rssi: Int): String =
+    when (signal) {
+        SignalUnit.DBM -> "$rssi dBm"
+        SignalUnit.PERCENT -> "${Rssi.percent(rssi)}%"
+    }
 
 fun UnitPrefs.speedNumber(mbps: Float): String = (if (speed == SpeedUnit.MBYTES) mbps / 8.0 else mbps.toDouble()).r1()
+
 fun UnitPrefs.speedUnit(): String = if (speed == SpeedUnit.MBYTES) "MB/s" else "Mbps"
+
 fun UnitPrefs.speed(mbps: Float): String = if (mbps <= 0f) "-" else speedNumber(mbps) + " " + speedUnit()
 
-fun UnitPrefs.distance(meters: Double): String = when (distance) {
-    DistanceUnit.METERS -> meters.r1() + " m"
-    DistanceUnit.FEET -> (meters * 3.28084).r1() + " ft"
-}
+fun UnitPrefs.distance(meters: Double): String =
+    when (distance) {
+        DistanceUnit.METERS -> meters.r1() + " m"
+        DistanceUnit.FEET -> (meters * 3.28084).r1() + " ft"
+    }
 
 /** Free-space path loss estimate, rough indication only. */
-fun estimateDistanceMeters(rssi: Int, freqMhz: Int): Double {
+fun estimateDistanceMeters(
+    rssi: Int,
+    freqMhz: Int,
+): Double {
     val exp = (27.55 - 20.0 * log10(freqMhz.toDouble()) + abs(rssi)) / 20.0
     return 10.0.pow(exp)
 }
 
 /** Locale-independent fixed decimals (String.format is not available in common code). */
-fun fixed(v: Float, decimals: Int = 1): String {
+fun fixed(
+    v: Float,
+    decimals: Int = 1,
+): String {
     var p = 1
     repeat(decimals) { p *= 10 }
     val r = kotlin.math.round(kotlin.math.abs(v) * p).toLong()

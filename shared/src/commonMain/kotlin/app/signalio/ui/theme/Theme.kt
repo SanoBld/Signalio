@@ -12,7 +12,6 @@
  */
 package app.signalio.ui.theme
 
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ColorScheme
@@ -21,6 +20,7 @@ import androidx.compose.material3.MaterialExpressiveTheme
 import androidx.compose.material3.MotionScheme
 import androidx.compose.material3.Shapes
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
@@ -31,35 +31,38 @@ import com.materialkolor.material3.dynamicColorScheme
 
 private val DefaultSeed = Color(0xFF14B8A6)
 
-private val SignalioShapes = Shapes(
-    extraSmall = RoundedCornerShape(8.dp),
-    small = RoundedCornerShape(14.dp),
-    medium = RoundedCornerShape(20.dp),
-    large = RoundedCornerShape(28.dp),
-    extraLarge = RoundedCornerShape(36.dp),
-)
+private val SignalioShapes =
+    Shapes(
+        extraSmall = RoundedCornerShape(8.dp),
+        small = RoundedCornerShape(14.dp),
+        medium = RoundedCornerShape(20.dp),
+        large = RoundedCornerShape(28.dp),
+        extraLarge = RoundedCornerShape(36.dp),
+    )
 
-internal fun ThemePaletteStyle.toKolor(): PaletteStyle = when (this) {
-    ThemePaletteStyle.TONAL_SPOT -> PaletteStyle.TonalSpot
-    ThemePaletteStyle.VIBRANT -> PaletteStyle.Vibrant
-    ThemePaletteStyle.EXPRESSIVE -> PaletteStyle.Expressive
-    ThemePaletteStyle.RAINBOW -> PaletteStyle.Rainbow
-    ThemePaletteStyle.FRUIT_SALAD -> PaletteStyle.FruitSalad
-    ThemePaletteStyle.MONOCHROME -> PaletteStyle.Monochrome
-    ThemePaletteStyle.NEUTRAL -> PaletteStyle.Neutral
-    ThemePaletteStyle.CONTENT -> PaletteStyle.Content
-}
+internal fun ThemePaletteStyle.toKolor(): PaletteStyle =
+    when (this) {
+        ThemePaletteStyle.TONAL_SPOT -> PaletteStyle.TonalSpot
+        ThemePaletteStyle.VIBRANT -> PaletteStyle.Vibrant
+        ThemePaletteStyle.EXPRESSIVE -> PaletteStyle.Expressive
+        ThemePaletteStyle.RAINBOW -> PaletteStyle.Rainbow
+        ThemePaletteStyle.FRUIT_SALAD -> PaletteStyle.FruitSalad
+        ThemePaletteStyle.MONOCHROME -> PaletteStyle.Monochrome
+        ThemePaletteStyle.NEUTRAL -> PaletteStyle.Neutral
+        ThemePaletteStyle.CONTENT -> PaletteStyle.Content
+    }
 
-private fun ColorScheme.pureBlack(): ColorScheme = copy(
-    background = Color.Black,
-    surface = Color.Black,
-    surfaceDim = Color.Black,
-    surfaceContainerLowest = Color.Black,
-    surfaceContainerLow = Color(0xFF0B0B0B),
-    surfaceContainer = Color(0xFF121212),
-    surfaceContainerHigh = Color(0xFF1A1A1A),
-    surfaceContainerHighest = Color(0xFF232323),
-)
+private fun ColorScheme.pureBlack(): ColorScheme =
+    copy(
+        background = Color.Black,
+        surface = Color.Black,
+        surfaceDim = Color.Black,
+        surfaceContainerLowest = Color.Black,
+        surfaceContainerLow = Color(0xFF0B0B0B),
+        surfaceContainer = Color(0xFF121212),
+        surfaceContainerHigh = Color(0xFF1A1A1A),
+        surfaceContainerHighest = Color(0xFF232323),
+    )
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -74,9 +77,10 @@ fun SignalioTheme(
     content: @Composable () -> Unit,
 ) {
     val platform = if (dynamic) platformColorScheme(darkTheme) else null
-    val base = platform ?: remember(darkTheme, seed, style) {
-        dynamicColorScheme(seedColor = seed, isDark = darkTheme, style = style.toKolor())
-    }
+    val base =
+        platform ?: remember(darkTheme, seed, style) {
+            dynamicColorScheme(seedColor = seed, isDark = darkTheme, style = style.toKolor())
+        }
     val scheme = if (darkTheme && pureBlack) base.pureBlack() else base
     val family = appFontFamily(font)
     CompositionLocalProvider(LocalReduceMotion provides reduceMotion) {

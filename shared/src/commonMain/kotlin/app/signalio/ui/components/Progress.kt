@@ -28,17 +28,26 @@ import app.signalio.ui.theme.LocalReduceMotion
  */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-fun ProgressBar(progress: () -> Float, modifier: Modifier = Modifier) {
-    if (LocalReduceMotion.current) LinearProgressIndicator(progress = progress, modifier = modifier)
-    else LinearWavyProgressIndicator(progress = progress, modifier = modifier, waveSpeed = 8.dp)
+fun ProgressBar(
+    progress: () -> Float,
+    modifier: Modifier = Modifier,
+) {
+    if (LocalReduceMotion.current) {
+        LinearProgressIndicator(progress = progress, modifier = modifier)
+    } else {
+        LinearWavyProgressIndicator(progress = progress, modifier = modifier, waveSpeed = 8.dp)
+    }
 }
 
 /** Indeterminate activity bar; a static partial bar when motion is reduced. */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun ActivityBar(modifier: Modifier = Modifier) {
-    if (LocalReduceMotion.current) LinearProgressIndicator(progress = { 0.4f }, modifier = modifier)
-    else LinearWavyProgressIndicator(modifier = modifier)
+    if (LocalReduceMotion.current) {
+        LinearProgressIndicator(progress = { 0.4f }, modifier = modifier)
+    } else {
+        LinearWavyProgressIndicator(modifier = modifier)
+    }
 }
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)

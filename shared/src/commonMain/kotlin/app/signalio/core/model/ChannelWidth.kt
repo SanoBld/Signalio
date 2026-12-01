@@ -12,4 +12,12 @@
  */
 package app.signalio.core.model
 
-enum class ChannelWidth(val mhz: Int) { MHZ_20(20), MHZ_40(40), MHZ_80(80), MHZ_160(160), MHZ_320(320) }
+enum class ChannelWidth(
+    val mhz: Int,
+) {
+    MHZ_20(20),
+    MHZ_40(40),
+    MHZ_80(80),
+    MHZ_160(160),
+    MHZ_320(320),
+}

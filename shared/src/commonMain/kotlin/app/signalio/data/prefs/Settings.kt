@@ -20,8 +20,17 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 
-enum class ThemeMode(val label: String) { SYSTEM("System default"), LIGHT("Light"), DARK("Dark") }
-enum class ThemePaletteStyle(val label: String) {
+enum class ThemeMode(
+    val label: String,
+) {
+    SYSTEM("System default"),
+    LIGHT("Light"),
+    DARK("Dark"),
+}
+
+enum class ThemePaletteStyle(
+    val label: String,
+) {
     TONAL_SPOT("Tonal spot"),
     VIBRANT("Vibrant"),
     EXPRESSIVE("Expressive"),
@@ -31,14 +40,45 @@ enum class ThemePaletteStyle(val label: String) {
     NEUTRAL("Neutral"),
     CONTENT("Content"),
 }
-enum class FontOption(val label: String) { SYSTEM("System default"), INTER("Inter"), FLEX("Flex"), MAPLE_MONO("Maple Mono") }
-enum class NetworkSort { SIGNAL_DESC, SIGNAL_ASC, NAME, CHANNEL, BAND }
-enum class AppLanguage { SYSTEM, ENGLISH, FRENCH, SPANISH, PORTUGUESE, CHINESE, HINDI, ARABIC }
-enum class SignalUnit(val label: String) { DBM("dBm"), PERCENT("Percent") }
-enum class DistanceUnit(val label: String) { METERS("Meters"), FEET("Feet") }
-enum class SpeedUnit(val label: String) { MBPS("Megabits per second (Mbps)"), MBYTES("Megabytes per second (MB/s)") }
 
-enum class Accent(val label: String, val argb: Long) {
+enum class FontOption(
+    val label: String,
+) {
+    SYSTEM("System default"),
+    INTER("Inter"),
+    FLEX("Flex"),
+    MAPLE_MONO("Maple Mono"),
+}
+
+enum class NetworkSort { SIGNAL_DESC, SIGNAL_ASC, NAME, CHANNEL, BAND }
+
+enum class AppLanguage { SYSTEM, ENGLISH, FRENCH, SPANISH, PORTUGUESE, CHINESE, HINDI, ARABIC }
+
+enum class SignalUnit(
+    val label: String,
+) {
+    DBM("dBm"),
+    PERCENT("Percent"),
+}
+
+enum class DistanceUnit(
+    val label: String,
+) {
+    METERS("Meters"),
+    FEET("Feet"),
+}
+
+enum class SpeedUnit(
+    val label: String,
+) {
+    MBPS("Megabits per second (Mbps)"),
+    MBYTES("Megabytes per second (MB/s)"),
+}
+
+enum class Accent(
+    val label: String,
+    val argb: Long,
+) {
     TEAL("Teal", 0xFF14B8A6),
     OCEAN("Ocean", 0xFF2D7FF9),
     INDIGO("Indigo", 0xFF5A64E8),
@@ -70,24 +110,49 @@ class Pref<T>(
             store.put(key, encode(v))
         }
 
-    fun reset() { value = default }
+    fun reset() {
+        value = default
+    }
 
     /** Re-reads the persisted value (after a backup import). */
-    fun reloadFromStore() { flow.value = store.get(key)?.let(decode) ?: default }
+    fun reloadFromStore() {
+        flow.value = store.get(key)?.let(decode) ?: default
+    }
 }
 
 @kotlinx.serialization.Serializable
-data class BackupFile(val version: Int, val data: Map<String, String>, val app: String = "signalio")
+data class BackupFile(
+    val version: Int,
+    val data: Map<String, String>,
+    val app: String = "signalio",
+)
 
 fun favoriteKey(n: WifiNetwork): String = n.ssid.ifBlank { n.bssid }
 
-class AppSettings(val store: KeyValueStore = MemoryStore()) {
-    private inline fun <reified E : Enum<E>> enumPref(key: String, default: E) =
-        Pref(store, key, default, { n -> enumValues<E>().firstOrNull { it.name == n } }, { it.name })
+class AppSettings(
+    val store: KeyValueStore = MemoryStore(),
+) {
+    private inline fun <reified E : Enum<E>> enumPref(
+        key: String,
+        default: E,
+    ) = Pref(store, key, default, { n -> enumValues<E>().firstOrNull { it.name == n } }, { it.name })
 
-    private fun boolPref(key: String, default: Boolean) = Pref(store, key, default, { it.toBooleanStrictOrNull() }, { it.toString() })
-    private fun intPref(key: String, default: Int) = Pref(store, key, default, { it.toIntOrNull() }, { it.toString() })
-    private fun stringPref(key: String, default: String) = Pref(store, key, default, { it }, { it })
+    private fun boolPref(
+        key: String,
+        default: Boolean,
+    ) = Pref(store, key, default, {
+        it.toBooleanStrictOrNull()
+    }, { it.toString() })
+
+    private fun intPref(
+        key: String,
+        default: Int,
+    ) = Pref(store, key, default, { it.toIntOrNull() }, { it.toString() })
+
+    private fun stringPref(
+        key: String,
+        default: String,
+    ) = Pref(store, key, default, { it }, { it })
 
     val themeMode = enumPref("theme_mode", ThemeMode.SYSTEM)
     val themeStyle = enumPref("theme_style", ThemePaletteStyle.TONAL_SPOT)
@@ -100,8 +165,10 @@ class AppSettings(val store: KeyValueStore = MemoryStore()) {
     val signalUnit = enumPref("unit_signal", SignalUnit.DBM)
     val distanceUnit = enumPref("unit_distance", DistanceUnit.METERS)
     val speedUnit = enumPref("unit_speed", SpeedUnit.MBPS)
+
     /** Refresh interval in seconds; 0 means "instant" (back-to-back scans, limited by the platform). */
     val scanIntervalSec = intPref("scan_interval", 4)
+
     /** Stop scanning while the app is minimized or in the background (saves battery). */
     val pauseInBackground = boolPref("pause_in_background", true)
     val showHidden = boolPref("show_hidden", true)
@@ -119,29 +186,41 @@ class AppSettings(val store: KeyValueStore = MemoryStore()) {
     val speedDuration = intPref("speed_duration", 8)
     val customDownloadUrl = stringPref("custom_download_url", "")
     val customUploadUrl = stringPref("custom_upload_url", "")
+
     /** Look for a new Signalio release at launch (then twice a day while the app stays open). */
     val updateAutoCheck = boolPref("update_auto_check", true)
+
     /** Also offer pre-releases (beta builds). */
     val updatePrereleases = boolPref("update_prereleases", false)
+
     /** Show a system notification (Android notification, desktop toast) when a new version is found. */
     val updateNotify = boolPref("update_notify", true)
+
     /** Version the user chose to skip: no banner or notification for it. */
     val updateSkipped = stringPref("update_skipped", "")
+
     /** Last version a system notification was shown for, so each release notifies once. */
     val updateNotified = stringPref("update_notified", "")
+
     /** Epoch millis of the last successful check. */
     val updateLastCheck = Pref(store, "update_last_check", 0L, { it.toLongOrNull() }, { it.toString() })
-    val favorites = Pref<Set<String>>(
-        store, "favorites", emptySet(),
-        { runCatching { Json.decodeFromString<Set<String>>(it) }.getOrNull() },
-        { Json.encodeToString(it) },
-    )
+    val favorites =
+        Pref<Set<String>>(
+            store,
+            "favorites",
+            emptySet(),
+            { runCatching { Json.decodeFromString<Set<String>>(it) }.getOrNull() },
+            { Json.encodeToString(it) },
+        )
 
-    val speedHistory = Pref<List<app.signalio.data.speedtest.SpeedResult>>(
-        store, "speed_history", emptyList(),
-        { runCatching { Json.decodeFromString<List<app.signalio.data.speedtest.SpeedResult>>(it) }.getOrNull() },
-        { Json.encodeToString(it) },
-    )
+    val speedHistory =
+        Pref<List<app.signalio.data.speedtest.SpeedResult>>(
+            store,
+            "speed_history",
+            emptyList(),
+            { runCatching { Json.decodeFromString<List<app.signalio.data.speedtest.SpeedResult>>(it) }.getOrNull() },
+            { Json.encodeToString(it) },
+        )
 
     fun isFavorite(n: WifiNetwork) = favoriteKey(n) in favorites.value
 
@@ -160,8 +239,9 @@ class AppSettings(val store: KeyValueStore = MemoryStore()) {
 
     /** Restores a backup produced by [exportBackup]. Returns the number of restored keys, or -1 if invalid. */
     fun importBackup(json: String): Int {
-        val file = runCatching { Json { ignoreUnknownKeys = true }.decodeFromString<BackupFile>(json) }.getOrNull()
-            ?: return -1
+        val file =
+            runCatching { Json { ignoreUnknownKeys = true }.decodeFromString<BackupFile>(json) }.getOrNull()
+                ?: return -1
         if (file.app != "signalio") return -1
         val known = knownKeys()
         val valid = file.data.filterKeys { it in known }
@@ -170,36 +250,114 @@ class AppSettings(val store: KeyValueStore = MemoryStore()) {
         return valid.size
     }
 
-    private fun knownKeys() = setOf(
-        "theme_mode", "theme_style", "dynamic_color", "pure_black", "accent", "font", "language", "country_code",
-        "unit_signal", "unit_distance", "unit_speed", "scan_interval", "show_hidden", "history_size", "default_band",
-        "reduce_motion", "network_sort", "alert_enabled", "alert_threshold", "compact_cards", "show_vendor",
-        "save_speed_history", "pause_in_background", "map_style", "speed_server", "speed_duration", "custom_download_url", "custom_upload_url",
-        "update_auto_check", "update_prereleases", "update_notify",
-        "favorites", "speed_history",
-    )
+    private fun knownKeys() =
+        setOf(
+            "theme_mode",
+            "theme_style",
+            "dynamic_color",
+            "pure_black",
+            "accent",
+            "font",
+            "language",
+            "country_code",
+            "unit_signal",
+            "unit_distance",
+            "unit_speed",
+            "scan_interval",
+            "show_hidden",
+            "history_size",
+            "default_band",
+            "reduce_motion",
+            "network_sort",
+            "alert_enabled",
+            "alert_threshold",
+            "compact_cards",
+            "show_vendor",
+            "save_speed_history",
+            "pause_in_background",
+            "map_style",
+            "speed_server",
+            "speed_duration",
+            "custom_download_url",
+            "custom_upload_url",
+            "update_auto_check",
+            "update_prereleases",
+            "update_notify",
+            "favorites",
+            "speed_history",
+        )
 
     private fun reloadFrom(d: Map<String, String>) {
-        fun <T> Pref<T>.load(key: String) { d[key]?.let { reloadFromStore() } }
-        themeMode.load("theme_mode"); themeStyle.load("theme_style"); dynamicColor.load("dynamic_color"); pureBlack.load("pure_black")
-        accent.load("accent"); font.load("font"); language.load("language"); countryCode.load("country_code")
-        signalUnit.load("unit_signal"); distanceUnit.load("unit_distance"); speedUnit.load("unit_speed")
-        scanIntervalSec.load("scan_interval"); pauseInBackground.load("pause_in_background"); showHidden.load("show_hidden"); historySize.load("history_size")
-        defaultBand.load("default_band"); reduceMotion.load("reduce_motion"); networkSort.load("network_sort")
-        alertEnabled.load("alert_enabled"); alertThreshold.load("alert_threshold"); compactCards.load("compact_cards")
-        showVendor.load("show_vendor"); saveSpeedHistory.load("save_speed_history"); mapStyle.load("map_style")
-        speedServer.load("speed_server"); speedDuration.load("speed_duration")
-        customDownloadUrl.load("custom_download_url"); customUploadUrl.load("custom_upload_url")
-        updateAutoCheck.load("update_auto_check"); updatePrereleases.load("update_prereleases"); updateNotify.load("update_notify")
-        favorites.load("favorites"); speedHistory.load("speed_history")
+        fun <T> Pref<T>.load(key: String) {
+            d[key]?.let { reloadFromStore() }
+        }
+        themeMode.load("theme_mode")
+        themeStyle.load("theme_style")
+        dynamicColor.load("dynamic_color")
+        pureBlack.load("pure_black")
+        accent.load("accent")
+        font.load("font")
+        language.load("language")
+        countryCode.load("country_code")
+        signalUnit.load("unit_signal")
+        distanceUnit.load("unit_distance")
+        speedUnit.load("unit_speed")
+        scanIntervalSec.load("scan_interval")
+        pauseInBackground.load("pause_in_background")
+        showHidden.load("show_hidden")
+        historySize.load("history_size")
+        defaultBand.load("default_band")
+        reduceMotion.load("reduce_motion")
+        networkSort.load("network_sort")
+        alertEnabled.load("alert_enabled")
+        alertThreshold.load("alert_threshold")
+        compactCards.load("compact_cards")
+        showVendor.load("show_vendor")
+        saveSpeedHistory.load("save_speed_history")
+        mapStyle.load("map_style")
+        speedServer.load("speed_server")
+        speedDuration.load("speed_duration")
+        customDownloadUrl.load("custom_download_url")
+        customUploadUrl.load("custom_upload_url")
+        updateAutoCheck.load("update_auto_check")
+        updatePrereleases.load("update_prereleases")
+        updateNotify.load("update_notify")
+        favorites.load("favorites")
+        speedHistory.load("speed_history")
     }
 
     fun resetAll() {
-        reduceMotion.reset(); alertEnabled.reset(); alertThreshold.reset(); networkSort.reset(); compactCards.reset(); showVendor.reset(); saveSpeedHistory.reset(); mapStyle.reset()
-        themeMode.reset(); language.reset(); themeStyle.reset(); dynamicColor.reset(); pureBlack.reset(); accent.reset(); font.reset()
-        signalUnit.reset(); distanceUnit.reset(); speedUnit.reset()
-        scanIntervalSec.reset(); pauseInBackground.reset(); showHidden.reset(); historySize.reset(); defaultBand.reset(); countryCode.reset()
-        speedServer.reset(); speedDuration.reset(); customDownloadUrl.reset(); customUploadUrl.reset()
-        updateAutoCheck.reset(); updatePrereleases.reset(); updateNotify.reset(); updateSkipped.reset()
+        reduceMotion.reset()
+        alertEnabled.reset()
+        alertThreshold.reset()
+        networkSort.reset()
+        compactCards.reset()
+        showVendor.reset()
+        saveSpeedHistory.reset()
+        mapStyle.reset()
+        themeMode.reset()
+        language.reset()
+        themeStyle.reset()
+        dynamicColor.reset()
+        pureBlack.reset()
+        accent.reset()
+        font.reset()
+        signalUnit.reset()
+        distanceUnit.reset()
+        speedUnit.reset()
+        scanIntervalSec.reset()
+        pauseInBackground.reset()
+        showHidden.reset()
+        historySize.reset()
+        defaultBand.reset()
+        countryCode.reset()
+        speedServer.reset()
+        speedDuration.reset()
+        customDownloadUrl.reset()
+        customUploadUrl.reset()
+        updateAutoCheck.reset()
+        updatePrereleases.reset()
+        updateNotify.reset()
+        updateSkipped.reset()
     }
 }

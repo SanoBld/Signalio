@@ -20,13 +20,17 @@ import kotlin.math.abs
 
 class ChannelAnalyzer {
     /** Lower score = more crowded. Score 0..10. */
-    fun rate(networks: List<WifiNetwork>, band: WifiBand): List<ChannelRating> {
-        val candidates = when (band) {
-            WifiBand.GHZ_2_4 -> Channels.channels24
-            WifiBand.GHZ_5 -> Channels.channels5
-            WifiBand.GHZ_6 -> Channels.channels6
-            WifiBand.UNKNOWN -> emptyList()
-        }
+    fun rate(
+        networks: List<WifiNetwork>,
+        band: WifiBand,
+    ): List<ChannelRating> {
+        val candidates =
+            when (band) {
+                WifiBand.GHZ_2_4 -> Channels.channels24
+                WifiBand.GHZ_5 -> Channels.channels5
+                WifiBand.GHZ_6 -> Channels.channels6
+                WifiBand.UNKNOWN -> emptyList()
+            }
         val inBand = networks.filter { it.band == band }
         val reach = if (band == WifiBand.GHZ_2_4) 4 else 0
         return candidates.map { ch ->
@@ -36,6 +40,8 @@ class ChannelAnalyzer {
         }
     }
 
-    fun best(networks: List<WifiNetwork>, band: WifiBand): ChannelRating? =
-        rate(networks, band).maxByOrNull { it.score }
+    fun best(
+        networks: List<WifiNetwork>,
+        band: WifiBand,
+    ): ChannelRating? = rate(networks, band).maxByOrNull { it.score }
 }

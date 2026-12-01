@@ -16,4 +16,7 @@ import androidx.compose.runtime.Composable
 
 /** Intercepts the system back gesture while [enabled] (Android); no-op on desktop. */
 @Composable
-expect fun PlatformBackHandler(enabled: Boolean, onBack: () -> Unit)
+expect fun PlatformBackHandler(
+    enabled: Boolean,
+    onBack: () -> Unit,
+)

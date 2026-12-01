@@ -12,9 +12,6 @@
  */
 package app.signalio.ui.components
 
-import androidx.compose.ui.graphics.PathEffect
-import androidx.compose.ui.unit.dp
-import app.signalio.ui.theme.LocalReduceMotion
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
@@ -31,6 +28,7 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
@@ -38,27 +36,34 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.signalio.core.model.WifiBand
 import app.signalio.core.model.WifiNetwork
 import app.signalio.core.util.Channels
+import app.signalio.ui.theme.LocalReduceMotion
 import app.signalio.ui.theme.forKey
 import app.signalio.ui.theme.rememberSeriesPalette
 import kotlin.math.abs
 
-private fun range(band: WifiBand): Pair<Float, Float> = when (band) {
-    WifiBand.GHZ_2_4 -> 2400f to 2490f
-    WifiBand.GHZ_5 -> 5150f to 5850f
-    WifiBand.GHZ_6 -> 5925f to 7125f
-    WifiBand.UNKNOWN -> 0f to 1f
-}
+private fun range(band: WifiBand): Pair<Float, Float> =
+    when (band) {
+        WifiBand.GHZ_2_4 -> 2400f to 2490f
+        WifiBand.GHZ_5 -> 5150f to 5850f
+        WifiBand.GHZ_6 -> 5925f to 7125f
+        WifiBand.UNKNOWN -> 0f to 1f
+    }
 
-private fun channelFreq(band: WifiBand, ch: Int): Float = when (band) {
-    WifiBand.GHZ_2_4 -> 2407f + ch * 5
-    WifiBand.GHZ_5 -> 5000f + ch * 5
-    WifiBand.GHZ_6 -> 5950f + ch * 5
-    WifiBand.UNKNOWN -> 0f
-}
+private fun channelFreq(
+    band: WifiBand,
+    ch: Int,
+): Float =
+    when (band) {
+        WifiBand.GHZ_2_4 -> 2407f + ch * 5
+        WifiBand.GHZ_5 -> 5000f + ch * 5
+        WifiBand.GHZ_6 -> 5950f + ch * 5
+        WifiBand.UNKNOWN -> 0f
+    }
 
 private const val LEFT = 44f
 private const val RIGHT = 12f
@@ -77,7 +82,9 @@ fun ChannelChart(
     val palette = rememberSeriesPalette()
     val reduce = LocalReduceMotion.current
     val grow = remember(band, reduce) { Animatable(if (reduce) 1f else 0f) }
-    LaunchedEffect(band, reduce) { if (!reduce) grow.animateTo(1f, spring(Spring.DampingRatioLowBouncy, Spring.StiffnessLow)) }
+    LaunchedEffect(band, reduce) {
+        if (!reduce) grow.animateTo(1f, spring(Spring.DampingRatioLowBouncy, Spring.StiffnessLow))
+    }
     val g = grow.value
     val axisStyle = TextStyle(fontSize = 10.sp, color = cs.onSurfaceVariant)
     Canvas(
@@ -93,20 +100,29 @@ fun ChannelChart(
         val (f0, f1) = range(band)
         val bottom = size.height - 32f
         val top = 16f
+
         fun x(f: Float) = LEFT + (f - f0) / (f1 - f0) * (size.width - LEFT - RIGHT)
+
         fun y(dbm: Int) = bottom - ((dbm.coerceIn(-100, -30) + 100) / 70f) * (bottom - top)
 
         drawRoundRect(cs.surfaceContainerLow, size = size, cornerRadius = CornerRadius(28.dp.toPx()))
         listOf(-90, -80, -70, -60, -50, -40, -30).forEach { d ->
-            drawLine(cs.outlineVariant.copy(alpha = 0.7f), Offset(LEFT, y(d)), Offset(size.width - RIGHT, y(d)), strokeWidth = 1f, pathEffect = PathEffect.dashPathEffect(floatArrayOf(10f, 10f)))
+            drawLine(
+                cs.outlineVariant.copy(alpha = 0.7f),
+                Offset(LEFT, y(d)),
+                Offset(size.width - RIGHT, y(d)),
+                strokeWidth = 1f,
+                pathEffect = PathEffect.dashPathEffect(floatArrayOf(10f, 10f)),
+            )
             drawText(measurer, "$d", Offset(10f, y(d) - 13f), axisStyle)
         }
-        val chans = when (band) {
-            WifiBand.GHZ_2_4 -> Channels.channels24
-            WifiBand.GHZ_5 -> Channels.channels5
-            WifiBand.GHZ_6 -> Channels.channels6
-            WifiBand.UNKNOWN -> emptyList()
-        }
+        val chans =
+            when (band) {
+                WifiBand.GHZ_2_4 -> Channels.channels24
+                WifiBand.GHZ_5 -> Channels.channels5
+                WifiBand.GHZ_6 -> Channels.channels6
+                WifiBand.UNKNOWN -> emptyList()
+            }
         val step = chans.size / 9 + 1
         chans.forEachIndexed { i, ch ->
             if (i % step == 0) {
@@ -134,21 +150,45 @@ fun ChannelChart(
             val x1 = x(fc + half)
             val peak = bottom - (bottom - y(n.rssi)) * g
             val ctrl = bottom - (bottom - peak) / 0.75f
-            val path = Path().apply {
-                moveTo(x0, bottom)
-                cubicTo(x0, ctrl, x1, ctrl, x1, bottom)
-            }
-            drawPath(path, Brush.verticalGradient(listOf(c.copy(alpha = 0.42f * a), c.copy(alpha = 0.02f)), startY = peak, endY = bottom))
-            drawPath(path, c.copy(alpha = a), style = Stroke(width = if (n.bssid == selected) 7f else 3.5f, cap = StrokeCap.Round))
+            val path =
+                Path().apply {
+                    moveTo(x0, bottom)
+                    cubicTo(x0, ctrl, x1, ctrl, x1, bottom)
+                }
+            drawPath(
+                path,
+                Brush.verticalGradient(
+                    listOf(c.copy(alpha = 0.42f * a), c.copy(alpha = 0.02f)),
+                    startY = peak,
+                    endY = bottom,
+                ),
+            )
+            drawPath(
+                path,
+                c.copy(alpha = a),
+                style =
+                    Stroke(
+                        width =
+                            if (n.bssid ==
+                                selected
+                            ) {
+                                7f
+                            } else {
+                                3.5f
+                            },
+                        cap = StrokeCap.Round,
+                    ),
+            )
         }
         // labels last, with collision avoidance
         ranked.filter { it.bssid in labelled }.forEach { n ->
             val c = palette.forKey(n.bssid)
             val peak = bottom - (bottom - y(n.rssi)) * g
-            val layout = measurer.measure(
-                n.ssid.ifBlank { "?" }.take(18),
-                TextStyle(fontSize = 11.sp, color = c, fontWeight = FontWeight.SemiBold),
-            )
+            val layout =
+                measurer.measure(
+                    n.ssid.ifBlank { "?" }.take(18),
+                    TextStyle(fontSize = 11.sp, color = c, fontWeight = FontWeight.SemiBold),
+                )
             val w = layout.size.width.toFloat()
             val h = layout.size.height.toFloat()
             val px = (x(n.frequencyMhz.toFloat()) - w / 2f).coerceIn(LEFT, maxOf(LEFT, size.width - RIGHT - w))

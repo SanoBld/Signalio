@@ -16,8 +16,16 @@ import androidx.compose.runtime.Composable
 
 /** Platform sharing: system share sheet / clipboard, and saving text content to a user-chosen file. */
 interface ShareActions {
-    fun shareText(title: String, text: String)
-    fun saveFile(fileName: String, mime: String, content: String)
+    fun shareText(
+        title: String,
+        text: String,
+    )
+
+    fun saveFile(
+        fileName: String,
+        mime: String,
+        content: String,
+    )
 
     /** Lets the user choose a text file; [onResult] receives its content (null if cancelled or unreadable). */
     fun pickFile(onResult: (String?) -> Unit)

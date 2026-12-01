@@ -23,15 +23,26 @@ const val RELEASES_API = "https://api.github.com/repos/$REPO_SLUG/releases?per_p
 /** What the running build can install, used to pick the right file of a release. */
 sealed interface UpdateTarget {
     /** [abis] in preference order (Build.SUPPORTED_ABIS). */
-    data class Android(val abis: List<String>) : UpdateTarget
+    data class Android(
+        val abis: List<String>,
+    ) : UpdateTarget
+
     data object Windows : UpdateTarget
+
     data object MacOs : UpdateTarget
-    data class Linux(val packageKind: LinuxPackage) : UpdateTarget
+
+    data class Linux(
+        val packageKind: LinuxPackage,
+    ) : UpdateTarget
 }
 
 enum class LinuxPackage { DEB, RPM, OTHER }
 
-data class ReleaseAsset(val name: String, val url: String, val sizeBytes: Long)
+data class ReleaseAsset(
+    val name: String,
+    val url: String,
+    val sizeBytes: Long,
+)
 
 data class ReleaseInfo(
     val version: String,
@@ -63,15 +74,24 @@ private class GhRelease(
     val assets: List<GhAsset> = emptyList(),
 )
 
-private val json = Json { ignoreUnknownKeys = true; isLenient = true }
+private val json =
+    Json {
+        ignoreUnknownKeys = true
+        isLenient = true
+    }
 
 /** Parses the GitHub "list releases" JSON. Drafts are dropped; invalid JSON throws. */
 fun parseReleases(body: String): List<ReleaseInfo> =
-    json.decodeFromString<List<GhRelease>>(body)
+    json
+        .decodeFromString<List<GhRelease>>(body)
         .filter { !it.draft && it.tag.isNotBlank() }
         .map { r ->
             ReleaseInfo(
-                version = r.tag.trim().removePrefix("v").removePrefix("V"),
+                version =
+                    r.tag
+                        .trim()
+                        .removePrefix("v")
+                        .removePrefix("V"),
                 tag = r.tag,
                 title = r.name?.takeIf { it.isNotBlank() } ?: r.tag,
                 notes = r.body.orEmpty().trim(),
@@ -83,16 +103,27 @@ fun parseReleases(body: String): List<ReleaseInfo> =
         }
 
 /** The newest release the user may install, or null if none is published. */
-fun newestRelease(all: List<ReleaseInfo>, includePrereleases: Boolean): ReleaseInfo? =
+fun newestRelease(
+    all: List<ReleaseInfo>,
+    includePrereleases: Boolean,
+): ReleaseInfo? =
     all.filter { includePrereleases || !it.prerelease }.maxWithOrNull { a, b -> compareVersions(a.version, b.version) }
 
 /**
  * Semantic-version comparison ("1.10.0" > "1.9.2", "1.2.0" > "1.2.0-beta.3").
  * Missing parts count as 0, non-numeric parts are ignored in the numeric core.
  */
-fun compareVersions(a: String, b: String): Int {
+fun compareVersions(
+    a: String,
+    b: String,
+): Int {
     fun split(v: String): Pair<List<Int>, String> {
-        val clean = v.trim().removePrefix("v").removePrefix("V").substringBefore('+')
+        val clean =
+            v
+                .trim()
+                .removePrefix("v")
+                .removePrefix("V")
+                .substringBefore('+')
         val core = clean.substringBefore('-')
         val pre = if ('-' in clean) clean.substringAfter('-') else ""
         return core.split('.').map { part -> part.takeWhile(Char::isDigit).toIntOrNull() ?: 0 } to pre
@@ -111,7 +142,10 @@ fun compareVersions(a: String, b: String): Int {
     }
 }
 
-private fun comparePre(a: String, b: String): Int {
+private fun comparePre(
+    a: String,
+    b: String,
+): Int {
     val xa = a.split('.')
     val xb = b.split('.')
     for (i in 0 until maxOf(xa.size, xb.size)) {
@@ -119,20 +153,25 @@ private fun comparePre(a: String, b: String): Int {
         val sb = xb.getOrNull(i) ?: return 1
         val na = sa.toIntOrNull()
         val nb = sb.toIntOrNull()
-        val d = when {
-            na != null && nb != null -> na.compareTo(nb)
-            na != null -> -1
-            nb != null -> 1
-            else -> sa.compareTo(sb)
-        }
+        val d =
+            when {
+                na != null && nb != null -> na.compareTo(nb)
+                na != null -> -1
+                nb != null -> 1
+                else -> sa.compareTo(sb)
+            }
         if (d != 0) return d
     }
     return 0
 }
 
 /** Picks the installer of [release] matching [target], or null (the release page is offered instead). */
-fun pickAsset(release: ReleaseInfo, target: UpdateTarget): ReleaseAsset? {
+fun pickAsset(
+    release: ReleaseInfo,
+    target: UpdateTarget,
+): ReleaseAsset? {
     val files = release.assets
+
     fun ext(vararg e: String) = files.filter { a -> e.any { a.name.endsWith(it, ignoreCase = true) } }
     return when (target) {
         is UpdateTarget.Android -> {
@@ -141,22 +180,24 @@ fun pickAsset(release: ReleaseInfo, target: UpdateTarget): ReleaseAsset? {
             apks.maxByOrNull { a ->
                 val n = a.name.lowercase()
                 val abiRank = target.abis.indexOfFirst { it.isNotBlank() && it.lowercase() in n }
-                var score = when {
-                    abiRank >= 0 -> 40 - abiRank
-                    "universal" in n -> 20
-                    else -> 10
-                }
+                var score =
+                    when {
+                        abiRank >= 0 -> 40 - abiRank
+                        "universal" in n -> 20
+                        else -> 10
+                    }
                 if ("unsigned" in n) score -= 30
                 score
             }
         }
         UpdateTarget.Windows -> ext(".exe").firstOrNull() ?: ext(".msi").firstOrNull()
         UpdateTarget.MacOs -> ext(".dmg").firstOrNull() ?: ext(".pkg").firstOrNull()
-        is UpdateTarget.Linux -> when (target.packageKind) {
-            LinuxPackage.DEB -> ext(".deb").firstOrNull()
-            LinuxPackage.RPM -> ext(".rpm").firstOrNull()
-            LinuxPackage.OTHER -> null
-        } ?: ext(".AppImage").firstOrNull() ?: ext(".deb").firstOrNull()
+        is UpdateTarget.Linux ->
+            when (target.packageKind) {
+                LinuxPackage.DEB -> ext(".deb").firstOrNull()
+                LinuxPackage.RPM -> ext(".rpm").firstOrNull()
+                LinuxPackage.OTHER -> null
+            } ?: ext(".AppImage").firstOrNull() ?: ext(".deb").firstOrNull()
     }
 }
 

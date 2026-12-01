@@ -26,7 +26,14 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 
-private data class Criteria(val band: WifiBand?, val favoritesOnly: Boolean, val query: String, val sort: NetworkSort, val security: String?, val minRssi: Int?)
+private data class Criteria(
+    val band: WifiBand?,
+    val favoritesOnly: Boolean,
+    val query: String,
+    val sort: NetworkSort,
+    val security: String?,
+    val minRssi: Int?,
+)
 
 /** Coarse security family of a network, used by the security filter. */
 fun securityFamily(n: WifiNetwork): String {
@@ -41,7 +48,11 @@ fun securityFamily(n: WifiNetwork): String {
     }
 }
 
-class NetworksState(private val repo: ScanRepository, scope: CoroutineScope, private val settings: AppSettings) {
+class NetworksState(
+    private val repo: ScanRepository,
+    scope: CoroutineScope,
+    private val settings: AppSettings,
+) {
     val bandFilter = MutableStateFlow<WifiBand?>(null)
     val favoritesOnly = MutableStateFlow(false)
     val query = MutableStateFlow("")
@@ -57,9 +68,19 @@ class NetworksState(private val repo: ScanRepository, scope: CoroutineScope, pri
     val connected: StateFlow<String?> =
         repo.latest.map { it.connectedBssid }.stateIn(scope, SharingStarted.WhileSubscribed(5_000), null)
 
-    private val criteria = combine(bandFilter, favoritesOnly, query, settings.networkSort.state, combine(security, minRssi) { a, b -> a to b }) { b, f, q, s, sm ->
-        Criteria(b, f, q.trim().lowercase(), s, sm.first, sm.second)
-    }
+    private val criteria =
+        combine(
+            bandFilter,
+            favoritesOnly,
+            query,
+            settings.networkSort.state,
+            combine(security, minRssi) { a, b ->
+                a to
+                    b
+            },
+        ) { b, f, q, s, sm ->
+            Criteria(b, f, q.trim().lowercase(), s, sm.first, sm.second)
+        }
 
     val networks: StateFlow<List<WifiNetwork>> =
         combine(repo.latest, criteria, settings.showHidden.state, settings.favorites.state) { snap, c, hidden, favs ->
@@ -71,28 +92,56 @@ class NetworksState(private val repo: ScanRepository, scope: CoroutineScope, pri
                         (c.query.isEmpty() || n.matches(c.query)) &&
                         (c.security == null || securityFamily(n) == c.security) &&
                         (c.minRssi == null || n.rssi >= c.minRssi)
-                }
-                .sortedWith(comparatorFor(c.sort))
+                }.sortedWith(comparatorFor(c.sort))
         }.stateIn(scope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     fun start() = repo.start()
+
     fun stop() = repo.stop()
-    fun setBand(band: WifiBand?) { bandFilter.value = band }
-    fun setFavoritesOnly(v: Boolean) { favoritesOnly.value = v }
-    fun setQuery(v: String) { query.value = v }
-    fun setSecurity(v: String?) { security.value = v }
-    fun setMinRssi(v: Int?) { minRssi.value = v }
-    fun setSort(v: NetworkSort) { settings.networkSort.value = v }
+
+    fun setBand(band: WifiBand?) {
+        bandFilter.value = band
+    }
+
+    fun setFavoritesOnly(v: Boolean) {
+        favoritesOnly.value = v
+    }
+
+    fun setQuery(v: String) {
+        query.value = v
+    }
+
+    fun setSecurity(v: String?) {
+        security.value = v
+    }
+
+    fun setMinRssi(v: Int?) {
+        minRssi.value = v
+    }
+
+    fun setSort(v: NetworkSort) {
+        settings.networkSort.value = v
+    }
 }
 
 private fun WifiNetwork.matches(q: String): Boolean =
-    ssid.lowercase().contains(q) || bssid.lowercase().contains(q) ||
-        vendor.lowercase().contains(q) || security.lowercase().contains(q) || "$channel" == q
+    ssid.lowercase().contains(q) ||
+        bssid.lowercase().contains(q) ||
+        vendor.lowercase().contains(q) ||
+        security.lowercase().contains(q) ||
+        "$channel" == q
 
-private fun comparatorFor(sort: NetworkSort): Comparator<WifiNetwork> = when (sort) {
-    NetworkSort.SIGNAL_DESC -> compareByDescending<WifiNetwork> { it.rssi }.thenBy { it.bssid }
-    NetworkSort.SIGNAL_ASC -> compareBy<WifiNetwork> { it.rssi }.thenBy { it.bssid }
-    NetworkSort.NAME -> compareBy<WifiNetwork> { it.ssid.isBlank() }.thenBy { it.ssid.lowercase() }.thenByDescending { it.rssi }.thenBy { it.bssid }
-    NetworkSort.CHANNEL -> compareBy<WifiNetwork> { it.band.ordinal }.thenBy { it.channel }.thenByDescending { it.rssi }.thenBy { it.bssid }
-    NetworkSort.BAND -> compareBy<WifiNetwork> { it.band.ordinal }.thenByDescending { it.rssi }.thenBy { it.bssid }
-}
+private fun comparatorFor(sort: NetworkSort): Comparator<WifiNetwork> =
+    when (sort) {
+        NetworkSort.SIGNAL_DESC -> compareByDescending<WifiNetwork> { it.rssi }.thenBy { it.bssid }
+        NetworkSort.SIGNAL_ASC -> compareBy<WifiNetwork> { it.rssi }.thenBy { it.bssid }
+        NetworkSort.NAME ->
+            compareBy<WifiNetwork> {
+                it.ssid.isBlank()
+            }.thenBy { it.ssid.lowercase() }.thenByDescending { it.rssi }.thenBy { it.bssid }
+        NetworkSort.CHANNEL ->
+            compareBy<WifiNetwork> {
+                it.band.ordinal
+            }.thenBy { it.channel }.thenByDescending { it.rssi }.thenBy { it.bssid }
+        NetworkSort.BAND -> compareBy<WifiNetwork> { it.band.ordinal }.thenByDescending { it.rssi }.thenBy { it.bssid }
+    }

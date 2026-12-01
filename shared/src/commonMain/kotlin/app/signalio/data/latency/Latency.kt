@@ -18,7 +18,10 @@ import kotlin.math.roundToInt
 /** Platform probe: one round trip to a host, and the default gateway of the active network. */
 interface Pinger {
     /** Round-trip time in milliseconds, or null if the probe was lost / timed out. */
-    suspend fun ping(host: String, timeoutMs: Int): Float?
+    suspend fun ping(
+        host: String,
+        timeoutMs: Int,
+    ): Float?
 
     /** IPv4 address of the default gateway (the router), or null if unknown. */
     suspend fun defaultGateway(): String?

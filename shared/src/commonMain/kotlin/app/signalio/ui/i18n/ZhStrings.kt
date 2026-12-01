@@ -13,6 +13,9 @@
 package app.signalio.ui.i18n
 
 import app.signalio.core.util.Country
+import app.signalio.data.device.AdapterType
+import app.signalio.data.device.DeviceField
+import app.signalio.data.device.DeviceSectionKind
 import app.signalio.data.prefs.AppLanguage
 import app.signalio.data.prefs.DistanceUnit
 import app.signalio.data.prefs.FontOption
@@ -20,9 +23,6 @@ import app.signalio.data.prefs.SignalUnit
 import app.signalio.data.prefs.SpeedUnit
 import app.signalio.data.prefs.ThemeMode
 import app.signalio.data.prefs.ThemePaletteStyle
-import app.signalio.data.device.AdapterType
-import app.signalio.data.device.DeviceField
-import app.signalio.data.device.DeviceSectionKind
 import app.signalio.domain.analysis.Insight
 import app.signalio.domain.analysis.InsightKind
 import app.signalio.ui.navigation.Tab
@@ -361,159 +361,227 @@ object ZhStrings : Strings by EnStrings {
     override val wifiStandard = "Wi-Fi 标准"
     override val wps = "WPS"
     override val yes = "是"
-    override fun strongest(ssid: String, signal: String) = "最强：$ssid ($signal)"
-    override fun txRx(tx: Int, rx: Int) = "发送 $tx / 接收 $rx Mb/s"
-    override fun selectedInfo(ssid: String, dbm: Int, ch: Int, width: Int) = "$ssid - $dbm dBm - 信道 $ch - $width MHz"
+
+    override fun strongest(
+        ssid: String,
+        signal: String,
+    ) = "最强：$ssid ($signal)"
+
+    override fun txRx(
+        tx: Int,
+        rx: Int,
+    ) = "发送 $tx / 接收 $rx Mb/s"
+
+    override fun selectedInfo(
+        ssid: String,
+        dbm: Int,
+        ch: Int,
+        width: Int,
+    ) = "$ssid - $dbm dBm - 信道 $ch - $width MHz"
+
     override fun channelN(ch: Int) = "信道 $ch"
+
     override fun apCount(n: Int) = "$n 个接入点"
+
     override fun hmReady(acc: Int) = "GPS 精度：+/- $acc 米。点击“记录”并走动，或点击添加测量点。"
+
     override fun uploadFailed(reason: String) = "上传失败：$reason"
+
     override fun samples(n: Int) = "$n 次测量"
+
     override fun seconds(n: Int) = "$n 秒"
+
     override fun importDoneBody(n: Int) = "已恢复 $n 个值。"
-    override fun bestChannel(ch: Int, aps: Int, score: Float) = "最佳信道：$ch（$aps 个接入点，评分 ${score.r1()}）"
+
+    override fun bestChannel(
+        ch: Int,
+        aps: Int,
+        score: Float,
+    ) = "最佳信道：$ch（$aps 个接入点，评分 ${score.r1()}）"
+
     override fun measurements(n: Int) = if (n <= 1) "次测量" else "次测量"
+
     override fun savedCount(n: Int) = if (n <= 1) "已保存 $n 个" else "已保存 $n 个"
-    override fun refreshValue(sec: Int) = when {
-        sec <= 0 -> "即时"
-        sec < 60 -> "$sec 秒"
-        sec % 60 == 0 -> "${sec / 60} 分钟"
-        else -> "${sec / 60} 分 ${sec % 60} 秒"
-    }
-    override fun dataSize(bytes: Long) = if (bytes >= 1_000_000_000L) "${(bytes / 1e8).toFloat().div(10f).r1().replace('.', '.')} GB" else "${(bytes / 1e6).toFloat().r1().replace('.', '.')} MB"
-    override fun insightTitle(i: Insight) = when (i.kind) {
-        InsightKind.OPEN -> "开放网络：${i.a}"
-        InsightKind.WEAK_SECURITY -> "安全性较弱：${i.a}"
-        InsightKind.WEAK_CONNECTION -> "连接较弱"
-        InsightKind.CROWDED -> "信道拥挤"
-        InsightKind.OVERLAP -> "信道重叠"
-        InsightKind.HIDDEN -> "隐藏网络"
-        InsightKind.MULTIBAND -> "多频段网络"
-    }
-    override fun insightDetail(i: Insight) = when (i.kind) {
-        InsightKind.OPEN -> "没有加密：其他人可能读取流量。"
-        InsightKind.WEAK_SECURITY -> "使用 ${i.b}。建议使用 WPA2 或 WPA3。"
-        InsightKind.WEAK_CONNECTION -> "你的信号为 ${i.n} dBm。请靠近路由器。"
-        InsightKind.CROWDED -> "另有 ${i.n} 个网络使用 ${i.a} 号信道。请查看“信道”标签页。"
-        InsightKind.OVERLAP -> "${i.a} 号信道与相邻信道重叠。1、6 和 11 号信道不会重叠。"
-        InsightKind.HIDDEN -> "${i.n} 个网络不广播名称。"
-        InsightKind.MULTIBAND -> "${i.n} 个网络在多个频段上可用。"
-    }
-    override fun tab(t: Tab) = when (t) {
-        Tab.Networks -> "网络"
-        Tab.Channels -> "信道"
-        Tab.Heatmap -> "地图"
-        Tab.Speed -> "速度"
-        Tab.Settings -> "设置"
-        else -> EnStrings.tab(t)
-    }
-    override fun deviceSection(k: DeviceSectionKind) = when (k) {
-        DeviceSectionKind.SYSTEM -> "系统"
-        DeviceSectionKind.PROCESSOR -> "处理器"
-        DeviceSectionKind.GRAPHICS -> "图形"
-        DeviceSectionKind.MEMORY -> "内存"
-        DeviceSectionKind.STORAGE -> "存储"
-        DeviceSectionKind.DISPLAY -> "显示屏"
-        DeviceSectionKind.BATTERY -> "电池"
-        DeviceSectionKind.NETWORK -> "Wi-Fi 功能"
-        else -> EnStrings.deviceSection(k)
-    }
-    override fun deviceField(f: DeviceField) = when (f) {
-        DeviceField.DEVICE -> "设备"
-        DeviceField.MANUFACTURER -> "制造商"
-        DeviceField.MODEL -> "型号"
-        DeviceField.OS -> "操作系统"
-        DeviceField.OS_VERSION -> "版本"
-        DeviceField.ARCHITECTURE -> "架构"
-        DeviceField.KERNEL -> "内核"
-        DeviceField.HOSTNAME -> "计算机名称"
-        DeviceField.SECURITY_PATCH -> "安全补丁"
-        DeviceField.BOARD -> "主板"
-        DeviceField.BIOS -> "BIOS / 固件"
-        DeviceField.CPU -> "处理器"
-        DeviceField.CORES -> "核心数"
-        DeviceField.THREADS -> "线程数"
-        DeviceField.MAX_FREQ -> "最高频率"
-        DeviceField.SOC -> "芯片"
-        DeviceField.GPU -> "显卡"
-        DeviceField.DRIVER -> "驱动程序"
-        DeviceField.RAM_TOTAL -> "内存总量"
-        DeviceField.RAM_FREE -> "可用内存"
-        DeviceField.RESOLUTION -> "分辨率"
-        DeviceField.REFRESH_RATE -> "刷新率"
-        DeviceField.DENSITY -> "像素密度"
-        DeviceField.BATTERY_LEVEL -> "电量"
-        DeviceField.BATTERY_STATE -> "状态"
-        DeviceField.BATTERY_TEMP -> "温度"
-        DeviceField.BATTERY_TECH -> "技术"
-        DeviceField.WIFI_STANDARDS -> "支持的标准"
-        DeviceField.WIFI_BANDS -> "支持的频段"
-        DeviceField.WIFI_CURRENT -> "当前连接"
-        DeviceField.WIFI_LINK -> "链路速率"
-        DeviceField.WIFI_FEATURES -> "Wi-Fi 功能"
-        DeviceField.CELLULAR -> "蜂窝网络 (4G/5G)"
-        else -> EnStrings.deviceField(f)
-    }
-    override fun adapterType(a: AdapterType) = when (a) {
-        AdapterType.ETHERNET -> "以太网"
-        AdapterType.WIFI -> "Wi-Fi"
-        AdapterType.CELLULAR -> "蜂窝网络"
-        AdapterType.BLUETOOTH -> "蓝牙"
-        AdapterType.OTHER -> "其他"
-        else -> EnStrings.adapterType(a)
-    }
-    override fun themeModeLabel(m: ThemeMode) = when (m) {
-        ThemeMode.SYSTEM -> "跟随系统"
-        ThemeMode.LIGHT -> "浅色"
-        ThemeMode.DARK -> "深色"
-        else -> EnStrings.themeModeLabel(m)
-    }
-    override fun paletteLabel(p: ThemePaletteStyle) = when (p) {
-        ThemePaletteStyle.TONAL_SPOT -> "色调点缀"
-        ThemePaletteStyle.VIBRANT -> "鲜艳"
-        ThemePaletteStyle.EXPRESSIVE -> "表现力"
-        ThemePaletteStyle.RAINBOW -> "彩虹"
-        ThemePaletteStyle.FRUIT_SALAD -> "水果沙拉"
-        ThemePaletteStyle.MONOCHROME -> "单色"
-        ThemePaletteStyle.NEUTRAL -> "中性"
-        ThemePaletteStyle.CONTENT -> "内容"
-        else -> EnStrings.paletteLabel(p)
-    }
-    override fun signalUnitLabel(u: SignalUnit) = when (u) {
-        SignalUnit.DBM -> "dBm"
-        SignalUnit.PERCENT -> "百分比"
-        else -> EnStrings.signalUnitLabel(u)
-    }
-    override fun distanceUnitLabel(u: DistanceUnit) = when (u) {
-        DistanceUnit.METERS -> "米"
-        DistanceUnit.FEET -> "英尺"
-        else -> EnStrings.distanceUnitLabel(u)
-    }
-    override fun speedUnitLabel(u: SpeedUnit) = when (u) {
-        SpeedUnit.MBPS -> "兆比特每秒 (Mb/s)"
-        SpeedUnit.MBYTES -> "兆字节每秒 (MB/s)"
-        else -> EnStrings.speedUnitLabel(u)
-    }
+
+    override fun refreshValue(sec: Int) =
+        when {
+            sec <= 0 -> "即时"
+            sec < 60 -> "$sec 秒"
+            sec % 60 == 0 -> "${sec / 60} 分钟"
+            else -> "${sec / 60} 分 ${sec % 60} 秒"
+        }
+
+    override fun dataSize(bytes: Long) =
+        if (bytes >=
+            1_000_000_000L
+        ) {
+            "${(bytes / 1e8).toFloat().div(10f).r1().replace('.', '.')} GB"
+        } else {
+            "${(bytes / 1e6).toFloat().r1().replace('.', '.')} MB"
+        }
+
+    override fun insightTitle(i: Insight) =
+        when (i.kind) {
+            InsightKind.OPEN -> "开放网络：${i.a}"
+            InsightKind.WEAK_SECURITY -> "安全性较弱：${i.a}"
+            InsightKind.WEAK_CONNECTION -> "连接较弱"
+            InsightKind.CROWDED -> "信道拥挤"
+            InsightKind.OVERLAP -> "信道重叠"
+            InsightKind.HIDDEN -> "隐藏网络"
+            InsightKind.MULTIBAND -> "多频段网络"
+        }
+
+    override fun insightDetail(i: Insight) =
+        when (i.kind) {
+            InsightKind.OPEN -> "没有加密：其他人可能读取流量。"
+            InsightKind.WEAK_SECURITY -> "使用 ${i.b}。建议使用 WPA2 或 WPA3。"
+            InsightKind.WEAK_CONNECTION -> "你的信号为 ${i.n} dBm。请靠近路由器。"
+            InsightKind.CROWDED -> "另有 ${i.n} 个网络使用 ${i.a} 号信道。请查看“信道”标签页。"
+            InsightKind.OVERLAP -> "${i.a} 号信道与相邻信道重叠。1、6 和 11 号信道不会重叠。"
+            InsightKind.HIDDEN -> "${i.n} 个网络不广播名称。"
+            InsightKind.MULTIBAND -> "${i.n} 个网络在多个频段上可用。"
+        }
+
+    override fun tab(t: Tab) =
+        when (t) {
+            Tab.Networks -> "网络"
+            Tab.Channels -> "信道"
+            Tab.Heatmap -> "地图"
+            Tab.Speed -> "速度"
+            Tab.Settings -> "设置"
+            else -> EnStrings.tab(t)
+        }
+
+    override fun deviceSection(k: DeviceSectionKind) =
+        when (k) {
+            DeviceSectionKind.SYSTEM -> "系统"
+            DeviceSectionKind.PROCESSOR -> "处理器"
+            DeviceSectionKind.GRAPHICS -> "图形"
+            DeviceSectionKind.MEMORY -> "内存"
+            DeviceSectionKind.STORAGE -> "存储"
+            DeviceSectionKind.DISPLAY -> "显示屏"
+            DeviceSectionKind.BATTERY -> "电池"
+            DeviceSectionKind.NETWORK -> "Wi-Fi 功能"
+            else -> EnStrings.deviceSection(k)
+        }
+
+    override fun deviceField(f: DeviceField) =
+        when (f) {
+            DeviceField.DEVICE -> "设备"
+            DeviceField.MANUFACTURER -> "制造商"
+            DeviceField.MODEL -> "型号"
+            DeviceField.OS -> "操作系统"
+            DeviceField.OS_VERSION -> "版本"
+            DeviceField.ARCHITECTURE -> "架构"
+            DeviceField.KERNEL -> "内核"
+            DeviceField.HOSTNAME -> "计算机名称"
+            DeviceField.SECURITY_PATCH -> "安全补丁"
+            DeviceField.BOARD -> "主板"
+            DeviceField.BIOS -> "BIOS / 固件"
+            DeviceField.CPU -> "处理器"
+            DeviceField.CORES -> "核心数"
+            DeviceField.THREADS -> "线程数"
+            DeviceField.MAX_FREQ -> "最高频率"
+            DeviceField.SOC -> "芯片"
+            DeviceField.GPU -> "显卡"
+            DeviceField.DRIVER -> "驱动程序"
+            DeviceField.RAM_TOTAL -> "内存总量"
+            DeviceField.RAM_FREE -> "可用内存"
+            DeviceField.RESOLUTION -> "分辨率"
+            DeviceField.REFRESH_RATE -> "刷新率"
+            DeviceField.DENSITY -> "像素密度"
+            DeviceField.BATTERY_LEVEL -> "电量"
+            DeviceField.BATTERY_STATE -> "状态"
+            DeviceField.BATTERY_TEMP -> "温度"
+            DeviceField.BATTERY_TECH -> "技术"
+            DeviceField.WIFI_STANDARDS -> "支持的标准"
+            DeviceField.WIFI_BANDS -> "支持的频段"
+            DeviceField.WIFI_CURRENT -> "当前连接"
+            DeviceField.WIFI_LINK -> "链路速率"
+            DeviceField.WIFI_FEATURES -> "Wi-Fi 功能"
+            DeviceField.CELLULAR -> "蜂窝网络 (4G/5G)"
+            else -> EnStrings.deviceField(f)
+        }
+
+    override fun adapterType(a: AdapterType) =
+        when (a) {
+            AdapterType.ETHERNET -> "以太网"
+            AdapterType.WIFI -> "Wi-Fi"
+            AdapterType.CELLULAR -> "蜂窝网络"
+            AdapterType.BLUETOOTH -> "蓝牙"
+            AdapterType.OTHER -> "其他"
+            else -> EnStrings.adapterType(a)
+        }
+
+    override fun themeModeLabel(m: ThemeMode) =
+        when (m) {
+            ThemeMode.SYSTEM -> "跟随系统"
+            ThemeMode.LIGHT -> "浅色"
+            ThemeMode.DARK -> "深色"
+            else -> EnStrings.themeModeLabel(m)
+        }
+
+    override fun paletteLabel(p: ThemePaletteStyle) =
+        when (p) {
+            ThemePaletteStyle.TONAL_SPOT -> "色调点缀"
+            ThemePaletteStyle.VIBRANT -> "鲜艳"
+            ThemePaletteStyle.EXPRESSIVE -> "表现力"
+            ThemePaletteStyle.RAINBOW -> "彩虹"
+            ThemePaletteStyle.FRUIT_SALAD -> "水果沙拉"
+            ThemePaletteStyle.MONOCHROME -> "单色"
+            ThemePaletteStyle.NEUTRAL -> "中性"
+            ThemePaletteStyle.CONTENT -> "内容"
+            else -> EnStrings.paletteLabel(p)
+        }
+
+    override fun signalUnitLabel(u: SignalUnit) =
+        when (u) {
+            SignalUnit.DBM -> "dBm"
+            SignalUnit.PERCENT -> "百分比"
+            else -> EnStrings.signalUnitLabel(u)
+        }
+
+    override fun distanceUnitLabel(u: DistanceUnit) =
+        when (u) {
+            DistanceUnit.METERS -> "米"
+            DistanceUnit.FEET -> "英尺"
+            else -> EnStrings.distanceUnitLabel(u)
+        }
+
+    override fun speedUnitLabel(u: SpeedUnit) =
+        when (u) {
+            SpeedUnit.MBPS -> "兆比特每秒 (Mb/s)"
+            SpeedUnit.MBYTES -> "兆字节每秒 (MB/s)"
+            else -> EnStrings.speedUnitLabel(u)
+        }
+
     override fun fontLabel(f: FontOption) = if (f == FontOption.SYSTEM) "系统字体" else f.label
-    override fun deviceValue(v: String) = when (v) {
-        "Charging" -> "充电中"
-        "Discharging" -> "使用电池"
-        "Full" -> "已充满"
-        "Not charging" -> "未在充电"
-        "Supported" -> "支持"
-        "Not supported" -> "不支持"
-        else -> v
-    }
-    override fun country(s: String) = when (s) {
-        "Global network" -> "全球网络"
-        "Germany" -> "德国"
-        "Sweden" -> "瑞典"
-        "Your own URL" -> "你自己的地址"
-        else -> s
-    }
+
+    override fun deviceValue(v: String) =
+        when (v) {
+            "Charging" -> "充电中"
+            "Discharging" -> "使用电池"
+            "Full" -> "已充满"
+            "Not charging" -> "未在充电"
+            "Supported" -> "支持"
+            "Not supported" -> "不支持"
+            else -> v
+        }
+
+    override fun country(s: String) =
+        when (s) {
+            "Global network" -> "全球网络"
+            "Germany" -> "德国"
+            "Sweden" -> "瑞典"
+            "Your own URL" -> "你自己的地址"
+            else -> s
+        }
+
     override fun countryName(c: Country) = localizedCountryName(c, "zh")
-    override fun languageLabel(l: AppLanguage) = when (l) {
-        AppLanguage.SYSTEM -> "跟随系统"
-        else -> l.nativeName()
-    }
+
+    override fun languageLabel(l: AppLanguage) =
+        when (l) {
+            AppLanguage.SYSTEM -> "跟随系统"
+            else -> l.nativeName()
+        }
 }

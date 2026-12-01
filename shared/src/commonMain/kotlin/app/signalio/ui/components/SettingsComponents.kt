@@ -12,7 +12,6 @@
  */
 package app.signalio.ui.components
 
-import app.signalio.ui.theme.defaultEffects
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -37,7 +36,9 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -47,9 +48,8 @@ import app.signalio.shared.res.Res
 import app.signalio.shared.res.ic_chevron_right
 import app.signalio.shared.res.ic_expand_less
 import app.signalio.shared.res.ic_expand_more
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
 import app.signalio.ui.i18n.LocalStrings
+import app.signalio.ui.theme.defaultEffects
 import org.jetbrains.compose.resources.DrawableResource
 
 class SettingRow(
@@ -70,7 +70,11 @@ fun ColorScheme.settingsRowContainer(pressed: Boolean): Color =
     if (pressed) surfaceContainerHighest else surfaceContainerHigh
 
 @Composable
-fun SettingsGroup(title: String, items: List<SettingRow>, modifier: Modifier = Modifier) {
+fun SettingsGroup(
+    title: String,
+    items: List<SettingRow>,
+    modifier: Modifier = Modifier,
+) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(3.dp)) {
         if (title.isNotBlank()) {
             Text(
@@ -85,22 +89,41 @@ fun SettingsGroup(title: String, items: List<SettingRow>, modifier: Modifier = M
 }
 
 @Composable
-private fun SettingsRowView(item: SettingRow, first: Boolean, last: Boolean) {
+private fun SettingsRowView(
+    item: SettingRow,
+    first: Boolean,
+    last: Boolean,
+) {
     val source = remember { MutableInteractionSource() }
     val pressed by source.collectIsPressedAsState()
     val shape = segmentedGroupShape(first, last, pressed)
-    val bg by animateColorAsState(MaterialTheme.colorScheme.settingsRowContainer(pressed), animationSpec = defaultEffects(), label = "rowBg")
+    val bg by animateColorAsState(
+        MaterialTheme.colorScheme.settingsRowContainer(pressed),
+        animationSpec = defaultEffects(),
+        label = "rowBg",
+    )
     val cs = MaterialTheme.colorScheme
     Column(
-        Modifier.fillMaxWidth().pressScale(source, 0.985f).clip(shape).background(bg)
+        Modifier
+            .fillMaxWidth()
+            .pressScale(source, 0.985f)
+            .clip(shape)
+            .background(bg)
             .then(if (item.onClick != null) Modifier.clickable(source, ripple(), onClick = item.onClick) else Modifier),
     ) {
         Row(
-            Modifier.fillMaxWidth().heightIn(min = if (item.dense) 56.dp else 72.dp).padding(horizontal = 16.dp, vertical = 12.dp),
+            Modifier
+                .fillMaxWidth()
+                .heightIn(
+                    min = if (item.dense) 56.dp else 72.dp,
+                ).padding(horizontal = 16.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             if (item.icon != null) {
-                Box(Modifier.size(44.dp).clip(ExpressiveShapes.cookie9).background(cs.secondaryContainer), contentAlignment = Alignment.Center) {
+                Box(
+                    Modifier.size(44.dp).clip(ExpressiveShapes.cookie9).background(cs.secondaryContainer),
+                    contentAlignment = Alignment.Center,
+                ) {
                     SIcon(item.icon, tint = cs.onSecondaryContainer, size = 22.dp)
                 }
                 Spacer(Modifier.width(16.dp))
@@ -108,7 +131,12 @@ private fun SettingsRowView(item: SettingRow, first: Boolean, last: Boolean) {
             Column(Modifier.weight(1f)) {
                 // The "i" button sits right after the title (not at the row end), so every value stays aligned on the right.
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(item.title, style = MaterialTheme.typography.titleMedium, color = cs.onSurface, modifier = Modifier.weight(1f, fill = false))
+                    Text(
+                        item.title,
+                        style = MaterialTheme.typography.titleMedium,
+                        color = cs.onSurface,
+                        modifier = Modifier.weight(1f, fill = false),
+                    )
                     if (item.info != null) {
                         Spacer(Modifier.width(2.dp))
                         InfoTip(title = item.title, body = item.info, buttonSize = 28.dp, iconSize = 18.dp)
@@ -121,8 +149,11 @@ private fun SettingsRowView(item: SettingRow, first: Boolean, last: Boolean) {
             if (item.value != null) {
                 Spacer(Modifier.width(12.dp))
                 Text(
-                    item.value, style = MaterialTheme.typography.labelLarge, color = cs.primary,
-                    maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                    item.value,
+                    style = MaterialTheme.typography.labelLarge,
+                    color = cs.primary,
+                    maxLines = 2,
+                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                     modifier = Modifier.widthIn(min = 56.dp, max = 200.dp),
                     textAlign = androidx.compose.ui.text.style.TextAlign.End,
                 )
@@ -158,8 +189,13 @@ fun <T> ChoiceDialog(
             Column {
                 options.forEach { o ->
                     Row(
-                        Modifier.fillMaxWidth().clip(MaterialTheme.shapes.medium)
-                            .clickable { onSelect(o); onDismiss() }.padding(vertical = 10.dp, horizontal = 4.dp),
+                        Modifier
+                            .fillMaxWidth()
+                            .clip(MaterialTheme.shapes.medium)
+                            .clickable {
+                                onSelect(o)
+                                onDismiss()
+                            }.padding(vertical = 10.dp, horizontal = 4.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         RadioButton(selected = o == selected, onClick = null)
@@ -175,12 +211,22 @@ fun <T> ChoiceDialog(
 
 /** Settings-style group whose header toggles (arrow) between expanded and collapsed. */
 @Composable
-fun CollapsibleGroup(title: String, items: List<SettingRow>, modifier: Modifier = Modifier, startExpanded: Boolean = true) {
+fun CollapsibleGroup(
+    title: String,
+    items: List<SettingRow>,
+    modifier: Modifier = Modifier,
+    startExpanded: Boolean = true,
+) {
     var open by remember { mutableStateOf(startExpanded) }
     val cs = MaterialTheme.colorScheme
     Column(modifier, verticalArrangement = Arrangement.spacedBy(3.dp)) {
         Row(
-            Modifier.fillMaxWidth().clip(MaterialTheme.shapes.large).clickable { open = !open }.padding(start = 16.dp, end = 8.dp, top = 6.dp, bottom = 6.dp),
+            Modifier
+                .fillMaxWidth()
+                .clip(MaterialTheme.shapes.large)
+                .clickable {
+                    open = !open
+                }.padding(start = 16.dp, end = 8.dp, top = 6.dp, bottom = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(title, style = MaterialTheme.typography.labelLarge, color = cs.primary, modifier = Modifier.weight(1f))
@@ -188,8 +234,24 @@ fun CollapsibleGroup(title: String, items: List<SettingRow>, modifier: Modifier 
         }
         androidx.compose.animation.AnimatedVisibility(
             visible = open,
-            enter = androidx.compose.animation.expandVertically(androidx.compose.animation.core.tween(260)) + androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(200)),
-            exit = androidx.compose.animation.shrinkVertically(androidx.compose.animation.core.tween(220)) + androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(140)),
+            enter =
+                androidx.compose.animation.expandVertically(
+                    androidx.compose.animation.core
+                        .tween(260),
+                ) +
+                    androidx.compose.animation.fadeIn(
+                        androidx.compose.animation.core
+                            .tween(200),
+                    ),
+            exit =
+                androidx.compose.animation.shrinkVertically(
+                    androidx.compose.animation.core
+                        .tween(220),
+                ) +
+                    androidx.compose.animation.fadeOut(
+                        androidx.compose.animation.core
+                            .tween(140),
+                    ),
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
                 items.forEachIndexed { i, item -> SettingsRowView(item, i == 0, i == items.lastIndex) }

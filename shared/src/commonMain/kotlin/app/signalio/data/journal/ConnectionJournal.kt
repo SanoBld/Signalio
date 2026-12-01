@@ -36,7 +36,9 @@ data class JournalEvent(
  * Turns successive scans into connection events: connections, disconnections, roaming between access
  * points, channel changes and the signal crossing a threshold. Pure: easy to test.
  */
-class JournalDetector(private val threshold: () -> Int) {
+class JournalDetector(
+    private val threshold: () -> Int,
+) {
     private var lastSsid: String? = null
     private var lastBssid: String? = null
     private var lastChannel: Int? = null
@@ -47,22 +49,50 @@ class JournalDetector(private val threshold: () -> Int) {
         val at = s.timestampMs
         val out = ArrayList<JournalEvent>(2)
         if (c == null) {
-            if (lastSsid != null || lastBssid != null) out += JournalEvent(at, JournalKind.DISCONNECTED, lastSsid.orEmpty(), lastBssid.orEmpty())
-            lastSsid = null; lastBssid = null; lastChannel = null; low = false
+            if (lastSsid != null ||
+                lastBssid != null
+            ) {
+                out +=
+                    JournalEvent(at, JournalKind.DISCONNECTED, lastSsid.orEmpty(), lastBssid.orEmpty())
+            }
+            lastSsid = null
+            lastBssid = null
+            lastChannel = null
+            low = false
             return out
         }
         val bssid = c.bssid.lowercase()
         val channel = c.channel
         when {
-            lastBssid == null && lastSsid == null -> out += JournalEvent(at, JournalKind.CONNECTED, c.ssid, c.bssid, rssi = c.rssi, channel = channel)
+            lastBssid == null && lastSsid == null ->
+                out +=
+                    JournalEvent(at, JournalKind.CONNECTED, c.ssid, c.bssid, rssi = c.rssi, channel = channel)
             c.ssid != lastSsid -> {
                 out += JournalEvent(at, JournalKind.DISCONNECTED, lastSsid.orEmpty(), lastBssid.orEmpty())
                 out += JournalEvent(at, JournalKind.CONNECTED, c.ssid, c.bssid, rssi = c.rssi, channel = channel)
             }
             bssid.isNotBlank() && bssid != lastBssid ->
-                out += JournalEvent(at, JournalKind.ROAMED, c.ssid, c.bssid, from = lastBssid.orEmpty(), rssi = c.rssi, channel = channel)
+                out +=
+                    JournalEvent(
+                        at,
+                        JournalKind.ROAMED,
+                        c.ssid,
+                        c.bssid,
+                        from = lastBssid.orEmpty(),
+                        rssi = c.rssi,
+                        channel = channel,
+                    )
             channel != null && lastChannel != null && channel != lastChannel ->
-                out += JournalEvent(at, JournalKind.CHANNEL_CHANGED, c.ssid, c.bssid, from = lastChannel.toString(), rssi = c.rssi, channel = channel)
+                out +=
+                    JournalEvent(
+                        at,
+                        JournalKind.CHANNEL_CHANGED,
+                        c.ssid,
+                        c.bssid,
+                        from = lastChannel.toString(),
+                        rssi = c.rssi,
+                        channel = channel,
+                    )
         }
         // Hysteresis of 3 dB so a signal hovering around the threshold does not flood the journal.
         val rssi = c.rssi
@@ -84,7 +114,11 @@ class JournalDetector(private val threshold: () -> Int) {
 }
 
 /** Keeps the latest [MAX] connection events for this session (newest first). */
-class ConnectionJournal(repo: ScanRepository, scope: CoroutineScope, threshold: () -> Int) {
+class ConnectionJournal(
+    repo: ScanRepository,
+    scope: CoroutineScope,
+    threshold: () -> Int,
+) {
     private val detector = JournalDetector(threshold)
     private val _events = MutableStateFlow<List<JournalEvent>>(emptyList())
     val events: StateFlow<List<JournalEvent>> = _events
@@ -99,17 +133,27 @@ class ConnectionJournal(repo: ScanRepository, scope: CoroutineScope, threshold: 
         }
     }
 
-    fun clear() { _events.value = emptyList() }
+    fun clear() {
+        _events.value = emptyList()
+    }
 
     private companion object {
         const val MAX = 500
     }
 }
 
-fun journalCsv(events: List<JournalEvent>, iso: (Long) -> String): String = buildString {
-    appendLine("time_utc,event,ssid,bssid,from,rssi_dbm,channel")
-    events.forEach { e ->
-        val ssid = "\"" + e.ssid.replace("\"", "\"\"") + "\""
-        appendLine("${iso(e.atMs)},${e.kind.name.lowercase()},$ssid,${e.bssid},${e.from},${e.rssi ?: ""},${e.channel ?: ""}")
+fun journalCsv(
+    events: List<JournalEvent>,
+    iso: (Long) -> String,
+): String =
+    buildString {
+        appendLine("time_utc,event,ssid,bssid,from,rssi_dbm,channel")
+        events.forEach { e ->
+            val ssid = "\"" + e.ssid.replace("\"", "\"\"") + "\""
+            appendLine(
+                "${iso(
+                    e.atMs,
+                )},${e.kind.name.lowercase()},$ssid,${e.bssid},${e.from},${e.rssi ?: ""},${e.channel ?: ""}",
+            )
+        }
     }
-}

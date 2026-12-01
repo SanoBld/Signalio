@@ -15,16 +15,24 @@ package app.signalio.data.location
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
 
-data class GeoFix(val latitude: Double, val longitude: Double, val accuracyM: Float)
+data class GeoFix(
+    val latitude: Double,
+    val longitude: Double,
+    val accuracyM: Float,
+)
 
 interface LocationProvider {
     val isSupported: Boolean
+
     fun isAvailable(): Boolean
+
     fun locations(): Flow<GeoFix>
 }
 
 class NoLocationProvider : LocationProvider {
     override val isSupported = false
+
     override fun isAvailable() = false
+
     override fun locations(): Flow<GeoFix> = emptyFlow()
 }

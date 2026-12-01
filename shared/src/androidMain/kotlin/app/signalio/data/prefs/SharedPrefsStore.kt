@@ -14,10 +14,19 @@ package app.signalio.data.prefs
 
 import android.content.Context
 
-class SharedPrefsStore(context: Context) : KeyValueStore {
+class SharedPrefsStore(
+    context: Context,
+) : KeyValueStore {
     private val sp = context.applicationContext.getSharedPreferences("signalio", Context.MODE_PRIVATE)
+
     override fun get(key: String): String? = sp.getString(key, null)
-    override fun put(key: String, value: String) = sp.edit().putString(key, value).apply()
+
+    override fun put(
+        key: String,
+        value: String,
+    ) = sp.edit().putString(key, value).apply()
+
     override fun clear() = sp.edit().clear().apply()
+
     override fun all(): Map<String, String> = sp.all.mapNotNull { (k, v) -> (v as? String)?.let { k to it } }.toMap()
 }

@@ -15,35 +15,38 @@ package app.signalio.ui.i18n
 import app.signalio.data.prefs.AppLanguage
 
 /** Language name written in that language, so it stays readable whatever the current UI language is. */
-fun AppLanguage.nativeName(): String = when (this) {
-    AppLanguage.SYSTEM -> ""
-    AppLanguage.ENGLISH -> "English"
-    AppLanguage.FRENCH -> "Français"
-    AppLanguage.SPANISH -> "Español"
-    AppLanguage.PORTUGUESE -> "Português"
-    AppLanguage.CHINESE -> "中文"
-    AppLanguage.HINDI -> "हिन्दी"
-    AppLanguage.ARABIC -> "العربية"
-}
+fun AppLanguage.nativeName(): String =
+    when (this) {
+        AppLanguage.SYSTEM -> ""
+        AppLanguage.ENGLISH -> "English"
+        AppLanguage.FRENCH -> "Français"
+        AppLanguage.SPANISH -> "Español"
+        AppLanguage.PORTUGUESE -> "Português"
+        AppLanguage.CHINESE -> "中文"
+        AppLanguage.HINDI -> "हिन्दी"
+        AppLanguage.ARABIC -> "العربية"
+    }
 
-private fun stringsForCode(code: String): Strings = when (code) {
-    "fr" -> FrStrings
-    "es" -> EsStrings
-    "pt" -> PtStrings
-    "zh" -> ZhStrings
-    "hi" -> HiStrings
-    "ar" -> ArStrings
-    else -> EnStrings
-}
+private fun stringsForCode(code: String): Strings =
+    when (code) {
+        "fr" -> FrStrings
+        "es" -> EsStrings
+        "pt" -> PtStrings
+        "zh" -> ZhStrings
+        "hi" -> HiStrings
+        "ar" -> ArStrings
+        else -> EnStrings
+    }
 
 /** Picks the string table for the chosen language, falling back to the system language, then English. */
-fun resolveStrings(lang: AppLanguage): Strings = when (lang) {
-    AppLanguage.SYSTEM -> stringsForCode(systemLanguageCode())
-    AppLanguage.ENGLISH -> EnStrings
-    AppLanguage.FRENCH -> FrStrings
-    AppLanguage.SPANISH -> EsStrings
-    AppLanguage.PORTUGUESE -> PtStrings
-    AppLanguage.CHINESE -> ZhStrings
-    AppLanguage.HINDI -> HiStrings
-    AppLanguage.ARABIC -> ArStrings
-}
+fun resolveStrings(lang: AppLanguage): Strings =
+    when (lang) {
+        AppLanguage.SYSTEM -> stringsForCode(systemLanguageCode())
+        AppLanguage.ENGLISH -> EnStrings
+        AppLanguage.FRENCH -> FrStrings
+        AppLanguage.SPANISH -> EsStrings
+        AppLanguage.PORTUGUESE -> PtStrings
+        AppLanguage.CHINESE -> ZhStrings
+        AppLanguage.HINDI -> HiStrings
+        AppLanguage.ARABIC -> ArStrings
+    }

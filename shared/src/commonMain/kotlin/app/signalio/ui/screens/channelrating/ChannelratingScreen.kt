@@ -43,33 +43,65 @@ import org.koin.compose.koinInject
 private fun score1(v: Float): String = ((v * 10f).toInt() / 10.0).toString()
 
 @Composable
-fun ChannelratingScreen(band: WifiBand, modifier: Modifier = Modifier, repo: ScanRepository = koinInject(), analyzer: ChannelAnalyzer = koinInject()) {
+fun ChannelratingScreen(
+    band: WifiBand,
+    modifier: Modifier = Modifier,
+    repo: ScanRepository = koinInject(),
+    analyzer: ChannelAnalyzer = koinInject(),
+) {
     val snap by repo.latest.collectAsState()
     val t = LocalStrings.current
     val cs = MaterialTheme.colorScheme
     val ratings = analyzer.rate(snap.networks, band)
-    val sorted = ratings.sortedWith(compareByDescending<app.signalio.core.model.ChannelRating> { it.score }.thenBy { it.apCount })
+    val sorted =
+        ratings.sortedWith(
+            compareByDescending<app.signalio.core.model.ChannelRating> {
+                it.score
+            }.thenBy { it.apCount },
+        )
     val best = sorted.firstOrNull()
     val alt = sorted.getOrNull(1)
     Column(
-        modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp).padding(bottom = 24.dp),
+        modifier
+            .fillMaxSize()
+            .verticalScroll(
+                rememberScrollState(),
+            ).padding(horizontal = 16.dp)
+            .padding(bottom = 24.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         if (best != null) {
             ExpressiveCard(
                 Modifier.fillMaxWidth(),
                 restingCorner = 32.dp,
-                colors = CardDefaults.cardColors(containerColor = cs.primaryContainer, contentColor = cs.onPrimaryContainer),
+                colors =
+                    CardDefaults.cardColors(
+                        containerColor = cs.primaryContainer,
+                        contentColor = cs.onPrimaryContainer,
+                    ),
             ) {
                 Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Pill(t.recommended, container = cs.primary, content = cs.onPrimary)
                     Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         Text("${best.channel}", style = MaterialTheme.typography.displayMedium)
-                        Text(t.channelN(best.channel), style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(bottom = 8.dp))
+                        Text(
+                            t.channelN(best.channel),
+                            style = MaterialTheme.typography.titleMedium,
+                            modifier = Modifier.padding(bottom = 8.dp),
+                        )
                     }
-                    Text(t.bestChannel(best.channel, best.apCount, best.score), style = MaterialTheme.typography.bodyMedium)
-                    if (alt != null) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Pill("${t.bestAlternative}: ${t.channelN(alt.channel)}", container = cs.onPrimaryContainer.copy(alpha = 0.12f), content = cs.onPrimaryContainer)
+                    Text(
+                        t.bestChannel(best.channel, best.apCount, best.score),
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                    if (alt != null) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Pill(
+                                "${t.bestAlternative}: ${t.channelN(alt.channel)}",
+                                container = cs.onPrimaryContainer.copy(alpha = 0.12f),
+                                content = cs.onPrimaryContainer,
+                            )
+                        }
                     }
                 }
             }
@@ -81,7 +113,12 @@ fun ChannelratingScreen(band: WifiBand, modifier: Modifier = Modifier, repo: Sca
                     title = t.channelN(r.channel),
                     description = t.apCount(r.apCount),
                     value = score1(r.score),
-                    bottom = { ProgressBar(progress = { (r.score / 10f).coerceIn(0f, 1f) }, modifier = Modifier.fillMaxWidth()) },
+                    bottom = {
+                        ProgressBar(
+                            progress = { (r.score / 10f).coerceIn(0f, 1f) },
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                    },
                 )
             },
         )

@@ -12,21 +12,26 @@
  */
 package app.signalio.ui.components
 
-import app.signalio.ui.theme.fastSpatial
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import app.signalio.ui.theme.fastSpatial
 
 /** Connected list shape: large outer corners, small inner corners, relaxes when pressed (Metrolist style). */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-fun segmentedGroupShape(isFirst: Boolean, isLast: Boolean, pressed: Boolean, outer: Dp = 20.dp, inner: Dp = 5.dp): Shape {
+fun segmentedGroupShape(
+    isFirst: Boolean,
+    isLast: Boolean,
+    pressed: Boolean,
+    outer: Dp = 20.dp,
+    inner: Dp = 5.dp,
+): Shape {
     val spec = fastSpatial<Dp>()
     val top by animateDpAsState(if (isFirst || pressed) outer else inner, spec, label = "segTop")
     val bottom by animateDpAsState(if (isLast || pressed) outer else inner, spec, label = "segBottom")

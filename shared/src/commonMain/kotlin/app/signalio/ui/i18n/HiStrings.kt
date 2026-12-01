@@ -13,6 +13,9 @@
 package app.signalio.ui.i18n
 
 import app.signalio.core.util.Country
+import app.signalio.data.device.AdapterType
+import app.signalio.data.device.DeviceField
+import app.signalio.data.device.DeviceSectionKind
 import app.signalio.data.prefs.AppLanguage
 import app.signalio.data.prefs.DistanceUnit
 import app.signalio.data.prefs.FontOption
@@ -20,9 +23,6 @@ import app.signalio.data.prefs.SignalUnit
 import app.signalio.data.prefs.SpeedUnit
 import app.signalio.data.prefs.ThemeMode
 import app.signalio.data.prefs.ThemePaletteStyle
-import app.signalio.data.device.AdapterType
-import app.signalio.data.device.DeviceField
-import app.signalio.data.device.DeviceSectionKind
 import app.signalio.domain.analysis.Insight
 import app.signalio.domain.analysis.InsightKind
 import app.signalio.ui.navigation.Tab
@@ -361,159 +361,227 @@ object HiStrings : Strings by EnStrings {
     override val wifiStandard = "Wi-Fi मानक"
     override val wps = "WPS"
     override val yes = "हाँ"
-    override fun strongest(ssid: String, signal: String) = "सबसे मज़बूत: $ssid ($signal)"
-    override fun txRx(tx: Int, rx: Int) = "भेजना $tx / पाना $rx Mb/s"
-    override fun selectedInfo(ssid: String, dbm: Int, ch: Int, width: Int) = "$ssid - $dbm dBm - चैनल $ch - $width MHz"
+
+    override fun strongest(
+        ssid: String,
+        signal: String,
+    ) = "सबसे मज़बूत: $ssid ($signal)"
+
+    override fun txRx(
+        tx: Int,
+        rx: Int,
+    ) = "भेजना $tx / पाना $rx Mb/s"
+
+    override fun selectedInfo(
+        ssid: String,
+        dbm: Int,
+        ch: Int,
+        width: Int,
+    ) = "$ssid - $dbm dBm - चैनल $ch - $width MHz"
+
     override fun channelN(ch: Int) = "चैनल $ch"
+
     override fun apCount(n: Int) = "$n AP"
+
     override fun hmReady(acc: Int) = "GPS सटीकता: +/- $acc मी। रिकॉर्ड दबाएँ और चलें, या बिंदु जोड़ने के लिए टैप करें।"
+
     override fun uploadFailed(reason: String) = "अपलोड विफल: $reason"
+
     override fun samples(n: Int) = "$n माप"
+
     override fun seconds(n: Int) = "$n सेकंड"
+
     override fun importDoneBody(n: Int) = "$n मान बहाल किए गए।"
-    override fun bestChannel(ch: Int, aps: Int, score: Float) = "सबसे अच्छा चैनल: $ch ($aps AP, स्कोर ${score.r1()})"
+
+    override fun bestChannel(
+        ch: Int,
+        aps: Int,
+        score: Float,
+    ) = "सबसे अच्छा चैनल: $ch ($aps AP, स्कोर ${score.r1()})"
+
     override fun measurements(n: Int) = if (n <= 1) "$n माप" else "$n माप"
+
     override fun savedCount(n: Int) = if (n <= 1) "$n सहेजे गए" else "$n सहेजे गए"
-    override fun refreshValue(sec: Int) = when {
-        sec <= 0 -> "तुरंत"
-        sec < 60 -> "$sec सेकंड"
-        sec % 60 == 0 -> "${sec / 60} मिनट"
-        else -> "${sec / 60} मिनट ${sec % 60} सेकंड"
-    }
-    override fun dataSize(bytes: Long) = if (bytes >= 1_000_000_000L) "${(bytes / 1e8).toFloat().div(10f).r1().replace('.', '.')} GB" else "${(bytes / 1e6).toFloat().r1().replace('.', '.')} MB"
-    override fun insightTitle(i: Insight) = when (i.kind) {
-        InsightKind.OPEN -> "खुला नेटवर्क: ${i.a}"
-        InsightKind.WEAK_SECURITY -> "कमज़ोर सुरक्षा: ${i.a}"
-        InsightKind.WEAK_CONNECTION -> "कमज़ोर कनेक्शन"
-        InsightKind.CROWDED -> "भीड़भाड़ वाला चैनल"
-        InsightKind.OVERLAP -> "ओवरलैप करने वाला चैनल"
-        InsightKind.HIDDEN -> "छिपे नेटवर्क"
-        InsightKind.MULTIBAND -> "मल्टी-बैंड नेटवर्क"
-    }
-    override fun insightDetail(i: Insight) = when (i.kind) {
-        InsightKind.OPEN -> "कोई एन्क्रिप्शन नहीं: दूसरे लोग ट्रैफ़िक पढ़ सकते हैं।"
-        InsightKind.WEAK_SECURITY -> "${i.b} इस्तेमाल करता है। WPA2 या WPA3 की सलाह दी जाती है।"
-        InsightKind.WEAK_CONNECTION -> "आपका सिग्नल ${i.n} dBm है। राउटर के पास जाएँ।"
-        InsightKind.CROWDED -> "${i.n} और नेटवर्क चैनल ${i.a} का इस्तेमाल करते हैं। चैनल टैब आज़माएँ।"
-        InsightKind.OVERLAP -> "चैनल ${i.a} अपने पड़ोसी चैनलों से ओवरलैप करता है। चैनल 1, 6 और 11 ऐसा नहीं करते।"
-        InsightKind.HIDDEN -> "${i.n} नेटवर्क अपना नाम प्रसारित नहीं करते।"
-        InsightKind.MULTIBAND -> "${i.n} नेटवर्क कई बैंड पर उपलब्ध हैं।"
-    }
-    override fun tab(t: Tab) = when (t) {
-        Tab.Networks -> "नेटवर्क"
-        Tab.Channels -> "चैनल"
-        Tab.Heatmap -> "नक्शा"
-        Tab.Speed -> "गति"
-        Tab.Settings -> "सेटिंग"
-        else -> EnStrings.tab(t)
-    }
-    override fun deviceSection(k: DeviceSectionKind) = when (k) {
-        DeviceSectionKind.SYSTEM -> "सिस्टम"
-        DeviceSectionKind.PROCESSOR -> "प्रोसेसर"
-        DeviceSectionKind.GRAPHICS -> "ग्राफ़िक्स"
-        DeviceSectionKind.MEMORY -> "मेमोरी"
-        DeviceSectionKind.STORAGE -> "स्टोरेज"
-        DeviceSectionKind.DISPLAY -> "डिस्प्ले"
-        DeviceSectionKind.BATTERY -> "बैटरी"
-        DeviceSectionKind.NETWORK -> "Wi-Fi क्षमताएँ"
-        else -> EnStrings.deviceSection(k)
-    }
-    override fun deviceField(f: DeviceField) = when (f) {
-        DeviceField.DEVICE -> "डिवाइस"
-        DeviceField.MANUFACTURER -> "निर्माता"
-        DeviceField.MODEL -> "मॉडल"
-        DeviceField.OS -> "ऑपरेटिंग सिस्टम"
-        DeviceField.OS_VERSION -> "संस्करण"
-        DeviceField.ARCHITECTURE -> "आर्किटेक्चर"
-        DeviceField.KERNEL -> "कर्नल"
-        DeviceField.HOSTNAME -> "कंप्यूटर का नाम"
-        DeviceField.SECURITY_PATCH -> "सुरक्षा पैच"
-        DeviceField.BOARD -> "मदरबोर्ड"
-        DeviceField.BIOS -> "BIOS / फ़र्मवेयर"
-        DeviceField.CPU -> "प्रोसेसर"
-        DeviceField.CORES -> "कोर"
-        DeviceField.THREADS -> "थ्रेड"
-        DeviceField.MAX_FREQ -> "अधिकतम आवृत्ति"
-        DeviceField.SOC -> "चिप"
-        DeviceField.GPU -> "ग्राफ़िक्स कार्ड"
-        DeviceField.DRIVER -> "ड्राइवर"
-        DeviceField.RAM_TOTAL -> "कुल RAM"
-        DeviceField.RAM_FREE -> "उपलब्ध RAM"
-        DeviceField.RESOLUTION -> "रेज़ोल्यूशन"
-        DeviceField.REFRESH_RATE -> "रिफ़्रेश दर"
-        DeviceField.DENSITY -> "घनत्व"
-        DeviceField.BATTERY_LEVEL -> "स्तर"
-        DeviceField.BATTERY_STATE -> "स्थिति"
-        DeviceField.BATTERY_TEMP -> "तापमान"
-        DeviceField.BATTERY_TECH -> "तकनीक"
-        DeviceField.WIFI_STANDARDS -> "समर्थित मानक"
-        DeviceField.WIFI_BANDS -> "समर्थित बैंड"
-        DeviceField.WIFI_CURRENT -> "मौजूदा कनेक्शन"
-        DeviceField.WIFI_LINK -> "लिंक गति"
-        DeviceField.WIFI_FEATURES -> "Wi-Fi सुविधाएँ"
-        DeviceField.CELLULAR -> "सेल्युलर (4G/5G)"
-        else -> EnStrings.deviceField(f)
-    }
-    override fun adapterType(a: AdapterType) = when (a) {
-        AdapterType.ETHERNET -> "ईथरनेट"
-        AdapterType.WIFI -> "Wi-Fi"
-        AdapterType.CELLULAR -> "सेल्युलर"
-        AdapterType.BLUETOOTH -> "ब्लूटूथ"
-        AdapterType.OTHER -> "अन्य"
-        else -> EnStrings.adapterType(a)
-    }
-    override fun themeModeLabel(m: ThemeMode) = when (m) {
-        ThemeMode.SYSTEM -> "सिस्टम के अनुसार"
-        ThemeMode.LIGHT -> "हल्की"
-        ThemeMode.DARK -> "गहरी"
-        else -> EnStrings.themeModeLabel(m)
-    }
-    override fun paletteLabel(p: ThemePaletteStyle) = when (p) {
-        ThemePaletteStyle.TONAL_SPOT -> "टोनल स्पॉट"
-        ThemePaletteStyle.VIBRANT -> "जीवंत"
-        ThemePaletteStyle.EXPRESSIVE -> "अभिव्यंजक"
-        ThemePaletteStyle.RAINBOW -> "इंद्रधनुष"
-        ThemePaletteStyle.FRUIT_SALAD -> "फ्रूट सलाद"
-        ThemePaletteStyle.MONOCHROME -> "एकवर्णी"
-        ThemePaletteStyle.NEUTRAL -> "तटस्थ"
-        ThemePaletteStyle.CONTENT -> "सामग्री"
-        else -> EnStrings.paletteLabel(p)
-    }
-    override fun signalUnitLabel(u: SignalUnit) = when (u) {
-        SignalUnit.DBM -> "dBm"
-        SignalUnit.PERCENT -> "प्रतिशत"
-        else -> EnStrings.signalUnitLabel(u)
-    }
-    override fun distanceUnitLabel(u: DistanceUnit) = when (u) {
-        DistanceUnit.METERS -> "मीटर"
-        DistanceUnit.FEET -> "फ़ीट"
-        else -> EnStrings.distanceUnitLabel(u)
-    }
-    override fun speedUnitLabel(u: SpeedUnit) = when (u) {
-        SpeedUnit.MBPS -> "मेगाबिट प्रति सेकंड (Mb/s)"
-        SpeedUnit.MBYTES -> "मेगाबाइट प्रति सेकंड (MB/s)"
-        else -> EnStrings.speedUnitLabel(u)
-    }
+
+    override fun refreshValue(sec: Int) =
+        when {
+            sec <= 0 -> "तुरंत"
+            sec < 60 -> "$sec सेकंड"
+            sec % 60 == 0 -> "${sec / 60} मिनट"
+            else -> "${sec / 60} मिनट ${sec % 60} सेकंड"
+        }
+
+    override fun dataSize(bytes: Long) =
+        if (bytes >=
+            1_000_000_000L
+        ) {
+            "${(bytes / 1e8).toFloat().div(10f).r1().replace('.', '.')} GB"
+        } else {
+            "${(bytes / 1e6).toFloat().r1().replace('.', '.')} MB"
+        }
+
+    override fun insightTitle(i: Insight) =
+        when (i.kind) {
+            InsightKind.OPEN -> "खुला नेटवर्क: ${i.a}"
+            InsightKind.WEAK_SECURITY -> "कमज़ोर सुरक्षा: ${i.a}"
+            InsightKind.WEAK_CONNECTION -> "कमज़ोर कनेक्शन"
+            InsightKind.CROWDED -> "भीड़भाड़ वाला चैनल"
+            InsightKind.OVERLAP -> "ओवरलैप करने वाला चैनल"
+            InsightKind.HIDDEN -> "छिपे नेटवर्क"
+            InsightKind.MULTIBAND -> "मल्टी-बैंड नेटवर्क"
+        }
+
+    override fun insightDetail(i: Insight) =
+        when (i.kind) {
+            InsightKind.OPEN -> "कोई एन्क्रिप्शन नहीं: दूसरे लोग ट्रैफ़िक पढ़ सकते हैं।"
+            InsightKind.WEAK_SECURITY -> "${i.b} इस्तेमाल करता है। WPA2 या WPA3 की सलाह दी जाती है।"
+            InsightKind.WEAK_CONNECTION -> "आपका सिग्नल ${i.n} dBm है। राउटर के पास जाएँ।"
+            InsightKind.CROWDED -> "${i.n} और नेटवर्क चैनल ${i.a} का इस्तेमाल करते हैं। चैनल टैब आज़माएँ।"
+            InsightKind.OVERLAP -> "चैनल ${i.a} अपने पड़ोसी चैनलों से ओवरलैप करता है। चैनल 1, 6 और 11 ऐसा नहीं करते।"
+            InsightKind.HIDDEN -> "${i.n} नेटवर्क अपना नाम प्रसारित नहीं करते।"
+            InsightKind.MULTIBAND -> "${i.n} नेटवर्क कई बैंड पर उपलब्ध हैं।"
+        }
+
+    override fun tab(t: Tab) =
+        when (t) {
+            Tab.Networks -> "नेटवर्क"
+            Tab.Channels -> "चैनल"
+            Tab.Heatmap -> "नक्शा"
+            Tab.Speed -> "गति"
+            Tab.Settings -> "सेटिंग"
+            else -> EnStrings.tab(t)
+        }
+
+    override fun deviceSection(k: DeviceSectionKind) =
+        when (k) {
+            DeviceSectionKind.SYSTEM -> "सिस्टम"
+            DeviceSectionKind.PROCESSOR -> "प्रोसेसर"
+            DeviceSectionKind.GRAPHICS -> "ग्राफ़िक्स"
+            DeviceSectionKind.MEMORY -> "मेमोरी"
+            DeviceSectionKind.STORAGE -> "स्टोरेज"
+            DeviceSectionKind.DISPLAY -> "डिस्प्ले"
+            DeviceSectionKind.BATTERY -> "बैटरी"
+            DeviceSectionKind.NETWORK -> "Wi-Fi क्षमताएँ"
+            else -> EnStrings.deviceSection(k)
+        }
+
+    override fun deviceField(f: DeviceField) =
+        when (f) {
+            DeviceField.DEVICE -> "डिवाइस"
+            DeviceField.MANUFACTURER -> "निर्माता"
+            DeviceField.MODEL -> "मॉडल"
+            DeviceField.OS -> "ऑपरेटिंग सिस्टम"
+            DeviceField.OS_VERSION -> "संस्करण"
+            DeviceField.ARCHITECTURE -> "आर्किटेक्चर"
+            DeviceField.KERNEL -> "कर्नल"
+            DeviceField.HOSTNAME -> "कंप्यूटर का नाम"
+            DeviceField.SECURITY_PATCH -> "सुरक्षा पैच"
+            DeviceField.BOARD -> "मदरबोर्ड"
+            DeviceField.BIOS -> "BIOS / फ़र्मवेयर"
+            DeviceField.CPU -> "प्रोसेसर"
+            DeviceField.CORES -> "कोर"
+            DeviceField.THREADS -> "थ्रेड"
+            DeviceField.MAX_FREQ -> "अधिकतम आवृत्ति"
+            DeviceField.SOC -> "चिप"
+            DeviceField.GPU -> "ग्राफ़िक्स कार्ड"
+            DeviceField.DRIVER -> "ड्राइवर"
+            DeviceField.RAM_TOTAL -> "कुल RAM"
+            DeviceField.RAM_FREE -> "उपलब्ध RAM"
+            DeviceField.RESOLUTION -> "रेज़ोल्यूशन"
+            DeviceField.REFRESH_RATE -> "रिफ़्रेश दर"
+            DeviceField.DENSITY -> "घनत्व"
+            DeviceField.BATTERY_LEVEL -> "स्तर"
+            DeviceField.BATTERY_STATE -> "स्थिति"
+            DeviceField.BATTERY_TEMP -> "तापमान"
+            DeviceField.BATTERY_TECH -> "तकनीक"
+            DeviceField.WIFI_STANDARDS -> "समर्थित मानक"
+            DeviceField.WIFI_BANDS -> "समर्थित बैंड"
+            DeviceField.WIFI_CURRENT -> "मौजूदा कनेक्शन"
+            DeviceField.WIFI_LINK -> "लिंक गति"
+            DeviceField.WIFI_FEATURES -> "Wi-Fi सुविधाएँ"
+            DeviceField.CELLULAR -> "सेल्युलर (4G/5G)"
+            else -> EnStrings.deviceField(f)
+        }
+
+    override fun adapterType(a: AdapterType) =
+        when (a) {
+            AdapterType.ETHERNET -> "ईथरनेट"
+            AdapterType.WIFI -> "Wi-Fi"
+            AdapterType.CELLULAR -> "सेल्युलर"
+            AdapterType.BLUETOOTH -> "ब्लूटूथ"
+            AdapterType.OTHER -> "अन्य"
+            else -> EnStrings.adapterType(a)
+        }
+
+    override fun themeModeLabel(m: ThemeMode) =
+        when (m) {
+            ThemeMode.SYSTEM -> "सिस्टम के अनुसार"
+            ThemeMode.LIGHT -> "हल्की"
+            ThemeMode.DARK -> "गहरी"
+            else -> EnStrings.themeModeLabel(m)
+        }
+
+    override fun paletteLabel(p: ThemePaletteStyle) =
+        when (p) {
+            ThemePaletteStyle.TONAL_SPOT -> "टोनल स्पॉट"
+            ThemePaletteStyle.VIBRANT -> "जीवंत"
+            ThemePaletteStyle.EXPRESSIVE -> "अभिव्यंजक"
+            ThemePaletteStyle.RAINBOW -> "इंद्रधनुष"
+            ThemePaletteStyle.FRUIT_SALAD -> "फ्रूट सलाद"
+            ThemePaletteStyle.MONOCHROME -> "एकवर्णी"
+            ThemePaletteStyle.NEUTRAL -> "तटस्थ"
+            ThemePaletteStyle.CONTENT -> "सामग्री"
+            else -> EnStrings.paletteLabel(p)
+        }
+
+    override fun signalUnitLabel(u: SignalUnit) =
+        when (u) {
+            SignalUnit.DBM -> "dBm"
+            SignalUnit.PERCENT -> "प्रतिशत"
+            else -> EnStrings.signalUnitLabel(u)
+        }
+
+    override fun distanceUnitLabel(u: DistanceUnit) =
+        when (u) {
+            DistanceUnit.METERS -> "मीटर"
+            DistanceUnit.FEET -> "फ़ीट"
+            else -> EnStrings.distanceUnitLabel(u)
+        }
+
+    override fun speedUnitLabel(u: SpeedUnit) =
+        when (u) {
+            SpeedUnit.MBPS -> "मेगाबिट प्रति सेकंड (Mb/s)"
+            SpeedUnit.MBYTES -> "मेगाबाइट प्रति सेकंड (MB/s)"
+            else -> EnStrings.speedUnitLabel(u)
+        }
+
     override fun fontLabel(f: FontOption) = if (f == FontOption.SYSTEM) "सिस्टम फ़ॉन्ट" else f.label
-    override fun deviceValue(v: String) = when (v) {
-        "Charging" -> "चार्ज हो रहा है"
-        "Discharging" -> "बैटरी पर"
-        "Full" -> "पूरा भरा"
-        "Not charging" -> "चार्ज नहीं हो रहा"
-        "Supported" -> "समर्थित"
-        "Not supported" -> "समर्थित नहीं"
-        else -> v
-    }
-    override fun country(s: String) = when (s) {
-        "Global network" -> "वैश्विक नेटवर्क"
-        "Germany" -> "जर्मनी"
-        "Sweden" -> "स्वीडन"
-        "Your own URL" -> "आपका अपना पता"
-        else -> s
-    }
+
+    override fun deviceValue(v: String) =
+        when (v) {
+            "Charging" -> "चार्ज हो रहा है"
+            "Discharging" -> "बैटरी पर"
+            "Full" -> "पूरा भरा"
+            "Not charging" -> "चार्ज नहीं हो रहा"
+            "Supported" -> "समर्थित"
+            "Not supported" -> "समर्थित नहीं"
+            else -> v
+        }
+
+    override fun country(s: String) =
+        when (s) {
+            "Global network" -> "वैश्विक नेटवर्क"
+            "Germany" -> "जर्मनी"
+            "Sweden" -> "स्वीडन"
+            "Your own URL" -> "आपका अपना पता"
+            else -> s
+        }
+
     override fun countryName(c: Country) = localizedCountryName(c, "hi")
-    override fun languageLabel(l: AppLanguage) = when (l) {
-        AppLanguage.SYSTEM -> "सिस्टम के अनुसार"
-        else -> l.nativeName()
-    }
+
+    override fun languageLabel(l: AppLanguage) =
+        when (l) {
+            AppLanguage.SYSTEM -> "सिस्टम के अनुसार"
+            else -> l.nativeName()
+        }
 }

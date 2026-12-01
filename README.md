@@ -57,8 +57,8 @@ background, latency probes, and an update check on GitHub that can be turned off
 - Seven languages: English, French, Spanish, Portuguese, Chinese, Hindi and Arabic (right-to-left).
 - Adaptive layout: bottom bar on phones, side rail on tablets and computers.
 - Update notifications on every platform, with a download of the right file for the device.
-- Desktop: custom title bar that follows the app theme, window snapping, fullscreen with F11,
-  keyboard shortcuts (Ctrl+1…5 to switch tabs).
+- Desktop: the system window frame, so snap layouts and tiling work as in any other app; fullscreen with
+  F11; keyboard shortcuts (Ctrl+1…5 to switch tabs).
 
 ## Download
 

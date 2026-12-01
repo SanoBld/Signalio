@@ -20,9 +20,9 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -30,14 +30,12 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -79,18 +77,20 @@ fun NetworkCard(
         spring<Float>(Spring.DampingRatioNoBouncy, Spring.StiffnessMediumLow).orSnap(),
         label = "rssi",
     )
-    val badge = when (strength) {
-        SignalStrength.FOUR, SignalStrength.THREE -> cs.primaryContainer
-        SignalStrength.TWO -> cs.secondaryContainer
-        SignalStrength.ONE -> cs.tertiaryContainer
-        SignalStrength.ZERO -> cs.errorContainer
-    }
-    val onBadge = when (strength) {
-        SignalStrength.FOUR, SignalStrength.THREE -> cs.onPrimaryContainer
-        SignalStrength.TWO -> cs.onSecondaryContainer
-        SignalStrength.ONE -> cs.onTertiaryContainer
-        SignalStrength.ZERO -> cs.onErrorContainer
-    }
+    val badge =
+        when (strength) {
+            SignalStrength.FOUR, SignalStrength.THREE -> cs.primaryContainer
+            SignalStrength.TWO -> cs.secondaryContainer
+            SignalStrength.ONE -> cs.tertiaryContainer
+            SignalStrength.ZERO -> cs.errorContainer
+        }
+    val onBadge =
+        when (strength) {
+            SignalStrength.FOUR, SignalStrength.THREE -> cs.onPrimaryContainer
+            SignalStrength.TWO -> cs.onSecondaryContainer
+            SignalStrength.ONE -> cs.onTertiaryContainer
+            SignalStrength.ZERO -> cs.onErrorContainer
+        }
     val source = remember { MutableInteractionSource() }
     val pressed by source.collectIsPressedAsState()
     Card(
@@ -98,11 +98,20 @@ fun NetworkCard(
         modifier = modifier.fillMaxWidth().pressScale(source, 0.98f),
         interactionSource = source,
         shape = segmentedGroupShape(first, last, pressed),
-        colors = CardDefaults.cardColors(containerColor = if (connected) cs.secondaryContainer else cs.surfaceContainerHigh),
+        colors =
+            CardDefaults.cardColors(
+                containerColor = if (connected) cs.secondaryContainer else cs.surfaceContainerHigh,
+            ),
     ) {
-        Column(Modifier.padding(start = 16.dp, top = 14.dp, end = 6.dp, bottom = 14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Column(
+            Modifier.padding(start = 16.dp, top = 14.dp, end = 6.dp, bottom = 14.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                Box(Modifier.size(48.dp).clip(ExpressiveShapes.cookie9).background(badge), contentAlignment = Alignment.Center) {
+                Box(
+                    Modifier.size(48.dp).clip(ExpressiveShapes.cookie9).background(badge),
+                    contentAlignment = Alignment.Center,
+                ) {
                     SIcon(signalIconFor(strength), tint = onBadge)
                 }
                 Column(Modifier.weight(1f)) {
@@ -120,15 +129,39 @@ fun NetworkCard(
                         overflow = TextOverflow.Ellipsis,
                     )
                 }
-                Text(u.signal(n.rssi), style = MaterialTheme.typography.titleSmall, color = if (strength == SignalStrength.ZERO) cs.error else cs.primary, maxLines = 1)
+                Text(
+                    u.signal(n.rssi),
+                    style = MaterialTheme.typography.titleSmall,
+                    color =
+                        if (strength ==
+                            SignalStrength.ZERO
+                        ) {
+                            cs.error
+                        } else {
+                            cs.primary
+                        },
+                    maxLines = 1,
+                )
                 FavoriteToggle(favorite, onFavorite)
             }
             if (!compact) ProgressBar(progress = { progress }, modifier = Modifier.fillMaxWidth().padding(end = 8.dp))
-            if (!compact || connected) FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                if (connected) Pill(t.connectedPill, container = cs.primary, content = cs.onPrimary)
-                Pill(n.security.ifBlank { t.unknown })
-                if (!compact && n.standard.isNotBlank()) Pill(shortStandard(n.standard))
-                if (showVendor && !compact && n.vendor.isNotBlank()) Pill(n.vendor.take(28), container = cs.surfaceContainerHighest, content = cs.onSurfaceVariant)
+            if (!compact ||
+                connected
+            ) {
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    if (connected) Pill(t.connectedPill, container = cs.primary, content = cs.onPrimary)
+                    Pill(n.security.ifBlank { t.unknown })
+                    if (!compact && n.standard.isNotBlank()) Pill(shortStandard(n.standard))
+                    if (showVendor &&
+                        !compact &&
+                        n.vendor.isNotBlank()
+                    ) {
+                        Pill(n.vendor.take(28), container = cs.surfaceContainerHighest, content = cs.onSurfaceVariant)
+                    }
+                }
             }
         }
     }
@@ -136,15 +169,20 @@ fun NetworkCard(
 
 /** Modern star toggle: filled tonal container when favourited. */
 @Composable
-fun FavoriteToggle(favorite: Boolean, onToggle: () -> Unit, size: androidx.compose.ui.unit.Dp = 24.dp) {
+fun FavoriteToggle(
+    favorite: Boolean,
+    onToggle: () -> Unit,
+    size: androidx.compose.ui.unit.Dp = 24.dp,
+) {
     val cs = MaterialTheme.colorScheme
     androidx.compose.material3.IconToggleButton(
         checked = favorite,
         onCheckedChange = { onToggle() },
-        colors = androidx.compose.material3.IconButtonDefaults.iconToggleButtonColors(
-            contentColor = cs.onSurfaceVariant,
-            checkedContainerColor = cs.tertiaryContainer,
-            checkedContentColor = cs.onTertiaryContainer,
-        ),
+        colors =
+            androidx.compose.material3.IconButtonDefaults.iconToggleButtonColors(
+                contentColor = cs.onSurfaceVariant,
+                checkedContainerColor = cs.tertiaryContainer,
+                checkedContentColor = cs.onTertiaryContainer,
+            ),
     ) { SIcon(if (favorite) Res.drawable.ic_star else Res.drawable.ic_star_outline, size = size) }
 }
